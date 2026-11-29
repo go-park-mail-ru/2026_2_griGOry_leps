@@ -81,4 +81,43 @@ func TestListingViewsThroughHTTP(t *testing.T) {
 	var records int
 	require.NoError(t, f.pool.QueryRowContext(ctx, "SELECT count(*) FROM views").Scan(&records))
 	require.Equal(t, 1, records)
+	t.Run("статистика карточки доступна только владельцу", func(t *testing.T) {
+		adID := f.ad(t, f.bikes, "Городской велосипед", 100, domain.AdStatusActive, 40*24*time.Hour)
+		adPath := fmt.Sprintf("/api/listings/%d", adID)
+
+		previous, err := NewUserRepository(f.pool).Create(ctx, "previous@example.org", "hash", "Иван", "+79990000003")
+		require.NoError(t, err)
+		_, err = f.pool.ExecContext(ctx, `
+			INSERT INTO views (ad_id, user_id, is_first, view_at)
+			VALUES ($1, $2, true, now() - interval '35 days')`, adID, previous.ID)
+		require.NoError(t, err)
+		require.NoError(t, NewFavoritesRepository(f.pool).Add(ctx, f.buyer, adID))
+
+		buyer := get(adPath+"?view=true", "view-buyer")
+		checkCount(buyer, 2)
+		checkCount(get(adPath+"?view=true", "view-buyer"), 2)
+
+		var day string
+		require.NoError(t, f.pool.QueryRowContext(ctx, `
+			SELECT to_char(view_at AT TIME ZONE 'Europe/Moscow', 'YYYY-MM-DD')
+			FROM views WHERE ad_id = $1 AND user_id = $2 AND is_first`, adID, f.buyer).Scan(&day))
+
+		owner := get(adPath, "view-seller")
+		checkCount(owner, 2)
+		require.Equal(t, "no-store", owner.Header().Get("Cache-Control"))
+
+		var stats map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(owner.Body.Bytes(), &stats))
+		require.JSONEq(t, fmt.Sprintf(`[{"date":%q,"count":1}]`, day), string(stats["views_by_day"]))
+		require.JSONEq(t, `{"favorites":1,"contacts":0,"carts":0}`, string(stats["activity"]))
+
+		for _, response := range []*httptest.ResponseRecorder{buyer, get(adPath, "")} {
+			checkCount(response, 2)
+
+			var public map[string]json.RawMessage
+			require.NoError(t, json.Unmarshal(response.Body.Bytes(), &public))
+			require.JSONEq(t, "[]", string(public["views_by_day"]))
+			require.NotContains(t, public, "activity")
+		}
+	})
 }
