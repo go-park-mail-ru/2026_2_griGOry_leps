@@ -62,14 +62,18 @@ table_counts() {
 }
 
 # Копирует данные таблиц из исходной базы; триггеры не срабатывают, поэтому история и ревизии не дублируются.
+# CHECK-ограничения при этом проверяются, даже NOT VALID проверяет вставляемые строки. Поэтому SQL из
+# $2 выполняется до данных, а SQL из $3 после них, в той же транзакции: при ошибке откатывается всё.
 copy_tables() {
-    local target=$1 table
-    shift
+    local target=$1 before=$2 after=$3 table
+    shift 3
     local args=()
     for table in "$@"; do args+=(--table="public.$table"); done
     {
         echo "SET session_replication_role = replica;"
+        echo "$before"
         pg_dump --data-only --no-owner "${args[@]}" "$SOURCE_DATABASE_URL"
+        echo "$after"
     } | psql --no-psqlrc --quiet -v ON_ERROR_STOP=1 --single-transaction --output=/dev/null "$target"
 }
 
@@ -167,8 +171,19 @@ truncate_all "$AUTH_DATABASE_URL"
 truncate_all "$ADS_DATABASE_URL"
 
 # 5. Данные.
-copy_tables "$AUTH_DATABASE_URL" "${AUTH_TABLES[@]}"
-copy_tables "$ADS_DATABASE_URL" "${ADS_TABLES[@]}"
+# Ограничение OnlineConf в исходной базе создано как NOT VALID: старые записи могут ему не соответствовать.
+# На время копирования его снимают и возвращают с тем же определением (NOT VALID), существующие строки не проверяются.
+check=onlineconf_search_entry_types_check
+check_def=$(q "$AUTH_DATABASE_URL" -c "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid = 'public.onlineconf_entries'::regclass AND conname = '$check'")
+if [[ -z $check_def ]]; then
+    echo "Constraint $check not found in the auth database" >&2
+    exit 1
+fi
+copy_tables "$AUTH_DATABASE_URL" \
+    "ALTER TABLE public.onlineconf_entries DROP CONSTRAINT $check;" \
+    "ALTER TABLE public.onlineconf_entries ADD CONSTRAINT $check $check_def;" \
+    "${AUTH_TABLES[@]}"
+copy_tables "$ADS_DATABASE_URL" "" "" "${ADS_TABLES[@]}"
 copy_sequences "$AUTH_DATABASE_URL" "${AUTH_TABLES[@]}"
 copy_sequences "$ADS_DATABASE_URL" "${ADS_TABLES[@]}"
 

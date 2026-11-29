@@ -131,8 +131,19 @@ func count(t *testing.T, db *sql.DB, table string) int {
 
 func TestSplitDB_CopiesDataAndKeepsSequences(t *testing.T) {
 	e := newSplitEnv(t, 20)
+	// Запись OnlineConf, созданная до миграции 19: ограничение NOT VALID её не проверяет,
+	// но при копировании проверило бы, если бы не было снято на время переноса.
+	const search = "onlineconf_search_entry_types_check"
+	var def string
+	require.NoError(t, e.source.QueryRow(`SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = $1`, search).Scan(&def))
+	_, err := e.source.Exec(`ALTER TABLE onlineconf_entries DROP CONSTRAINT ` + search)
+	require.NoError(t, err)
+	_, err = e.source.Exec(`INSERT INTO onlineconf_entries (scope, name, kind, value) VALUES ('search', 'price_sort', 'config', '1'::jsonb)`)
+	require.NoError(t, err)
+	_, err = e.source.Exec(`ALTER TABLE onlineconf_entries ADD CONSTRAINT ` + search + ` ` + def)
+	require.NoError(t, err)
 	// Удалённое объявление с наибольшим ID: его номер уже выдан и повторно выдаваться не должен.
-	_, err := e.source.Exec(`DELETE FROM ad WHERE id = (SELECT max(id) FROM ad)`)
+	_, err = e.source.Exec(`DELETE FROM ad WHERE id = (SELECT max(id) FROM ad)`)
 	require.NoError(t, err)
 	var nextSourceAd int
 	require.NoError(t, e.source.QueryRow(`SELECT last_value + 1 FROM ad_id_seq`).Scan(&nextSourceAd))
@@ -140,7 +151,7 @@ func TestSplitDB_CopiesDataAndKeepsSequences(t *testing.T) {
 	out, err := e.run(t)
 	require.NoError(t, err, out)
 
-	for _, table := range []string{"user_account", "city", "session"} {
+	for _, table := range []string{"user_account", "city", "session", "onlineconf_entries"} {
 		require.Equal(t, count(t, e.source, table), count(t, e.auth, table), table)
 	}
 	for _, table := range []string{"ad", "ad_image", "review", "address", "orders", "order_item", "category", "price_history", "ad_status_event"} {
@@ -152,6 +163,13 @@ func TestSplitDB_CopiesDataAndKeepsSequences(t *testing.T) {
 			require.NotContains(t, out, password)
 		}
 	}
+
+	// Ограничение вернулось в прежнем виде: старая запись скопирована, новые нарушения запрещены.
+	var validated bool
+	require.NoError(t, e.auth.QueryRow(`SELECT convalidated FROM pg_constraint WHERE conname = $1`, search).Scan(&validated))
+	require.False(t, validated)
+	_, err = e.auth.Exec(`INSERT INTO onlineconf_entries (scope, name, kind, value) VALUES ('search', 'search_button_color', 'config', '"red"'::jsonb)`)
+	require.Error(t, err)
 
 	var newAd int
 	require.NoError(t, e.ads.QueryRow(`INSERT INTO ad (title, user_id) VALUES ('Новое', 1) RETURNING id`).Scan(&newAd))
