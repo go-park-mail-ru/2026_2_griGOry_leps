@@ -27,6 +27,8 @@ func TestSearchCacheRetainsSnapshotUntilRecovery(t *testing.T) {
 			<-r.Context().Done()
 		case 3:
 			_, _ = io.WriteString(w, `[{"id":3,"scope":"ads","kind":"config","name":"max_query_length","value":5},{"id":2,"scope":"search","kind":"flag","name":"price_sort","value":true}]`)
+		case 4:
+			_, _ = io.WriteString(w, `[{"scope":"search","kind":"config","name":"max_query_length","value":9223372036854775807},{"scope":"search","kind":"flag","name":"price_sort","value":{"rollout_percent":40,"included_user_ids":[4],"excluded_user_ids":[12]}}]`)
 		}
 	}))
 	t.Cleanup(server.Close)
@@ -56,4 +58,12 @@ func TestSearchCacheRetainsSnapshotUntilRecovery(t *testing.T) {
 	require.NoError(t, cache.refresh(t.Context()))
 	require.Zero(t, cache.Snapshot().MaxQueryLength)
 	require.True(t, cache.Snapshot().PriceSortEnabled(7))
+
+	reply.Store(4)
+	require.NoError(t, cache.refresh(t.Context()))
+	require.Equal(t, int64(9223372036854775807), cache.Snapshot().MaxQueryLength)
+	require.True(t, cache.Snapshot().PriceSortEnabled(195))
+	require.True(t, cache.Snapshot().PriceSortEnabled(4))
+	require.False(t, cache.Snapshot().PriceSortEnabled(12))
+	require.False(t, cache.Snapshot().PriceSortEnabled(0))
 }

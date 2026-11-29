@@ -50,7 +50,7 @@ func (h searchHandler) options(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	response := struct {
-		MaxQueryLength    *int32 `json:"max_query_length"`
+		MaxQueryLength    *int64 `json:"max_query_length"`
 		PriceSortEnabled  bool   `json:"price_sort_enabled"`
 		SearchButtonColor string `json:"search_button_color"`
 	}{PriceSortEnabled: enabled, SearchButtonColor: snapshot.ButtonColor()}
@@ -77,7 +77,7 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 
 	snapshot := h.settings.Snapshot()
 	query := strings.TrimSpace(params.Query)
-	if snapshot.MaxQueryLength > 0 && utf8.RuneCountInString(query) > int(snapshot.MaxQueryLength) {
+	if snapshot.MaxQueryLength > 0 && int64(utf8.RuneCountInString(query)) > snapshot.MaxQueryLength {
 		writeFieldError(r.Context(), w, http.StatusBadRequest, "q", "search query too long")
 		return
 	}
