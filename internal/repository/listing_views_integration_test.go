@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/gorilla/mux"
 	"github.com/stretchr/testify/require"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/delivery"
@@ -27,9 +28,11 @@ func TestListingViewsThroughHTTP(t *testing.T) {
 	auth := usecase.NewAuthUsecase(NewUserRepository(f.pool), sessions, nil, nil)
 	listing := usecase.NewListingUsecase(NewListingRepository(f.pool), nil, nil)
 	ad := usecase.NewAdUsecase(NewAdRepository(f.pool))
-	router := delivery.NewAdsRouter("", t.TempDir(), delivery.NewSessionMiddleware(auth),
-		delivery.NewAdHandler(ad), delivery.NewListingHandler(listing), delivery.NewCSRFHandler(nil, false),
-		nil, nil, nil, nil, nil, nil)
+	session := delivery.NewSessionMiddleware(auth)
+	router := mux.NewRouter()
+	router.HandleFunc("/api/listings", delivery.NewAdHandler(ad).List).Methods(http.MethodGet)
+	router.Handle("/api/listings/{listing_id:[0-9]+}",
+		session.OptionalAuth(http.HandlerFunc(delivery.NewListingHandler(listing).Get))).Methods(http.MethodGet)
 
 	get := func(path, session string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
