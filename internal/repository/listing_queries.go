@@ -7,7 +7,9 @@ const getListingQuery = `
                FROM (
                    SELECT (view_at AT TIME ZONE 'Europe/Moscow')::date AS date, COUNT(*) AS count
                    FROM views WHERE ad_id = a.id AND is_first
-                   GROUP BY 1 ORDER BY 1 DESC LIMIT 5
+                     AND (view_at AT TIME ZONE 'Europe/Moscow')::date BETWEEN
+                          (now() AT TIME ZONE 'Europe/Moscow')::date - 29 AND (now() AT TIME ZONE 'Europe/Moscow')::date
+                   GROUP BY 1
                ) d
            ) ELSE '[]'::jsonb END,
            a.id, a.user_id, a.category_id, COALESCE(c.name, ''), COALESCE(cp.path, ''),

@@ -74,21 +74,21 @@ func TestListingViewsByDay(t *testing.T) {
 	f := newSellerFixture(t)
 	ctx := context.Background()
 	id := f.ad(t, 2, "Bike", 100, domain.AdStatusActive, 0)
-	_, err := f.pool.ExecContext(ctx, `INSERT INTO views(ad_id, is_first, view_at)
-		SELECT $1, true, '2026-11-01 00:00+03'::timestamptz + n * interval '24 hours'
-		FROM generate_series(0, 5) n`, id)
-	require.NoError(t, err)
-	_, err = f.pool.ExecContext(ctx, `INSERT INTO views(ad_id, is_first, view_at) VALUES ($1, true, '2026-11-05 21:00+00')`, id)
-	require.NoError(t, err)
+	today := time.Now().In(time.FixedZone("MSK", 3*60*60))
+	expected := make([]domain.DailyViews, 0)
+	for _, age := range []int{30, 29, 6, 5, 4, 3, 2, 0} {
+		date := today.AddDate(0, 0, -age).Format("2006-01-02")
+		_, err := f.pool.ExecContext(ctx, `INSERT INTO views(ad_id, is_first, view_at) VALUES ($1, true, $2)`, id, date+" 00:00:00+03")
+		require.NoError(t, err)
+		if age < 30 {
+			expected = append(expected, domain.DailyViews{Date: date, Count: 1})
+		}
+	}
 	repo := NewListingRepository(f.pool)
 	owner, err := repo.Get(ctx, id, f.seller)
 	require.NoError(t, err)
-	require.EqualValues(t, 7, owner.ViewsCount)
-	require.Equal(t, []domain.DailyViews{
-		{Date: "2026-11-02", Count: 1}, {Date: "2026-11-03", Count: 1},
-		{Date: "2026-11-04", Count: 1}, {Date: "2026-11-05", Count: 1},
-		{Date: "2026-11-06", Count: 2},
-	}, owner.ViewsByDay)
+	require.EqualValues(t, 8, owner.ViewsCount)
+	require.Equal(t, expected, owner.ViewsByDay)
 	visitor, err := repo.Get(ctx, id, 0)
 	require.NoError(t, err)
 	require.Empty(t, visitor.ViewsByDay)
@@ -99,7 +99,7 @@ func TestListingViewsByDay(t *testing.T) {
 	for i := 0; i < 2; i++ {
 		count, err := repo.RecordView(ctx, id, f.buyer)
 		require.NoError(t, err)
-		require.EqualValues(t, 8, count)
+		require.EqualValues(t, 9, count)
 	}
 }
 

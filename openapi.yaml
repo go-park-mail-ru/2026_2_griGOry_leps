@@ -2394,8 +2394,8 @@ components:
       properties:
         views_by_day:
           type: array
-          maxItems: 5
-          description: Последние пять дней с просмотрами по московскому времени, от старых к новым. Для посетителя массив пуст.
+          maxItems: 30
+          description: Дни с просмотрами за последние 30 календарных дней, включая сегодня, по московскому времени, от старых к новым. Для посетителя массив пуст.
           items:
             type: object
             required: [date, count]
