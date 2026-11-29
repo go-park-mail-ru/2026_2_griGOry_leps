@@ -78,6 +78,15 @@ func TestOnlineconfAPI(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(result), &entry))
 	require.JSONEq(t, "null", string(entry.Value))
 	request("PATCH", path+"/999", `{"value":0}`, 404)
+	request("POST", path, `{"scope":"search","kind":"config","name":"price_sort","value":true}`, 400)
+	request("POST", path, `{"scope":"search","kind":"flag","name":"search_button_color","value":true}`, 400)
+	request("POST", path, `{"scope":"search","kind":"config","name":"search_button_color","value":"green"}`, 400)
+	request("PATCH", path+"/1", `{"scope":"search","name":"search_button_color"}`, 400)
+	request("PATCH", path+"/"+strconv.Itoa(entry.ID), `{"scope":"search","name":"price_sort","value":true}`, 400)
+	color := request("POST", path, `{"scope":"search","kind":"config","name":"search_button_color","value":"orange"}`, 201)
+	require.NoError(t, json.Unmarshal([]byte(color), &entry))
+	request("PATCH", path+"/"+strconv.Itoa(entry.ID), `{"value":"green"}`, 400)
+
 	const rollout = `{"rollout_percent":25,"included_user_ids":[1,2],"excluded_user_ids":[2]}`
 	created = request("POST", path, `{"name":"price_sort","scope":"search","kind":"flag","value":`+rollout+`}`, 201)
 	require.NoError(t, json.Unmarshal([]byte(created), &entry))
@@ -89,7 +98,7 @@ func TestOnlineconfAPI(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		cache.Run(ctx, time.Hour)
+		cache.Run(ctx, 20*time.Millisecond)
 	}()
 	defer func() { cancel(); <-done }()
 	require.Eventually(t, func() bool {
@@ -116,15 +125,21 @@ func TestOnlineconfAPI(t *testing.T) {
 	} {
 		request("PATCH", rolloutPath, `{"value":`+value+`}`, 400)
 	}
-	for _, percentage := range []string{"0", "100"} {
-		request("PATCH", rolloutPath, `{"value":{"rollout_percent":`+percentage+`,"included_user_ids":[],"excluded_user_ids":[]}}`, 200)
-	}
 	const lengthEntry = `{"scope":"search","kind":"config","name":"max_query_length","value":`
 	for _, value := range []string{`"10"`, "0", "-1", "1.5", "null"} {
 		request("POST", path, lengthEntry+value+"}", 400)
 	}
-	created = request("POST", path, lengthEntry+"128}", 201)
+	created = request("POST", path, lengthEntry+"2147483648}", 201)
 	require.NoError(t, json.Unmarshal([]byte(created), &entry))
+	for _, percentage := range []string{"0", "100"} {
+		request("PATCH", rolloutPath, `{"value":{"rollout_percent":`+percentage+`,"included_user_ids":[],"excluded_user_ids":[]}}`, 200)
+		enabled := percentage == "100"
+		require.Eventually(t, func() bool {
+			snapshot := cache.Snapshot()
+			return snapshot.MaxQueryLength == 2147483648 && snapshot.ButtonColor() == "orange" &&
+				snapshot.PriceSortEnabled(1) == enabled
+		}, 3*time.Second, 10*time.Millisecond)
+	}
 	request("PATCH", path+"/"+strconv.Itoa(entry.ID), `{"value":"128"}`, 400)
 	lengthPath := path + "/" + strconv.Itoa(entry.ID)
 	request("DELETE", lengthPath, "", 204)

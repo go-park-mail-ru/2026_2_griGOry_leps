@@ -19,7 +19,7 @@ const (
 )
 
 type SearchSnapshot struct {
-	MaxQueryLength int32
+	MaxQueryLength int64
 	priceSort      Rollout
 	buttonColor    string
 }
@@ -140,7 +140,7 @@ func decodeSearchSnapshot(body []byte) (SearchSnapshot, error) {
 		}
 		switch {
 		case entry.Name == "max_query_length" && entry.Kind == "config":
-			var limit int32
+			var limit int64
 			if err := json.Unmarshal(entry.Value, &limit); err != nil || limit <= 0 {
 				return SearchSnapshot{}, errors.New("invalid max_query_length")
 			}

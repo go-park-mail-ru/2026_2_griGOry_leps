@@ -1046,6 +1046,7 @@ paths:
                 properties:
                   max_query_length:
                     type: integer
+                    format: int64
                     minimum: 1
                     nullable: true
                     description: Длина q в кодовых точках Unicode без пробелов по краям. null означает отсутствие лимита.
