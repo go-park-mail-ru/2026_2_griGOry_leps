@@ -22,15 +22,7 @@ func IsAuthPath(p string) bool {
 	return strings.HasPrefix(p, "/api/password/") || strings.HasPrefix(p, "/api/email/") || strings.HasPrefix(p, "/api/me/email/") || strings.HasPrefix(p, "/uploads/avatars/")
 }
 
-func IsSearchPath(p string) bool {
-	return p == "/api/search" || p == "/api/search/settings"
-}
-
-func IsOnlineConfPath(p string) bool {
-	return p == "/api/onlineconf" || strings.HasPrefix(p, "/api/onlineconf/")
-}
-
-func New(authURL, adsURL, searchURL, onlineconfURL, origin string) (http.Handler, error) {
+func New(authURL, adsURL, searchURL, origin string) (http.Handler, error) {
 	auth, err := newProxy(authURL)
 	if err != nil {
 		return nil, err
@@ -40,10 +32,6 @@ func New(authURL, adsURL, searchURL, onlineconfURL, origin string) (http.Handler
 		return nil, err
 	}
 	search, err := newProxy(searchURL)
-	if err != nil {
-		return nil, err
-	}
-	onlineconf, err := newProxy(onlineconfURL)
 	if err != nil {
 		return nil, err
 	}
@@ -69,10 +57,8 @@ func New(authURL, adsURL, searchURL, onlineconfURL, origin string) (http.Handler
 		switch {
 		case IsAuthPath(p):
 			auth.ServeHTTP(w, r)
-		case IsSearchPath(p):
+		case p == "/api/search":
 			search.ServeHTTP(w, r)
-		case IsOnlineConfPath(p):
-			onlineconf.ServeHTTP(w, r)
 		default:
 			ads.ServeHTTP(w, r)
 		}
@@ -88,10 +74,8 @@ func MetricRoute(r *http.Request) string {
 		return "blocked"
 	case IsAuthPath(p):
 		return "auth"
-	case IsSearchPath(p):
+	case p == "/api/search":
 		return "search"
-	case IsOnlineConfPath(p):
-		return "onlineconf"
 	default:
 		return "ads"
 	}

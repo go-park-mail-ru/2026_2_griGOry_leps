@@ -27,7 +27,8 @@ func Run(name, host, port string, handler http.Handler) error {
 }
 
 func RunContext(ctx context.Context, name, host, port string, handler http.Handler) error {
-	if metricsEnabled(name) {
+	switch name {
+	case "auth", "ads", "search":
 		handler = withMetrics(handler)
 	}
 
