@@ -65,10 +65,12 @@ func (uc *ListingUsecase) View(ctx context.Context, id, viewerID int32) (domain.
 	if err != nil || l.IsOwner || viewerID == 0 {
 		return l, err
 	}
-	l.ViewsCount, err = uc.listings.RecordView(ctx, id, viewerID)
+	total, err := uc.listings.RecordView(ctx, id, viewerID)
 	if err != nil {
-		return domain.Listing{}, err
+		slog.WarnContext(ctx, "record listing view", "listing_id", id, "err", err)
+		return l, nil
 	}
+	l.ViewsCount = total
 	return l, nil
 }
 

@@ -14,4 +14,3 @@ CREATE UNIQUE INDEX idx_first_listing_view ON views (ad_id, user_id) WHERE is_fi
 -- +goose Down
 DROP INDEX idx_first_listing_view;
 ALTER TABLE views DROP COLUMN is_first;
-

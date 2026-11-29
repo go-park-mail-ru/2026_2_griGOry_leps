@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -417,9 +418,15 @@ func TestListing_View(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, want, got.ViewsCount)
 	}
+	e.repo.EXPECT().Get(ctx, id, otherID).Return(listing, nil)
+	e.repo.EXPECT().RecordView(ctx, id, otherID).Return(int64(0), errors.New("views write failed"))
+	got, err := e.uc.View(ctx, id, otherID)
+	require.NoError(t, err)
+	require.Equal(t, listing, got)
+
 	listing.Status = domain.AdStatusDraft
 	e.repo.EXPECT().Get(ctx, id, otherID).Return(listing, nil)
-	_, err := e.uc.View(ctx, id, otherID)
+	_, err = e.uc.View(ctx, id, otherID)
 	require.ErrorIs(t, err, domain.ErrListingNotFound)
 }
 
