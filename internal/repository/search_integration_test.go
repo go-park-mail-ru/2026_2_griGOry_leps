@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -74,7 +75,7 @@ func TestPublishedSearch(t *testing.T) {
 		{"одни пробелы", "?q=+++", []string{"Книга", "Комплект", "Камера A"}, 3},
 		{"нет совпадений", "?q=телефон", []string{}, 0},
 		{"город, цена и доставка", "?q=камера&city=москва&price_min=1&price_max=1.50&has_delivery=true", []string{"Камера A"}, 1},
-		{"цена ровно на обеих границах", "?q=камера&price_min=2&price_max=2", []string{"Комплект"}, 1},
+		{"цена ровно на обеих границах", "?price_min=2&price_max=2", []string{"Комплект"}, 1},
 		{"явно без доставки", "?q=камера&has_delivery=false", []string{"Комплект"}, 1},
 		{"категория и сортировка", "?category_id=1001&sort=price_asc", []string{"Камера A", "Комплект"}, 2},
 		{"промежуточная подкатегория", "?category_id=1003", []string{"Комплект"}, 1},
@@ -129,7 +130,16 @@ func TestPublishedSearch(t *testing.T) {
 		})
 	}
 
-	search := httptest.NewServer(router)
+	ctx := t.Context()
+	users := NewUserRepository(db)
+	buyer, err := users.Create(ctx, "buyer@example.org", "unused", "Buyer", "+79990000002")
+	require.NoError(t, err)
+	sessions := NewSessionRepository(db)
+	const buyerSession = "search-buyer"
+	require.NoError(t, sessions.Create(ctx, buyerSession, buyer.ID, time.Now().Add(time.Hour)))
+	auth := usecase.NewAuthUsecase(users, sessions, nil, nil)
+	search := httptest.NewServer(delivery.NewSearchRouter("", adsv1.NewAdsServiceClient(conn),
+		delivery.NewSessionMiddleware(auth), onlineconf.NewSearchCache("")))
 	t.Cleanup(search.Close)
 	other := httptest.NewServer(http.NotFoundHandler())
 	t.Cleanup(other.Close)
@@ -137,14 +147,16 @@ func TestPublishedSearch(t *testing.T) {
 	gw, err := gateway.New(other.URL, other.URL, search.URL, other.URL, "")
 	require.NoError(t, err)
 
-	t.Run("выдача не регистрирует просмотры", func(t *testing.T) {
+	t.Run("выдача авторизованного покупателя не регистрирует просмотры", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/api/search?q=камера", nil)
+		req.AddCookie(&http.Cookie{Name: "session_id", Value: buyerSession})
 		w := httptest.NewRecorder()
-		gw.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/search?q=камера", nil))
-		require.Equal(t, http.StatusOK, w.Code)
+		gw.ServeHTTP(w, req)
+		require.Equal(t, http.StatusOK, w.Code, w.Body.String())
 		require.Contains(t, w.Body.String(), "Камера A")
 
 		var count int
-		require.NoError(t, db.QueryRow("SELECT count(*) FROM views").Scan(&count))
+		require.NoError(t, db.QueryRowContext(t.Context(), "SELECT count(*) FROM views").Scan(&count))
 		require.Zero(t, count)
 	})
 

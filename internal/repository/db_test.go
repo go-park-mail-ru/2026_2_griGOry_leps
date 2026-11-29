@@ -61,6 +61,10 @@ func newTestPool(t *testing.T) *sql.DB {
 	files, err := filepath.Glob("../../migrations/*.sql")
 	require.NoError(t, err)
 	sort.Slice(files, func(i, j int) bool { return migrationNumber(t, files[i]) < migrationNumber(t, files[j]) })
+	for i := 1; i < len(files); i++ {
+		require.NotEqual(t, migrationNumber(t, files[i-1]), migrationNumber(t, files[i]),
+			"duplicate migration version: %s and %s", files[i-1], files[i])
+	}
 	for _, file := range files {
 		migration, err := os.ReadFile(file)
 		require.NoError(t, err)
