@@ -13,6 +13,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/delivery"
+	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/gateway"
 	adsv1 "github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/gen/ads/v1"
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/onlineconf"
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/usecase"
@@ -73,6 +74,7 @@ func TestPublishedSearch(t *testing.T) {
 		{"одни пробелы", "?q=+++", []string{"Книга", "Комплект", "Камера A"}, 3},
 		{"нет совпадений", "?q=телефон", []string{}, 0},
 		{"город, цена и доставка", "?q=камера&city=москва&price_min=1&price_max=1.50&has_delivery=true", []string{"Камера A"}, 1},
+		{"цена ровно на обеих границах", "?q=камера&price_min=2&price_max=2", []string{"Комплект"}, 1},
 		{"явно без доставки", "?q=камера&has_delivery=false", []string{"Комплект"}, 1},
 		{"категория и сортировка", "?category_id=1001&sort=price_asc", []string{"Камера A", "Комплект"}, 2},
 		{"промежуточная подкатегория", "?category_id=1003", []string{"Комплект"}, 1},
@@ -126,4 +128,32 @@ func TestPublishedSearch(t *testing.T) {
 			require.Equal(t, http.StatusBadRequest, w.Code, w.Body.String())
 		})
 	}
+
+	search := httptest.NewServer(router)
+	t.Cleanup(search.Close)
+	other := httptest.NewServer(http.NotFoundHandler())
+	t.Cleanup(other.Close)
+
+	gw, err := gateway.New(other.URL, other.URL, search.URL, other.URL, "")
+	require.NoError(t, err)
+
+	t.Run("выдача не регистрирует просмотры", func(t *testing.T) {
+		w := httptest.NewRecorder()
+		gw.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/search?q=камера", nil))
+		require.Equal(t, http.StatusOK, w.Code)
+		require.Contains(t, w.Body.String(), "Камера A")
+
+		var count int
+		require.NoError(t, db.QueryRow("SELECT count(*) FROM views").Scan(&count))
+		require.Zero(t, count)
+	})
+
+	t.Run("без сервиса ads поиск возвращает 503", func(t *testing.T) {
+		server.Stop()
+
+		w := httptest.NewRecorder()
+		gw.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/api/search?q=камера", nil))
+		require.Equal(t, http.StatusServiceUnavailable, w.Code, w.Body.String())
+		require.JSONEq(t, `{"error":"ads unavailable"}`, w.Body.String())
+	})
 }
