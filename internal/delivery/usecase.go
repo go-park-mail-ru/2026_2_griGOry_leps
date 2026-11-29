@@ -61,6 +61,7 @@ type CityUsecase interface {
 }
 
 type ListingUsecase interface {
+	View(ctx context.Context, id, viewerID int32) (domain.Listing, error)
 	Get(ctx context.Context, id, viewerID int32) (domain.Listing, error)
 	Create(ctx context.Context, userID int32, f domain.ListingFields, publish bool) (domain.Listing, error)
 	Update(ctx context.Context, userID, id int32, f domain.ListingFields, publish *bool) (domain.Listing, error)
@@ -98,4 +99,8 @@ type FavoritesUsecase interface {
 	List(ctx context.Context, userID int32) ([]domain.Ad, error)
 	Add(ctx context.Context, userID, listingID int32) error
 	Remove(ctx context.Context, userID, listingID int32) error
+}
+
+type OnlineConfAccess interface {
+	CheckAdmin(ctx context.Context, userID int32) error
 }

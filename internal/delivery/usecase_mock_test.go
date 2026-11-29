@@ -710,6 +710,21 @@ func (mr *MockListingUsecaseMockRecorder) Get(ctx, id, viewerID any) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockListingUsecase)(nil).Get), ctx, id, viewerID)
 }
 
+// View mocks base method.
+func (m *MockListingUsecase) View(ctx context.Context, id, viewerID int32) (domain.Listing, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "View", ctx, id, viewerID)
+	ret0, _ := ret[0].(domain.Listing)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// View indicates an expected call of View.
+func (mr *MockListingUsecaseMockRecorder) View(ctx, id, viewerID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "View", reflect.TypeOf((*MockListingUsecase)(nil).View), ctx, id, viewerID)
+}
+
 // Update mocks base method.
 func (m *MockListingUsecase) Update(ctx context.Context, userID, id int32, f domain.ListingFields, publish *bool) (domain.Listing, error) {
 	m.ctrl.T.Helper()
@@ -1082,4 +1097,42 @@ func (m *MockFavoritesUsecase) Remove(ctx context.Context, userID, listingID int
 func (mr *MockFavoritesUsecaseMockRecorder) Remove(ctx, userID, listingID any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Remove", reflect.TypeOf((*MockFavoritesUsecase)(nil).Remove), ctx, userID, listingID)
+}
+
+// MockOnlineConfAccess is a mock of OnlineConfAccess interface.
+type MockOnlineConfAccess struct {
+	ctrl     *gomock.Controller
+	recorder *MockOnlineConfAccessMockRecorder
+	isgomock struct{}
+}
+
+// MockOnlineConfAccessMockRecorder is the mock recorder for MockOnlineConfAccess.
+type MockOnlineConfAccessMockRecorder struct {
+	mock *MockOnlineConfAccess
+}
+
+// NewMockOnlineConfAccess creates a new mock instance.
+func NewMockOnlineConfAccess(ctrl *gomock.Controller) *MockOnlineConfAccess {
+	mock := &MockOnlineConfAccess{ctrl: ctrl}
+	mock.recorder = &MockOnlineConfAccessMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockOnlineConfAccess) EXPECT() *MockOnlineConfAccessMockRecorder {
+	return m.recorder
+}
+
+// CheckAdmin mocks base method.
+func (m *MockOnlineConfAccess) CheckAdmin(ctx context.Context, userID int32) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CheckAdmin", ctx, userID)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// CheckAdmin indicates an expected call of CheckAdmin.
+func (mr *MockOnlineConfAccessMockRecorder) CheckAdmin(ctx, userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CheckAdmin", reflect.TypeOf((*MockOnlineConfAccess)(nil).CheckAdmin), ctx, userID)
 }

@@ -69,11 +69,12 @@ func TestGatewayRoutesFrontendCalls(t *testing.T) {
 	upstream := func(name string) *httptest.Server {
 		return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(name)) }))
 	}
-	auth, ads, search := upstream("auth"), upstream("ads"), upstream("search")
+	auth, ads, search, onlineconf := upstream("auth"), upstream("ads"), upstream("search"), upstream("onlineconf")
 	defer auth.Close()
 	defer ads.Close()
 	defer search.Close()
-	gw, err := New(auth.URL, ads.URL, search.URL, "http://front.test")
+	defer onlineconf.Close()
+	gw, err := New(auth.URL, ads.URL, search.URL, onlineconf.URL, "http://front.test")
 	require.NoError(t, err)
 
 	for _, call := range frontendCalls {

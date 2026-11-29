@@ -108,8 +108,8 @@ for target in "$AUTH_DATABASE_URL" "$ADS_DATABASE_URL"; do
     fi
 done
 version=$(q "$SOURCE_DATABASE_URL" -c "SELECT COALESCE(max(version_id), 0) FROM goose_db_version WHERE is_applied")
-if [[ $version != 14 ]]; then
-    echo "Source database is at goose version $version, expected 14" >&2
+if [[ $version != 20 ]]; then
+    echo "Source database is at goose version $version, expected 20" >&2
     exit 1
 fi
 for target in "$AUTH_DATABASE_URL" "$ADS_DATABASE_URL"; do

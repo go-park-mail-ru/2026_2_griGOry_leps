@@ -1,5 +1,5 @@
 -- +goose Up
--- Схема сервиса ads: итог legacy-миграций 1-14 для объявлений, заказов, отзывов и адресов.
+-- Схема сервиса ads: итог legacy-миграций 1-14 и 20 для объявлений, заказов, отзывов и адресов.
 -- Колонки с ID пользователей (ad.user_id, orders.buyer_id, review.seller_id и т.д.) принадлежат auth,
 -- поэтому без внешних ключей: данные пользователей ads получает по gRPC.
 
@@ -236,8 +236,11 @@ CREATE TABLE views (
     views_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     user_id  integer,
     ad_id    integer NOT NULL REFERENCES ad(id) ON DELETE CASCADE,
-    view_at  timestamptz NOT NULL DEFAULT now()
+    view_at  timestamptz NOT NULL DEFAULT now(),
+    is_first boolean NOT NULL DEFAULT false
 );
+
+CREATE UNIQUE INDEX idx_first_listing_view ON views (ad_id, user_id) WHERE is_first;
 
 CREATE TABLE review (
     rew_id        integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

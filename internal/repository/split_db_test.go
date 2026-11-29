@@ -130,7 +130,7 @@ func count(t *testing.T, db *sql.DB, table string) int {
 }
 
 func TestSplitDB_CopiesDataAndKeepsSequences(t *testing.T) {
-	e := newSplitEnv(t, 14)
+	e := newSplitEnv(t, 20)
 	// Удалённое объявление с наибольшим ID: его номер уже выдан и повторно выдаваться не должен.
 	_, err := e.source.Exec(`DELETE FROM ad WHERE id = (SELECT max(id) FROM ad)`)
 	require.NoError(t, err)
@@ -167,7 +167,7 @@ func TestSplitDB_CopiesDataAndKeepsSequences(t *testing.T) {
 }
 
 func TestSplitDB_RefusesFilledTargets(t *testing.T) {
-	e := newSplitEnv(t, 14)
+	e := newSplitEnv(t, 20)
 	out, err := e.run(t)
 	require.NoError(t, err, out)
 	before := count(t, e.ads, "ad")
@@ -180,12 +180,12 @@ func TestSplitDB_RefusesFilledTargets(t *testing.T) {
 }
 
 func TestSplitDB_RefusesWrongSourceVersion(t *testing.T) {
-	e := newSplitEnv(t, 13)
+	e := newSplitEnv(t, 19)
 
 	out, err := e.run(t)
 
 	require.Error(t, err)
-	require.Contains(t, out, "expected 14")
+	require.Contains(t, out, "expected 20")
 	var tables int
 	require.NoError(t, e.auth.QueryRow(`SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'`).Scan(&tables))
 	require.Zero(t, tables)

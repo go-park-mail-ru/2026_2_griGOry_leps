@@ -7,6 +7,11 @@ import (
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 )
 
+type OnlineConfAdminRepository interface {
+	IsAdmin(ctx context.Context, userID int32) (bool, error)
+	Grant(ctx context.Context, userID int32, grantedBy *int32) (bool, error)
+}
+
 type UserRepository interface {
 	Create(ctx context.Context, email, passwordHash, firstName, phone string) (domain.User, error)
 	GetByEmail(ctx context.Context, email string) (domain.User, error)
@@ -60,7 +65,6 @@ type Mailer interface {
 	SendEmailVerification(ctx context.Context, to, link string) error
 }
 
-// EmailVerifier вызывается внутри транзакции, под блокировкой пользователя.
 type EmailVerifier interface {
 	IssueLink(ctx context.Context, userID int32, email string) (send func(), err error)
 	RevokeLinks(ctx context.Context, userID int32) error
@@ -110,6 +114,7 @@ type CityRepository interface {
 }
 
 type ListingRepository interface {
+	RecordView(ctx context.Context, id, viewerID int32) (int64, error)
 	Get(ctx context.Context, id, viewerID int32) (domain.Listing, error)
 	GetStateForUpdate(ctx context.Context, id int32) (domain.ListingState, error)
 	Create(ctx context.Context, s domain.ListingState) (int32, error)
@@ -146,4 +151,13 @@ type OrderRepository interface {
 	UpdatePayment(ctx context.Context, o domain.Order) error
 	MarkSold(ctx context.Context, orderID int32) error
 	Due(ctx context.Context, now time.Time) ([]int32, error)
+}
+
+type OnlineconfRepository interface {
+	Get(context.Context, int) (domain.OnlineconfEntry, error)
+	History(context.Context, int) ([]domain.OnlineconfChange, error)
+	Create(ctx context.Context, actor int32, entry domain.OnlineconfEntry) (domain.OnlineconfEntry, error)
+	Update(ctx context.Context, actor int32, id int, patch domain.OnlineconfPatch) (domain.OnlineconfEntry, error)
+	Search(ctx context.Context, filter domain.OnlineconfFilter) ([]domain.OnlineconfEntry, error)
+	Delete(ctx context.Context, actor int32, id int) error
 }

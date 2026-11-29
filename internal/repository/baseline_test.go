@@ -63,7 +63,7 @@ func dropCrossServiceForeignKeys(lines, adsTables []string) []string {
 	})
 }
 
-// Объединение baseline auth и ads должно совпасть с историческими миграциями 1-14,
+// Объединение baseline auth и ads должно совпасть с историческими миграциями 1-20,
 // за вычетом внешних ключей на user_account, которые пересекают границу сервисов.
 func TestBaselineMatchesLegacy(t *testing.T) {
 	legacy := schemaFacts(t, newSchemaPool(t, "legacy"))
