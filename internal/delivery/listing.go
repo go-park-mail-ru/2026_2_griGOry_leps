@@ -90,6 +90,7 @@ type sellerShortResponse struct {
 }
 
 type listingResponse struct {
+	Activity        *domain.ListingActivity    `json:"activity,omitempty"`
 	ViewsByDay      []domain.DailyViews        `json:"views_by_day"`
 	ViewsCount      int64                      `json:"views_count"`
 	ID              int32                      `json:"id"`
@@ -145,6 +146,9 @@ func newListingResponse(l domain.Listing) listingResponse {
 		UpdatedAt:       l.UpdatedAt,
 	}
 
+	if l.IsOwner {
+		resp.Activity = &l.Activity
+	}
 	resp.ViewsByDay = l.ViewsByDay
 	if resp.ViewsByDay == nil {
 		resp.ViewsByDay = []domain.DailyViews{}

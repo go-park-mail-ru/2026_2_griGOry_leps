@@ -2392,6 +2392,14 @@ components:
         У черновика поля, которые ещё не заполнены, приходят null
         (`category`, `price`, `condition`, `address`) или пустыми.
       properties:
+        activity:
+          type: object
+          description: Статистика объявления, доступная владельцу.
+          required: [favorites, contacts, carts]
+          properties:
+            favorites: { type: integer, format: int64, minimum: 0 }
+            contacts: { type: integer, format: int64, minimum: 0 }
+            carts: { type: integer, format: int64, minimum: 0 }
         views_by_day:
           type: array
           maxItems: 30

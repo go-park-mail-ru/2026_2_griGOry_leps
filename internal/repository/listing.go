@@ -31,7 +31,8 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 		daysJSON   []byte
 	)
 	err := db.QueryRowContext(ctx, getListingQuery, id, viewerID).Scan(
-		&l.ViewsCount, &daysJSON, &l.ID, &l.Seller.ID, &categoryID, &catName, &catPath,
+		&l.ViewsCount, &daysJSON, &l.Activity.Favorites, &l.Activity.Contacts, &l.Activity.Carts,
+		&l.ID, &l.Seller.ID, &categoryID, &catName, &catPath,
 		&l.Title, &l.Description, &l.Price, &l.IsFree, &l.IsNegotiable, &l.Condition,
 		&l.City, &l.Address, &l.HasDelivery, &l.Status, &l.CloseReason, &l.RejectionReason,
 		&l.PublishedAt, &l.CreatedAt, &l.UpdatedAt,

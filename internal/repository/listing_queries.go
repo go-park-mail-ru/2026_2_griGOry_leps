@@ -12,6 +12,16 @@ const getListingQuery = `
                    GROUP BY 1
                ) d
            ) ELSE '[]'::jsonb END,
+           CASE WHEN a.user_id = $2 THEN (SELECT count(*) FROM favorites f WHERE f.ad_id = a.id AND f.user_id <> a.user_id) ELSE 0 END,
+           CASE WHEN a.user_id = $2 THEN (
+               SELECT count(DISTINCT c.buyer_id) FROM conversation c
+               WHERE c.ad_id = a.id AND c.buyer_id <> a.user_id
+                 AND EXISTS (SELECT 1 FROM message m WHERE m.room_id = c.room_id AND m.sender_id = c.buyer_id)
+           ) ELSE 0 END,
+           CASE WHEN a.user_id = $2 THEN (
+               SELECT count(*) FROM cart_item ci JOIN cart ct ON ct.id = ci.cart_id
+               WHERE ci.ad_id = a.id AND ct.user_id <> a.user_id
+           ) ELSE 0 END,
            a.id, a.user_id, a.category_id, COALESCE(c.name, ''), COALESCE(cp.path, ''),
            a.title, COALESCE(a.description, ''), a.price, a.is_free, a.is_negotiable, a.condition,
            COALESCE(a.city, ''), a.address, a.has_delivery, a.status, a.close_reason, a.rejection_reason,
