@@ -115,7 +115,21 @@ type Seller struct {
 	CreatedAt    time.Time
 }
 
+type DailyViews struct {
+	Date  string `json:"date"`
+	Count int64  `json:"count"`
+}
+
+type ListingActivity struct {
+	Favorites int64 `json:"favorites"`
+	Contacts  int64 `json:"contacts"`
+	Carts     int64 `json:"carts"`
+}
+
 type Listing struct {
+	Activity        ListingActivity
+	ViewsByDay      []DailyViews
+	ViewsCount      int64
 	ID              int32
 	Category        *ListingCategory
 	Title           string

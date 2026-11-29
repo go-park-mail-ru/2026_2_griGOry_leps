@@ -66,8 +66,51 @@ func expectMyAds(mock sqlmock.Sqlmock, f domain.MyAdFilter, counts map[string]in
 	}
 	mock.ExpectBegin()
 	mock.ExpectQuery(countMyAdsQuery).WithArgs(f.UserID).WillReturnRows(rows).RowsWillBeClosed()
-	mock.ExpectQuery(listMyAdsQuery).WithArgs(f.UserID, f.Status, f.Limit, f.Offset).WillReturnRows(adMockRows(ads...)).RowsWillBeClosed()
+	mock.ExpectQuery(listMyAdsQuery).WithArgs(f.UserID, f.Status, f.Limit, f.Offset).WillReturnRows(cardMockRows(true, ads...)).RowsWillBeClosed()
 	mock.ExpectCommit()
+}
+
+func TestListingViewsByDay(t *testing.T) {
+	f := newSellerFixture(t)
+	ctx := context.Background()
+	id := f.ad(t, 2, "Bike", 100, domain.AdStatusActive, 0)
+	_, err := f.pool.ExecContext(ctx, `INSERT INTO favorites(user_id, ad_id) VALUES ($1, $2)`, f.buyer, id)
+	require.NoError(t, err)
+	_, err = f.pool.ExecContext(ctx, `WITH c AS (INSERT INTO cart(user_id) VALUES ($1) ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id RETURNING id)
+		INSERT INTO cart_item(cart_id, ad_id, seller_id) SELECT id, $2, $3 FROM c`, f.buyer, id, f.seller)
+	require.NoError(t, err)
+	_, err = f.pool.ExecContext(ctx, `WITH c AS (INSERT INTO conversation(ad_id, buyer_id, seller_id) VALUES ($1, $2, $3) RETURNING room_id)
+		INSERT INTO message(room_id, sender_id, text) SELECT room_id, $2, msg FROM c CROSS JOIN (VALUES ('one'), ('two')) AS messages(msg)`, id, f.buyer, f.seller)
+	require.NoError(t, err)
+	today := time.Now().In(time.FixedZone("MSK", 3*60*60))
+	expected := make([]domain.DailyViews, 0)
+	for _, age := range []int{30, 29, 6, 5, 4, 3, 2, 0} {
+		date := today.AddDate(0, 0, -age).Format("2006-01-02")
+		_, err := f.pool.ExecContext(ctx, `INSERT INTO views(ad_id, is_first, view_at) VALUES ($1, true, $2)`, id, date+" 00:00:00+03")
+		require.NoError(t, err)
+		if age < 30 {
+			expected = append(expected, domain.DailyViews{Date: date, Count: 1})
+		}
+	}
+	repo := NewListingRepository(f.pool)
+	owner, err := repo.Get(ctx, id, f.seller)
+	require.NoError(t, err)
+	require.EqualValues(t, 8, owner.ViewsCount)
+	require.Equal(t, expected, owner.ViewsByDay)
+	require.Equal(t, domain.ListingActivity{Favorites: 1, Contacts: 1, Carts: 1}, owner.Activity)
+	visitor, err := repo.Get(ctx, id, 0)
+	require.NoError(t, err)
+	require.Empty(t, visitor.ViewsByDay)
+	require.Zero(t, visitor.Activity)
+	items, _, err := NewAdRepository(f.pool).ListByUser(ctx, domain.MyAdFilter{UserID: f.seller, Limit: 1})
+	require.NoError(t, err)
+	require.Len(t, items, 1)
+	require.Equal(t, owner.ViewsCount, items[0].ViewsCount)
+	for i := 0; i < 2; i++ {
+		count, err := repo.RecordView(ctx, id, f.buyer)
+		require.NoError(t, err)
+		require.EqualValues(t, 9, count)
+	}
 }
 
 func TestAdRepo_ListByUser(t *testing.T) {
