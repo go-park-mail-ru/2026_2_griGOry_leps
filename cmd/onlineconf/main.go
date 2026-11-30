@@ -59,7 +59,7 @@ func run(cfg *config.Config) error {
 	}
 	connectCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	pool, err := repository.NewPool(connectCtx, cfg.DatabaseURL)
+	pool, err := repository.NewPool(connectCtx, cfg.AuthDatabaseURL)
 	if err != nil {
 		return err
 	}

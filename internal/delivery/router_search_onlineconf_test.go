@@ -29,6 +29,10 @@ func (a *onlineConfSearchAds) SearchPublished(_ context.Context, req *adsv1.Sear
 	return &adsv1.SearchPage{}, nil
 }
 
+func (a *onlineConfSearchAds) GetSellerStats(context.Context, *adsv1.SellerStatsRequest, ...grpc.CallOption) (*adsv1.SellerStats, error) {
+	return &adsv1.SellerStats{}, nil
+}
+
 func TestSearchOnlineConfRefreshesSettingsAndSearchTogether(t *testing.T) {
 	snapshot := func(limit int, flag, color string) string {
 		return fmt.Sprintf(`[{"scope":"search","name":"max_query_length","kind":"config","value":%d},{"scope":"search","name":"price_sort","kind":"flag","value":%s},{"scope":"search","name":"search_button_color","kind":"config","value":%s}]`, limit, flag, color)

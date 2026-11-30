@@ -26,7 +26,7 @@ func TestListingViewsThroughHTTP(t *testing.T) {
 	require.NoError(t, sessions.Create(ctx, "view-seller", f.seller, time.Now().Add(time.Hour)))
 
 	auth := usecase.NewAuthUsecase(NewUserRepository(f.pool), sessions, nil, nil)
-	listing := usecase.NewListingUsecase(NewListingRepository(f.pool), nil, nil)
+	listing := usecase.NewListingUsecase(NewListingRepository(f.pool), nil, emptyDirectory{}, NewTransactor(f.pool))
 	ad := usecase.NewAdUsecase(NewAdRepository(f.pool))
 	session := delivery.NewSessionMiddleware(auth)
 	router := mux.NewRouter()

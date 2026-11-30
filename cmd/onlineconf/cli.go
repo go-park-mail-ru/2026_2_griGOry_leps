@@ -44,10 +44,13 @@ func runCLI(ctx context.Context, args []string, grant func(context.Context, int3
 	return 0
 }
 
-// Без явного DATABASE_URL config.Load подставит локальную базу, и право уйдёт не туда.
+// Права администраторов лежат в базе auth. Без явного AUTH_DATABASE_URL или DATABASE_URL config.Load
+// подставит локальную базу, и право уйдёт не туда.
 func requireDatabaseURL(lookup func(string) (string, bool)) (string, error) {
-	if url, ok := lookup("DATABASE_URL"); ok && url != "" {
-		return url, nil
+	for _, key := range []string{"AUTH_DATABASE_URL", "DATABASE_URL"} {
+		if url, ok := lookup(key); ok && url != "" {
+			return url, nil
+		}
 	}
-	return "", errors.New("DATABASE_URL must be set")
+	return "", errors.New("AUTH_DATABASE_URL or DATABASE_URL must be set")
 }
