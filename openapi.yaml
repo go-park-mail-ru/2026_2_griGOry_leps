@@ -68,6 +68,8 @@ tags:
     description: Публичная страница продавца
   - name: Корзина
     description: Корзина текущего пользователя
+  - name: Избранное
+    description: Объявления, которые пользователь отложил себе
   - name: Заказы
     description: Оформление покупки и оплата
   - name: OnlineConf
@@ -1623,6 +1625,65 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
 
   # ---------------------------------------------------------------- Корзина
+  /favorites:
+    get:
+      tags: [Избранное]
+      operationId: listFavorites
+      summary: Моё избранное
+      description: |
+        Объявления, добавленные в избранное: активные, проданные и закрытые остаются в списке
+        с полем `status`, чтобы пользователь мог их убрать. Без избранного — `items: []`.
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Избранные объявления
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FavoritePage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /favorites/{listing_id}:
+    parameters:
+      - $ref: '#/components/parameters/ListingId'
+    put:
+      tags: [Избранное]
+      operationId: addFavorite
+      summary: Добавить в избранное
+      description: |
+        Идемпотентно — повторный вызов тоже 204. Добавить можно только активное объявление.
+        Черновик, объявление на модерации или отклонённое считается несуществующим (404).
+        Закрытое или проданное нельзя добавить (409), но если оно уже в избранном, остаётся там, а вызов даёт 204.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        '204': { description: Объявление в избранном }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/InvalidCSRF' }
+        '404': { $ref: '#/components/responses/ListingNotFound' }
+        '409':
+          description: Объявление закрыто или продано
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: listing is unavailable }
+        '500': { $ref: '#/components/responses/InternalError' }
+    delete:
+      tags: [Избранное]
+      operationId: removeFavorite
+      summary: Убрать из избранного
+      description: Идемпотентно — если объявления в избранном нет, тоже 204.
+      security:
+        - sessionCookie: []
+          csrfToken: []
+      responses:
+        '204': { description: Объявления нет в избранном }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/InvalidCSRF' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
   /cart:
     get:
       tags: [Корзина]
@@ -2557,6 +2618,20 @@ components:
               nullable: true
             rejection_reason: { type: string, nullable: true, maxLength: 500 }
             updated_at: { type: string, format: date-time }
+
+    FavoritePage:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/AdCard'
+              - type: object
+                required: [status]
+                properties:
+                  status: { $ref: '#/components/schemas/ListingStatus' }
 
     MyListingPage:
       type: object
