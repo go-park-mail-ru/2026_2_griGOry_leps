@@ -73,6 +73,7 @@ type deliverySlotsResponse struct {
 	Times []string `json:"times"`
 }
 
+//easyjson:json
 type quoteResponse struct {
 	Items          []orderItemResponse     `json:"items"`
 	ItemsTotal     string                  `json:"items_total"`
@@ -101,6 +102,7 @@ type orderDeliveryRequest struct {
 	Comment   string               `json:"comment"`
 }
 
+//easyjson:json
 type createOrderRequest struct {
 	ListingIDs    []int32              `json:"listing_ids"`
 	Delivery      orderDeliveryRequest `json:"delivery"`
@@ -108,6 +110,7 @@ type createOrderRequest struct {
 	PaymentMethod string               `json:"payment_method"`
 }
 
+//easyjson:json
 type payOrderRequest struct {
 	Method string `json:"method"`
 }
@@ -134,6 +137,7 @@ type orderPaymentResponse struct {
 	ConfirmationURL *string `json:"confirmation_url"`
 }
 
+//easyjson:json
 type orderResponse struct {
 	ID        int32                 `json:"id"`
 	Number    int32                 `json:"number"`

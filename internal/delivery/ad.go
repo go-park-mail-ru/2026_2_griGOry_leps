@@ -22,30 +22,28 @@ func NewAdHandler(ads AdUsecase) *AdHandler {
 	return &AdHandler{ads: ads}
 }
 
-func nullable(s string) any {
+func nullable(s string) *string {
 	if s == "" {
 		return nil
 	}
-	return s
+	return &s
 }
 
-func adResponse(ad domain.Ad) map[string]any {
-	var price any
+func adResponse(ad domain.Ad) adCardJSON {
+	card := adCardJSON{
+		ID:          ad.ID,
+		Title:       ad.Title,
+		IsFree:      ad.IsFree,
+		ImageURL:    nullable(ad.ImageURL),
+		City:        ad.City,
+		HasDelivery: ad.HasDelivery,
+		CategoryID:  ad.CategoryID,
+		CreatedAt:   ad.CreatedAt,
+	}
 	if ad.Price != nil {
-		price = formatPrice(*ad.Price)
+		card.Price = priceString(*ad.Price)
 	}
-
-	return map[string]any{
-		"id":           ad.ID,
-		"title":        ad.Title,
-		"price":        price,
-		"is_free":      ad.IsFree,
-		"image_url":    nullable(ad.ImageURL),
-		"city":         ad.City,
-		"has_delivery": ad.HasDelivery,
-		"category_id":  ad.CategoryID,
-		"created_at":   ad.CreatedAt,
-	}
+	return card
 }
 
 func (h *AdHandler) List(w http.ResponseWriter, r *http.Request) {
@@ -110,6 +108,14 @@ func parseAdListParams(rawQuery string) (domain.ListAdsParams, error) {
 	return params, nil
 }
 
+func adCards(ads []domain.Ad) []adCardJSON {
+	items := make([]adCardJSON, 0, len(ads))
+	for _, ad := range ads {
+		items = append(items, adResponse(ad))
+	}
+	return items
+}
+
 func validAdListText(s string) bool {
 	return utf8.ValidString(s) && !strings.ContainsRune(s, 0)
 }
@@ -119,35 +125,25 @@ func invalidAdListParams(err error) bool {
 		errors.Is(err, domain.ErrInvalidCursor) || errors.Is(err, domain.ErrInvalidSort)
 }
 
-func publicAdPageResponse(page domain.AdPage) map[string]any {
-	response := adPageResponse(page, adResponse)
-	if page.NextCursor != "" {
-		response["next_cursor"] = page.NextCursor
-	}
-	return response
-}
-
-func adPageResponse(page domain.AdPage, card func(domain.Ad) map[string]any) map[string]any {
-	items := make([]map[string]any, 0, len(page.Items))
-	for _, ad := range page.Items {
-		items = append(items, card(ad))
-	}
-	return map[string]any{
-		"items":  items,
-		"total":  page.Total,
-		"limit":  page.Limit,
-		"offset": page.Offset,
+func publicAdPageResponse(page domain.AdPage) publicAdsJSON {
+	return publicAdsJSON{
+		Items:      adCards(page.Items),
+		Total:      page.Total,
+		Limit:      page.Limit,
+		Offset:     page.Offset,
+		NextCursor: page.NextCursor,
 	}
 }
 
-func myAdResponse(ad domain.Ad) map[string]any {
-	resp := adResponse(ad)
-	resp["status"] = ad.Status
-	resp["close_reason"] = nullable(ad.CloseReason)
-	resp["rejection_reason"] = nullable(ad.RejectionReason)
-	resp["updated_at"] = ad.UpdatedAt
-	resp["views_count"] = ad.ViewsCount
-	return resp
+func myAdResponse(ad domain.Ad) myAdCardJSON {
+	return myAdCardJSON{
+		adCardJSON:      adResponse(ad),
+		Status:          ad.Status,
+		CloseReason:     nullable(ad.CloseReason),
+		RejectionReason: nullable(ad.RejectionReason),
+		UpdatedAt:       ad.UpdatedAt,
+		ViewsCount:      ad.ViewsCount,
+	}
 }
 
 func (h *AdHandler) ListMine(w http.ResponseWriter, r *http.Request) {
@@ -175,10 +171,19 @@ func (h *AdHandler) ListMine(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := adPageResponse(page.AdPage, myAdResponse)
-	resp["counts"] = page.Counts
+	items := make([]myAdCardJSON, 0, len(page.Items))
+	for _, ad := range page.Items {
+		items = append(items, myAdResponse(ad))
+	}
+
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(r.Context(), w, http.StatusOK, resp)
+	writeJSON(r.Context(), w, http.StatusOK, myAdsJSON{
+		Items:  items,
+		Total:  page.Total,
+		Limit:  page.Limit,
+		Offset: page.Offset,
+		Counts: page.Counts,
+	})
 }
 
 func intParam(q url.Values, name string, minValue int) (int, error) {

@@ -1,7 +1,6 @@
 package delivery
 
 import (
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -20,6 +19,7 @@ func NewAddressHandler(addresses AddressUsecase) *AddressHandler {
 	return &AddressHandler{addresses: addresses}
 }
 
+//easyjson:json
 type addressRequest struct {
 	City      *string `json:"city"`
 	Street    *string `json:"street"`
@@ -29,22 +29,22 @@ type addressRequest struct {
 	IsDefault *bool   `json:"is_default"`
 }
 
-func addressResponse(a domain.Address) map[string]any {
-	return map[string]any{
-		"id":         a.ID,
-		"city":       a.City,
-		"street":     a.Street,
-		"house":      a.House,
-		"apartment":  a.Apartment,
-		"comment":    a.Comment,
-		"is_default": a.IsDefault,
+func addressResponse(a domain.Address) addressJSON {
+	return addressJSON{
+		ID:        a.ID,
+		City:      a.City,
+		Street:    a.Street,
+		House:     a.House,
+		Apartment: a.Apartment,
+		Comment:   a.Comment,
+		IsDefault: a.IsDefault,
 	}
 }
 
 func decodeAddress(w http.ResponseWriter, r *http.Request) (domain.AddressInput, bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 	var req addressRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return domain.AddressInput{}, false
 	}
@@ -99,7 +99,7 @@ func (h *AddressHandler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := make([]map[string]any, 0, len(addresses))
+	resp := make(addressListJSON, 0, len(addresses))
 	for _, a := range addresses {
 		resp = append(resp, addressResponse(a))
 	}
