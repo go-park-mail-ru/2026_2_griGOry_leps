@@ -96,3 +96,25 @@ func TestAd_ListMine_BadPagination(t *testing.T) {
 		require.Equal(t, http.StatusBadRequest, rec.Code, query)
 	}
 }
+
+func TestParseAdListCategoryIDs(t *testing.T) {
+	params, err := parseAdListParams("category_ids=14%2C21%2C14")
+	require.NoError(t, err)
+	require.Equal(t, []int32{14, 21}, params.CategoryIDs)
+
+	params, err = parseAdListParams("category_id=14")
+	require.NoError(t, err)
+	require.Equal(t, int32(14), params.CategoryID)
+	require.Empty(t, params.CategoryIDs)
+
+	for _, query := range []string{
+		"category_ids=",
+		"category_ids=14,abc",
+		"category_ids=0",
+		"category_ids=14,",
+		"category_id=14&category_ids=21",
+	} {
+		_, err := parseAdListParams(query)
+		require.Error(t, err, query)
+	}
+}

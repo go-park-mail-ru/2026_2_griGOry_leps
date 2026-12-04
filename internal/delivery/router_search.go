@@ -101,6 +101,7 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 	result, err := h.ads.SearchPublished(ctx, &adsv1.SearchRequest{
 		Query:       query,
 		CategoryId:  params.CategoryID,
+		CategoryIds: params.CategoryIDs,
 		City:        params.City,
 		PriceMin:    params.PriceMin,
 		PriceMax:    params.PriceMax,

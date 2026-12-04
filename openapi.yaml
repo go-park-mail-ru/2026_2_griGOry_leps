@@ -980,6 +980,7 @@ paths:
           in: query
           description: Категория и все её подкатегории, включая объявления в самой категории.
           schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/CategoryIDs'
         - name: city
           in: query
           description: Точное название города без учёта регистра
@@ -1083,6 +1084,7 @@ paths:
           in: query
           description: Категория и все её подкатегории, включая объявления в самой категории.
           schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/CategoryIDs'
         - name: city
           in: query
           description: Точное название города без учёта регистра
@@ -2087,6 +2089,24 @@ components:
       in: path
       required: true
       schema: { type: integer, minimum: 1 }
+    CategoryIDs:
+      name: category_ids
+      in: query
+      description: >-
+        Список ID категорий через запятую. В выдачу входят объявления
+        из явно выбранных категорий. Подкатегории указываются отдельно.
+        Повторяющиеся ID учитываются один раз.
+        Совместная передача с category_id возвращает 400.
+      style: form
+      explode: false
+      schema:
+        type: array
+        minItems: 1
+        items:
+          type: integer
+          format: int32
+          minimum: 1
+      example: [14, 21]
     Sort:
       name: sort
       in: query

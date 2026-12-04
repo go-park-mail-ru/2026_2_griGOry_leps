@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/hex"
 	"os"
 	"path/filepath"
@@ -96,9 +97,21 @@ func migrationNumber(t *testing.T, file string) int {
 	return n
 }
 
+type repoMockConverter struct{}
+
+func (repoMockConverter) ConvertValue(v any) (driver.Value, error) {
+	if ids, ok := v.([]int32); ok {
+		return ids, nil
+	}
+	return driver.DefaultParameterConverter.ConvertValue(v)
+}
+
 func newSQLMock(t *testing.T) (*sql.DB, sqlmock.Sqlmock) {
 	t.Helper()
-	db, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+	db, mock, err := sqlmock.New(
+		sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual),
+		sqlmock.ValueConverterOption(repoMockConverter{}),
+	)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
 	t.Cleanup(func() { require.NoError(t, mock.ExpectationsWereMet()) })
