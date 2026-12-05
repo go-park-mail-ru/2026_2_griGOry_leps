@@ -32,6 +32,11 @@ func newTestPool(t *testing.T) *sql.DB {
 // newSchemaPool создаёт отдельную схему и применяет к ней миграции из каталогов migrations/<dir>.
 func newSchemaPool(t *testing.T, dirs ...string) *sql.DB {
 	t.Helper()
+	return newSchemaPoolAt(t, nil, dirs...)
+}
+
+func newSchemaPoolAt(t *testing.T, versions map[string]int, dirs ...string) *sql.DB {
+	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
 		t.Skip("integration test requires TEST_DATABASE_URL")
@@ -78,6 +83,9 @@ func newSchemaPool(t *testing.T, dirs ...string) *sql.DB {
 				"duplicate migration version: %s and %s", files[i-1], files[i])
 		}
 		for _, file := range files {
+			if latest, limited := versions[dir]; limited && migrationNumber(t, file) > latest {
+				break
+			}
 			migration, err := os.ReadFile(file)
 			require.NoError(t, err)
 			up, _, ok := strings.Cut(string(migration), "-- +goose Down")

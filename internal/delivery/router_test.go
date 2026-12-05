@@ -44,6 +44,7 @@ func newTestRouterWithUploads(t *testing.T, dir string) *testRouter {
 		NewOrderHandler(NewMockOrderUsecase(ctrl), "http://api.test", "http://front.test"),
 		NewModerationHandler(nil),
 		NewFavoritesHandler(NewMockFavoritesUsecase(ctrl)),
+		NewChatHandler(nil),
 	)
 	searchRouter := NewSearchRouter("http://front.test", nil, NewSessionMiddleware(r.auth), onlineconf.NewSearchCache(""))
 	r.Handler = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
