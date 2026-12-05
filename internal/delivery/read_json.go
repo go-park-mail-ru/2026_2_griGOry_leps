@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 	"github.com/mailru/easyjson"
@@ -17,6 +18,9 @@ func readJSON(r io.Reader, dst easyjson.Unmarshaler) error {
 	if err := json.NewDecoder(r).Decode(&raw); err != nil {
 		return err
 	}
+	if !utf8.Valid(raw) {
+		return errors.New("invalid request body")
+	}
 	return easyjson.Unmarshal(raw, dst)
 }
 
@@ -26,10 +30,25 @@ func readSingleJSON(r io.Reader, dst easyjson.Unmarshaler) error {
 	if err != nil {
 		return err
 	}
-	if !json.Valid(data) {
+	if !utf8.Valid(data) || !json.Valid(data) {
 		return errors.New("invalid request body")
 	}
 	return easyjson.Unmarshal(data, dst)
+}
+
+func foldJSONField(key string) string {
+	return strings.Map(func(r rune) rune {
+		switch {
+		case 'A' <= r && r <= 'Z':
+			return r + ('a' - 'A')
+		case r == 'ſ':
+			return 's'
+		case r == 'K':
+			return 'k'
+		default:
+			return r
+		}
+	}, key)
 }
 
 // These requests distinguish an explicitly null field from an omitted one.
@@ -40,7 +59,7 @@ func readFields(l *jlexer.Lexer, field func(string)) {
 	}
 	l.Delim('{')
 	for l.Ok() && !l.IsDelim('}') {
-		key := strings.ToLower(l.UnsafeFieldName(false))
+		key := foldJSONField(l.UnsafeFieldName(false))
 		l.WantColon()
 		field(key)
 		l.WantComma()

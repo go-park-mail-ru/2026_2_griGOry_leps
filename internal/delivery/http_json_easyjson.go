@@ -32,7 +32,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "token":
 			if in.IsNull() {
 				in.Skip()
@@ -97,7 +97,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "email":
 			if in.IsNull() {
 				in.Skip()
@@ -173,7 +173,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "user_id":
 			if in.IsNull() {
 				in.Skip()
@@ -238,7 +238,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -325,7 +325,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "first_name":
 			if in.IsNull() {
 				in.Skip()
@@ -517,7 +517,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "error":
 			if in.IsNull() {
 				in.Skip()
@@ -693,7 +693,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "status":
 			if in.IsNull() {
 				in.Skip()
@@ -758,7 +758,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "location":
 			if in.IsNull() {
 				in.Skip()
@@ -936,7 +936,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -1101,7 +1101,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -1164,7 +1164,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -1319,7 +1319,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "max_query_length":
 			if in.IsNull() {
 				in.Skip()
@@ -1418,7 +1418,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -1596,7 +1596,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -1745,7 +1745,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -1820,7 +1820,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "token":
 			if in.IsNull() {
 				in.Skip()
@@ -1896,7 +1896,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "reason":
 			if in.IsNull() {
 				in.Skip()
@@ -1972,7 +1972,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "email":
 			if in.IsNull() {
 				in.Skip()
@@ -2070,7 +2070,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -2305,7 +2305,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "method":
 			if in.IsNull() {
 				in.Skip()
@@ -2346,7 +2346,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "first_name":
 			if in.IsNull() {
 				in.Skip()
@@ -2398,7 +2398,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "dates":
 			if in.IsNull() {
 				in.Skip()
@@ -2514,7 +2514,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -2588,7 +2588,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "seller_id":
 			if in.IsNull() {
 				in.Skip()
@@ -2690,7 +2690,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "method":
 			if in.IsNull() {
 				in.Skip()
@@ -2764,7 +2764,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "listing_id":
 			if in.IsNull() {
 				in.Skip()
@@ -2873,7 +2873,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -3010,7 +3010,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -3252,7 +3252,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -3304,7 +3304,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "method":
 			if in.IsNull() {
 				in.Skip()
@@ -3369,7 +3369,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -3554,7 +3554,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "method":
 			if in.IsNull() {
 				in.Skip()
@@ -3629,7 +3629,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "by_seller":
 			if in.IsNull() {
 				in.Skip()
@@ -3820,7 +3820,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "text":
 			if in.IsNull() {
 				in.Skip()
@@ -3861,7 +3861,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "seller_id":
 			if in.IsNull() {
 				in.Skip()
@@ -3913,7 +3913,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -3976,7 +3976,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "error":
 			if in.IsNull() {
 				in.Skip()
@@ -4129,7 +4129,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain(i
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -4242,7 +4242,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain1(
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -4329,7 +4329,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "error":
 			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(in, &out.Error)
 		default:
@@ -4390,7 +4390,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "code":
 			if in.IsNull() {
 				in.Skip()
@@ -4442,7 +4442,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -4619,7 +4619,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -4786,7 +4786,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "status":
 			if in.IsNull() {
 				in.Skip()
@@ -5022,7 +5022,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -5138,7 +5138,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -5226,7 +5226,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "listing":
 			if in.IsNull() {
 				in.Skip()
@@ -5315,7 +5315,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "login":
 			if in.IsNull() {
 				in.Skip()
@@ -5391,7 +5391,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "activity":
 			if in.IsNull() {
 				in.Skip()
@@ -5892,7 +5892,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -6002,7 +6002,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "key":
 			if in.IsNull() {
 				in.Skip()
@@ -6065,7 +6065,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -6139,7 +6139,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -6202,7 +6202,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain3(
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "date":
 			if in.IsNull() {
 				in.Skip()
@@ -6254,7 +6254,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain2(
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "favorites":
 			if in.IsNull() {
 				in.Skip()
@@ -6317,7 +6317,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "listing_ids":
 			if in.IsNull() {
 				in.Skip()
@@ -6414,7 +6414,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "login":
 			if in.IsNull() {
 				in.Skip()
@@ -6479,7 +6479,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "enabled":
 			if in.IsNull() {
 				in.Skip()
@@ -6544,7 +6544,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -6637,7 +6637,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "status":
 			if in.IsNull() {
 				in.Skip()
@@ -6803,7 +6803,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "listing_ids":
 			if in.IsNull() {
 				in.Skip()
@@ -6925,7 +6925,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "by_seller":
 			if in.IsNull() {
 				in.Skip()
@@ -7093,7 +7093,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "reason":
 			if in.IsNull() {
 				in.Skip()
@@ -7224,7 +7224,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "current_password":
 			if in.IsNull() {
 				in.Skip()
@@ -7366,7 +7366,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -7479,7 +7479,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items_count":
 			if in.IsNull() {
 				in.Skip()
@@ -7583,7 +7583,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "seller":
 			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(in, &out.Seller)
 		case "items":
@@ -7659,7 +7659,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "listing_id":
 			if in.IsNull() {
 				in.Skip()
@@ -7849,7 +7849,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -7935,7 +7935,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items_count":
 			if in.IsNull() {
 				in.Skip()
@@ -8000,7 +8000,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "items_count":
 			if in.IsNull() {
 				in.Skip()
@@ -8108,7 +8108,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -8217,7 +8217,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "city":
 			if in.IsNull() {
 				in.Skip()
@@ -8479,7 +8479,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -8610,7 +8610,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	for !in.IsDelim('}') {
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
-		switch key {
+		switch foldJSONField(key) {
 		case "listing_id":
 			if in.IsNull() {
 				in.Skip()

@@ -7,6 +7,7 @@ import (
 )
 
 //go:generate go tool easyjson -output_filename http_json_easyjson.go .
+//go:generate go run ../../scripts/easyjson-field-names.go
 
 //easyjson:json
 type stringResponse map[string]string
