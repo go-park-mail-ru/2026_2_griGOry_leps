@@ -13,7 +13,7 @@ func NewAuthRouter(frontendOrigin, uploadDir string, authHandler *AuthHandler, c
 	r.Use(csrfHandler.Middleware)
 
 	r.HandleFunc("/api/health", func(w http.ResponseWriter, req *http.Request) {
-		writeJSON(req.Context(), w, http.StatusOK, map[string]string{"status": "ok", "service": "auth"})
+		writeJSON(req.Context(), w, http.StatusOK, stringResponse{"status": "ok", "service": "auth"})
 	}).Methods(http.MethodGet)
 
 	r.HandleFunc("/api/csrf", csrfHandler.Token).Methods(http.MethodGet)

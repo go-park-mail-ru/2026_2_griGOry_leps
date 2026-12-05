@@ -18,7 +18,7 @@ func newOnlineConfAPIRouter(session *SessionMiddleware, csrfHandler *CSRFHandler
 	r := newAPIRouter()
 	r.Use(csrfHandler.Middleware)
 	r.HandleFunc("/api/health", func(w http.ResponseWriter, req *http.Request) {
-		writeJSON(req.Context(), w, http.StatusOK, map[string]string{"status": "ok", "service": "onlineconf"})
+		writeJSON(req.Context(), w, http.StatusOK, stringResponse{"status": "ok", "service": "onlineconf"})
 	}).Methods(http.MethodGet)
 	r.HandleFunc("/api/csrf", csrfHandler.Token).Methods(http.MethodGet)
 

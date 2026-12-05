@@ -49,7 +49,7 @@ func (h *CSRFHandler) Token(w http.ResponseWriter, r *http.Request) {
 		binding = "anon:" + anonID
 	}
 
-	writeJSON(r.Context(), w, http.StatusOK, map[string]string{"csrf_token": h.tokens.Generate(binding, time.Now())})
+	writeJSON(r.Context(), w, http.StatusOK, stringResponse{"csrf_token": h.tokens.Generate(binding, time.Now())})
 }
 
 func (h *CSRFHandler) Middleware(next http.Handler) http.Handler {
