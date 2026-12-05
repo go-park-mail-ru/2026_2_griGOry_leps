@@ -19,6 +19,7 @@ func NewAdsRouter(
 	orderHandler *OrderHandler,
 	moderationHandler *ModerationHandler,
 	favoritesHandler *FavoritesHandler,
+	chatHandler *ChatHandler,
 ) http.Handler {
 	r := newAPIRouter()
 	r.Use(csrfHandler.Middleware)
@@ -67,6 +68,17 @@ func NewAdsRouter(
 	r.Handle(listingPath, auth(listingHandler.Update)).Methods(http.MethodPatch)
 	r.Handle(listingPath, auth(listingHandler.Delete)).Methods(http.MethodDelete)
 	r.Handle(listingPath+"/close", auth(listingHandler.Close)).Methods(http.MethodPost)
+
+	chatAuth := func(h http.HandlerFunc) http.Handler {
+		return privateChat(session.RequireAuth(h).ServeHTTP)
+	}
+	const chatPath = "/api/chats/{chat_id:[0-9]+}"
+	r.Handle("/api/chats", chatAuth(chatHandler.List)).Methods(http.MethodGet)
+	r.Handle(listingPath+"/chat", chatAuth(chatHandler.ByListing)).Methods(http.MethodGet)
+	r.Handle(listingPath+"/chat", chatAuth(chatHandler.Send(true))).Methods(http.MethodPost)
+	r.Handle(chatPath+"/messages", chatAuth(chatHandler.History)).Methods(http.MethodGet)
+	r.Handle(chatPath+"/messages", chatAuth(chatHandler.Send(false))).Methods(http.MethodPost)
+	r.Handle(chatPath+"/read", chatAuth(chatHandler.MarkRead)).Methods(http.MethodPatch)
 
 	r.Handle("/api/cart", auth(cartHandler.Get)).Methods(http.MethodGet)
 	r.Handle("/api/cart/items", auth(cartHandler.Add)).Methods(http.MethodPost)

@@ -84,6 +84,7 @@ func run(cfg *config.Config) error {
 	favoritesRepo := repository.NewFavoritesRepository(pool)
 	favoritesUsecase := usecase.NewFavoritesUsecase(favoritesRepo)
 	favoritesHandler := delivery.NewFavoritesHandler(favoritesUsecase)
+	chatHandler := delivery.NewChatHandler(usecase.NewChatUsecase(repository.NewChatRepository(pool), checker, tx))
 	orderHandler := delivery.NewOrderHandler(orderUsecase, cfg.PublicURL, cfg.FrontendOrigin)
 	csrfHandler := delivery.NewCSRFHandler(csrf.New([]byte(cfg.CSRFSecret), 24*time.Hour), cfg.CookieSecure)
 	maintenanceCtx, stopMaintenance := context.WithCancel(context.Background())
@@ -94,7 +95,7 @@ func run(cfg *config.Config) error {
 	router := delivery.NewAdsRouter(
 		cfg.FrontendOrigin, cfg.UploadDir, session, adHandler, listingHandler,
 		csrfHandler, cartHandler, addressHandler, sellerHandler,
-		orderHandler, delivery.NewModerationHandler(moderation), favoritesHandler,
+		orderHandler, delivery.NewModerationHandler(moderation), favoritesHandler, chatHandler,
 	)
 	listener, err := net.Listen("tcp", httpserver.Env("ADS_GRPC_ADDR", "127.0.0.1:9092"))
 	if err != nil {
