@@ -169,3 +169,18 @@ func TestAdUsecase_ListMine_InvalidStatus(t *testing.T) {
 	_, err := NewAdUsecase(repo).ListMine(context.Background(), domain.MyAdFilter{Status: "deleted"})
 	require.ErrorIs(t, err, domain.ErrInvalidStatus)
 }
+
+func TestAdUsecase_List_CategoryIDs(t *testing.T) {
+	repo := NewMockAdRepository(gomock.NewController(t))
+	repo.EXPECT().List(gomock.Any(), domain.AdFilter{
+		CategoryIDs: []int32{14, 21},
+		Sort:        domain.AdSortNewest,
+		Limit:       defaultAdsLimit,
+	}).Return(nil, 0, nil)
+
+	_, err := NewAdUsecase(repo).List(t.Context(), domain.ListAdsParams{
+		CategoryIDs: []int32{14, 21},
+	})
+
+	require.NoError(t, err)
+}
