@@ -1,0 +1,196 @@
+package repository
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
+	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/gateway"
+	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/usecase"
+)
+
+func insertChatListing(t *testing.T, db *sql.DB, seller int32) int32 {
+	t.Helper()
+	var id int32
+	require.NoError(t, db.QueryRow(`
+		INSERT INTO ad (title, user_id, status, published_at, price)
+		VALUES ('Велосипед', $1, 'active', now(), 2450000) RETURNING id
+	`, seller).Scan(&id))
+	return id
+}
+
+type chatSessions map[string]int32
+
+func (s chatSessions) Me(_ context.Context, session string) (domain.User, error) {
+	id := s[session]
+	if id == 0 {
+		return domain.User{}, domain.ErrSessionExpired
+	}
+	return domain.User{ID: id}, nil
+}
+
+func TestChatHTTPThroughGateway(t *testing.T) {
+	db := newSchemaPool(t, "ads")
+	listingID := insertChatListing(t, db, 2)
+	ads := newJourneyAds(t, db, NewFavoritesRepository(db), chatSessions{"buyer": 1, "seller": 2, "stranger": 3})
+	auth := newJourneyAuth(t)
+	router, err := gateway.New(auth.URL, ads.URL, ads.URL, ads.URL, "http://localhost:5173")
+	require.NoError(t, err)
+
+	send := func(method, path, session, body, key string, withCSRF bool) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		if session != "" {
+			req.AddCookie(&http.Cookie{Name: "session_id", Value: session})
+		}
+		if withCSRF {
+			csrfReq := httptest.NewRequest(http.MethodGet, "/api/csrf", nil)
+			csrfReq.AddCookie(&http.Cookie{Name: "session_id", Value: session})
+			token := httptest.NewRecorder()
+			router.ServeHTTP(token, csrfReq)
+			require.Equal(t, http.StatusOK, token.Code)
+			var data struct {
+				Token string `json:"csrf_token"`
+			}
+			require.NoError(t, json.Unmarshal(token.Body.Bytes(), &data))
+			require.NotEmpty(t, data.Token)
+			req.Header.Set("X-CSRF-Token", data.Token)
+		}
+		if key != "" {
+			req.Header.Set("Idempotency-Key", key)
+		}
+		w := httptest.NewRecorder()
+		router.ServeHTTP(w, req)
+		return w
+	}
+
+	path := fmt.Sprintf("/api/listings/%d/chat", listingID)
+	require.Equal(t, http.StatusUnauthorized, send(http.MethodGet, "/api/chats", "", "", "", false).Code)
+	preview := send(http.MethodGet, path, "buyer", "", "", false)
+	require.Equal(t, http.StatusOK, preview.Code, preview.Body.String())
+	require.Equal(t, "no-store", preview.Header().Get("Cache-Control"))
+	require.Contains(t, preview.Body.String(), `"price":"24500.00"`)
+	const key = "a1871d22-1a25-4158-aac6-02b169a63aeb"
+	const body = `{"text":"Можно посмотреть велосипед?"}`
+	require.Equal(t, http.StatusForbidden, send(http.MethodPost, path, "buyer", body, key, false).Code)
+	sent := send(http.MethodPost, path, "buyer", body, key, true)
+	require.Equal(t, http.StatusOK, sent.Code, sent.Body.String())
+	var result domain.ChatSent
+	require.NoError(t, json.Unmarshal(sent.Body.Bytes(), &result))
+	require.Positive(t, result.ChatID)
+	require.Equal(t, int32(1), result.Message.SenderID)
+	history := fmt.Sprintf("/api/chats/%d/messages", result.ChatID)
+	sellerView := send(http.MethodGet, history, "seller", "", "", false)
+	require.Equal(t, http.StatusOK, sellerView.Code, sellerView.Body.String())
+	require.Contains(t, sellerView.Body.String(), "Можно посмотреть велосипед?")
+	require.Equal(t, http.StatusNotFound, send(http.MethodGet, history, "stranger", "", "", false).Code)
+}
+
+func TestChatLifecycle(t *testing.T) {
+	db := newSchemaPool(t, "ads")
+	ctx := context.Background()
+	const buyer, seller, stranger int32 = 1, 2, 3
+	const firstKey = "1b81d3e2-90fb-4cac-a927-37d763408b27"
+	const replyKey = "2b81d3e2-90fb-4cac-a927-37d763408b27"
+	uc := usecase.NewChatUsecase(NewChatRepository(db), emptyDirectory{}, NewTransactor(db))
+	listingID := insertChatListing(t, db, seller)
+
+	preview, err := uc.ByListing(ctx, buyer, listingID)
+	require.NoError(t, err)
+	require.Zero(t, preview.ID)
+	require.Equal(t, seller, preview.Peer.ID)
+	require.True(t, preview.CanSend)
+	before, err := uc.List(ctx, seller, 0)
+	require.NoError(t, err)
+	require.Empty(t, before.Items)
+	_, err = uc.Send(ctx, seller, listingID, true, firstKey, "Сам себе")
+	require.ErrorIs(t, err, domain.ErrChatUnavailable)
+	_, err = uc.Send(ctx, buyer, listingID, true, firstKey, " \n ")
+	require.ErrorIs(t, err, domain.ErrChatInvalidMessage)
+
+	// A repeated first send can arrive concurrently after a network timeout.
+	type outcome struct {
+		sent domain.ChatSent
+		err  error
+	}
+	results := make(chan outcome, 2)
+	for range 2 {
+		go func() {
+			sent, err := uc.Send(ctx, buyer, listingID, true, firstKey, "  Ещё в продаже?  ")
+			results <- outcome{sent, err}
+		}()
+	}
+	first, duplicate := <-results, <-results
+	require.NoError(t, first.err)
+	require.NoError(t, duplicate.err)
+	require.Equal(t, first.sent, duplicate.sent)
+	chatID := first.sent.ChatID
+	require.Positive(t, chatID)
+	require.Equal(t, "Ещё в продаже?", first.sent.Message.Text)
+	_, err = uc.Send(ctx, buyer, chatID, false, firstKey, "Другой текст")
+	require.ErrorIs(t, err, domain.ErrChatKeyConflict)
+
+	sellerPage, err := uc.List(ctx, seller, 0)
+	require.NoError(t, err)
+	require.Len(t, sellerPage.Items, 1)
+	require.Equal(t, 1, sellerPage.Items[0].UnreadCount)
+	_, err = uc.History(ctx, stranger, chatID, 0, 0)
+	require.ErrorIs(t, err, domain.ErrChatNotFound)
+	_, err = uc.Send(ctx, stranger, chatID, false, replyKey, "Не участник")
+	require.ErrorIs(t, err, domain.ErrChatNotFound)
+	require.ErrorIs(t, uc.MarkRead(ctx, stranger, chatID, first.sent.Message.ID), domain.ErrChatNotFound)
+
+	reply, err := uc.Send(ctx, seller, chatID, false, replyKey, "Да, в продаже")
+	require.NoError(t, err)
+	require.NoError(t, uc.MarkRead(ctx, seller, chatID, first.sent.Message.ID))
+	updated, err := uc.List(ctx, seller, 0)
+	require.NoError(t, err)
+	require.Zero(t, updated.Items[0].UnreadCount)
+	reopened, err := uc.ByListing(ctx, buyer, listingID)
+	require.NoError(t, err)
+	require.Equal(t, chatID, reopened.ID)
+	require.Equal(t, 1, reopened.UnreadCount)
+	history, err := uc.History(ctx, buyer, chatID, 0, first.sent.Message.ID)
+	require.NoError(t, err)
+	require.Equal(t, []domain.ChatMessage{reply.Message}, history.Items)
+	older, err := uc.History(ctx, buyer, chatID, reply.Message.ID, 0)
+	require.NoError(t, err)
+	require.Equal(t, []domain.ChatMessage{first.sent.Message}, older.Items)
+
+	_, err = db.ExecContext(ctx, `UPDATE ad SET status = 'closed' WHERE id = $1`, listingID)
+	require.NoError(t, err)
+	closed, err := uc.ByListing(ctx, buyer, listingID)
+	require.NoError(t, err)
+	require.True(t, closed.CanSend)
+	require.Equal(t, "closed", closed.Listing.Status)
+	_, err = uc.Send(ctx, stranger, listingID, true, replyKey, "Первое после закрытия")
+	require.ErrorIs(t, err, domain.ErrChatUnavailable)
+
+	_, err = db.ExecContext(ctx, `UPDATE ad SET status = 'moderation', title = 'Новая версия' WHERE id = $1`, listingID)
+	require.NoError(t, err)
+	hidden, err := uc.ByListing(ctx, buyer, listingID)
+	require.NoError(t, err)
+	require.False(t, hidden.CanSend)
+	require.Nil(t, hidden.Listing.ID)
+	require.Equal(t, "Велосипед", hidden.Listing.Title)
+	_, err = db.ExecContext(ctx, `DELETE FROM ad WHERE id = $1`, listingID)
+	require.NoError(t, err)
+	deleted, err := uc.History(ctx, seller, chatID, 0, 0)
+	require.NoError(t, err)
+	require.False(t, deleted.Chat.CanSend)
+	require.Len(t, deleted.Items, 2)
+	require.Equal(t, "Велосипед", deleted.Chat.Listing.Title)
+	replayed, err := uc.Send(ctx, buyer, listingID, true, firstKey, "Ещё в продаже?")
+	require.NoError(t, err)
+	require.Equal(t, first.sent, replayed)
+	_, err = uc.Send(ctx, buyer, chatID, false, replyKey, "После удаления")
+	require.ErrorIs(t, err, domain.ErrChatUnavailable)
+}
