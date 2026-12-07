@@ -1,0 +1,114 @@
+name: goget-hw3
+x-app: &app
+  image: goget-hw3-app:local
+  pull_policy: never
+  depends_on:
+    setup: {condition: service_completed_successfully}
+x-db: &db
+  image: goget-hw3-postgres:local
+  pull_policy: never
+
+services:
+  db:
+    <<: *db
+    build: {context: ., dockerfile: deploy/compose/Dockerfile, target: database}
+    command: [postgres, -c, config_file=/etc/goget/postgresql.conf, -c, 'max_connections=${PG_MAX_CONNECTIONS:-40}', -c, 'superuser_reserved_connections=${PG_RESERVED_CONNECTIONS:-3}']
+    environment:
+      POSTGRES_PASSWORD: ${HW3_DB_PASSWORD:?run scripts/start-hw3.ps1}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale-provider=builtin --builtin-locale=PG_UNICODE_FAST
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - socket:/var/run/postgresql
+    networks: [database]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, goget_ads, -d, goget_ads]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+  setup:
+    <<: *db
+    user: postgres
+    entrypoint: [sh, /opt/goget/setup.sh]
+    environment:
+      HW3_AUTH_PASSWORD: ${HW3_AUTH_PASSWORD:?run scripts/start-hw3.ps1}
+      HW3_DB_PASSWORD: ${HW3_DB_PASSWORD:?run scripts/start-hw3.ps1}
+      HW3_ADS_PASSWORD: ${HW3_ADS_PASSWORD:?run scripts/start-hw3.ps1}
+      HW3_CONF_PASSWORD: ${HW3_CONF_PASSWORD:?run scripts/start-hw3.ps1}
+      HW3_OPERATOR_PASSWORD: ${HW3_OPERATOR_PASSWORD:?run scripts/start-hw3.ps1}
+    volumes: [socket:/var/run/postgresql]
+    network_mode: none
+    depends_on:
+      db: {condition: service_healthy}
+  auth:
+    <<: *app
+    build: {context: ., dockerfile: deploy/compose/Dockerfile, target: app}
+    command: auth
+    networks: [default, database]
+    volumes: [avatars:/app/uploads]
+    environment:
+      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      SERVICE_HOST: 0.0.0.0
+      DB_POOL_MAX: ${DB_POOL_MAX:?set DB_POOL_MAX in .env}
+      AUTH_DATABASE_URL: postgres://goget_auth:${HW3_AUTH_PASSWORD}@db/goget_auth?sslmode=disable
+      PUBLIC_URL: http://localhost:18080
+      AUTH_GRPC_ADDR: :9091
+      ADS_GRPC_ADDR: ads:9092
+      CSRF_SECRET: ${HW3_CSRF_SECRET:?run scripts/start-hw3.ps1}
+  ads:
+    <<: *app
+    command: ads
+    networks: [default, database]
+    volumes: [photos:/app/uploads]
+    environment:
+      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      SERVICE_HOST: 0.0.0.0
+      DB_POOL_MAX: ${DB_POOL_MAX:?set DB_POOL_MAX in .env}
+      ADS_DATABASE_URL: postgres://goget_ads:${HW3_ADS_PASSWORD}@db/goget_ads?sslmode=disable
+      PUBLIC_URL: http://localhost:18080
+      AUTH_GRPC_ADDR: auth:9091
+      ADS_GRPC_ADDR: :9092
+      CSRF_SECRET: ${HW3_CSRF_SECRET}
+  onlineconf:
+    <<: *app
+    command: onlineconf
+    networks: [default, database]
+    environment:
+      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      SERVICE_HOST: 0.0.0.0
+      AUTH_GRPC_ADDR: auth:9091
+      DB_POOL_MAX: ${DB_POOL_MAX:?set DB_POOL_MAX in .env}
+      ONLINECONF_DATABASE_URL: postgres://goget_onlineconf:${HW3_CONF_PASSWORD}@db/goget_auth?sslmode=disable
+      CSRF_SECRET: ${HW3_CSRF_SECRET}
+  search:
+    <<: *app
+    command: search
+    environment:
+      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      SERVICE_HOST: 0.0.0.0
+      AUTH_GRPC_ADDR: auth:9091
+      ADS_GRPC_ADDR: ads:9092
+      ONLINECONF_SEARCH_SNAPSHOT_URL: http://onlineconf:8084/v1/entries?scope=search
+  gateway:
+    <<: *app
+    command: gateway
+    ports: ['127.0.0.1:18080:8080']
+    environment:
+      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      GATEWAY_METRICS_HOST: 0.0.0.0
+      AUTH_URL: http://auth:8081
+      ADS_URL: http://ads:8082
+      SEARCH_URL: http://search:8083
+      ONLINECONF_URL: http://onlineconf:8084
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ['127.0.0.1:9090:9090']
+    volumes:
+      - ./deploy/compose/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+networks:
+  database: {internal: true}
+volumes:
+  pgdata:
+  socket:
+  avatars:
+  photos:

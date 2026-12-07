@@ -54,5 +54,5 @@ func run(cfg *config.Config) error {
 	go settings.Run(ctx, 15*time.Second)
 	router := delivery.NewSearchRouter(cfg.FrontendOrigin, ads, delivery.NewSessionMiddleware(auth), settings)
 
-	return httpserver.RunContext(ctx, "search", "127.0.0.1", httpserver.Env("SEARCH_PORT", "8083"), router)
+	return httpserver.RunContext(ctx, "search", httpserver.Env("SERVICE_HOST", "127.0.0.1"), httpserver.Env("SEARCH_PORT", "8083"), router)
 }

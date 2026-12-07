@@ -44,13 +44,12 @@ func runCLI(ctx context.Context, args []string, grant func(context.Context, int3
 	return 0
 }
 
-// Права администраторов лежат в базе auth. Без явного AUTH_DATABASE_URL или DATABASE_URL config.Load
-// подставит локальную базу, и право уйдёт не туда.
+// CLI получает DSN оператора отдельно от HTTP-службы. Старые установки передают DSN владельца через auth.
 func requireDatabaseURL(lookup func(string) (string, bool)) (string, error) {
-	for _, key := range []string{"AUTH_DATABASE_URL", "DATABASE_URL"} {
+	for _, key := range []string{"ONLINECONF_ADMIN_DATABASE_URL", "AUTH_DATABASE_URL", "DATABASE_URL"} {
 		if url, ok := lookup(key); ok && url != "" {
 			return url, nil
 		}
 	}
-	return "", errors.New("AUTH_DATABASE_URL or DATABASE_URL must be set")
+	return "", errors.New("ONLINECONF_ADMIN_DATABASE_URL, AUTH_DATABASE_URL or DATABASE_URL must be set")
 }

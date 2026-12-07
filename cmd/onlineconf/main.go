@@ -59,7 +59,7 @@ func run(cfg *config.Config) error {
 	}
 	connectCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	pool, err := repository.NewPool(connectCtx, cfg.AuthDatabaseURL)
+	pool, err := repository.NewPool(connectCtx, cfg.OnlineconfDatabaseURL)
 	if err != nil {
 		return err
 	}
@@ -82,5 +82,5 @@ func run(cfg *config.Config) error {
 	router := http.NewServeMux()
 	router.Handle("/v1/", entries)
 	router.Handle("/", admin)
-	return httpserver.Run("onlineconf", "127.0.0.1", httpserver.Env("ONLINECONF_PORT", "8084"), router)
+	return httpserver.Run("onlineconf", httpserver.Env("SERVICE_HOST", "127.0.0.1"), httpserver.Env("ONLINECONF_PORT", "8084"), router)
 }

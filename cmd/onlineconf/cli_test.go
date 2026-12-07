@@ -105,9 +105,13 @@ func TestRequireDatabaseURL(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "postgres://db/auth", url)
 
+	url, err = requireDatabaseURL(lookup(map[string]string{"ONLINECONF_ADMIN_DATABASE_URL": "postgres://operator", "AUTH_DATABASE_URL": "postgres://auth"}))
+	require.NoError(t, err)
+	require.Equal(t, "postgres://operator", url)
+
 	for _, values := range []map[string]string{{}, {"DATABASE_URL": ""}, {"AUTH_DATABASE_URL": "", "DATABASE_URL": ""}} {
 		_, err := requireDatabaseURL(lookup(values))
-		require.EqualError(t, err, "AUTH_DATABASE_URL or DATABASE_URL must be set")
+		require.EqualError(t, err, "ONLINECONF_ADMIN_DATABASE_URL, AUTH_DATABASE_URL or DATABASE_URL must be set")
 	}
 }
 

@@ -32,7 +32,7 @@ func NewOnlineconfRouter(service onlineconfService) http.Handler {
 	r := mux.NewRouter()
 	h := &onlineconfHandler{service: service}
 	r.HandleFunc("/v1/entries", h.search).Methods(http.MethodGet)
-	return r
+	return http.TimeoutHandler(r, requestTimeout, `{"error":"request timeout"}`)
 }
 
 func onlineconfBody(r *http.Request, dst easyjson.Unmarshaler) error {

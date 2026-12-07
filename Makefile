@@ -1,9 +1,9 @@
 -include .env
 export
 
-AUTH_DB = $(or $(AUTH_DATABASE_URL),$(DATABASE_URL))
-ADS_DB = $(or $(ADS_DATABASE_URL),$(DATABASE_URL))
-GOOSE_DRV = $(or $(GOOSE_DRIVER),postgres)
+AUTH_DB = $(or $(AUTH_MIGRATION_URL),$(AUTH_DATABASE_URL),$(DATABASE_URL))
+ADS_DB = $(or $(ADS_MIGRATION_URL),$(ADS_DATABASE_URL),$(DATABASE_URL))
+GOOSE_DRV := $(or $(GOOSE_DRIVER),postgres)
 
 .PHONY: run run-auth run-ads run-search run-onlineconf run-gateway build test test-integration tidy migrate-up migrate-status migrate-up-auth migrate-up-ads migrate-status-auth migrate-status-ads migrate-down-auth migrate-down-ads seed seed-auth seed-ads proto
 
@@ -37,36 +37,42 @@ tidy:
 	go mod tidy
 
 # У сервисов отдельные каталоги миграций и таблицы версий goose: так они не конфликтуют, даже если база пока общая.
+migrate-up-auth migrate-status-auth migrate-down-auth: export GOOSE_DBSTRING = $(AUTH_DB)
+migrate-up-ads migrate-status-ads migrate-down-ads: export GOOSE_DBSTRING = $(ADS_DB)
+migrate-up-auth migrate-status-auth migrate-down-auth migrate-up-ads migrate-status-ads migrate-down-ads: export GOOSE_DRIVER = $(GOOSE_DRV)
+
 migrate-up: migrate-up-auth migrate-up-ads
 
 migrate-status: migrate-status-auth migrate-status-ads
 
 migrate-up-auth:
-	goose -dir migrations/auth -table goose_auth $(GOOSE_DRV) "$(AUTH_DB)" up
+	goose -dir migrations/auth -table goose_auth up
 
 migrate-up-ads:
-	goose -dir migrations/ads -table goose_ads $(GOOSE_DRV) "$(ADS_DB)" up
+	goose -dir migrations/ads -table goose_ads up
 
 migrate-status-auth:
-	goose -dir migrations/auth -table goose_auth $(GOOSE_DRV) "$(AUTH_DB)" status
+	goose -dir migrations/auth -table goose_auth status
 
 migrate-status-ads:
-	goose -dir migrations/ads -table goose_ads $(GOOSE_DRV) "$(ADS_DB)" status
+	goose -dir migrations/ads -table goose_ads status
 
 # Откат baseline удаляет все таблицы сервиса вместе с данными; общего migrate-down нет намеренно.
 migrate-down-auth:
-	goose -dir migrations/auth -table goose_auth $(GOOSE_DRV) "$(AUTH_DB)" down
+	goose -dir migrations/auth -table goose_auth down
 
 migrate-down-ads:
-	goose -dir migrations/ads -table goose_ads $(GOOSE_DRV) "$(ADS_DB)" down
+	goose -dir migrations/ads -table goose_ads down
 
 seed: seed-auth seed-ads
 
+seed-auth: export PGDATABASE = $(AUTH_DB)
 seed-auth:
-	psql "$(AUTH_DB)" -f db/seed_auth.sql
+	psql -X -v ON_ERROR_STOP=1 -d "$$PGDATABASE" -f db/seed_auth.sql
 
+seed-ads: export PGDATABASE = $(ADS_DB)
 seed-ads:
-	psql "$(ADS_DB)" -f db/seed_ads.sql
+	psql -X -v ON_ERROR_STOP=1 -d "$$PGDATABASE" -f db/seed_ads.sql
 
 proto:
 	protoc -I proto --go_out=. --go_opt=module=github.com/go-park-mail-ru/2026_2_griGOry_leps --go-grpc_out=. --go-grpc_opt=module=github.com/go-park-mail-ru/2026_2_griGOry_leps proto/auth/v1/auth.proto proto/ads/v1/search.proto proto/ads/v1/seller.proto
