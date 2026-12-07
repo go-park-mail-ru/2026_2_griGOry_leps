@@ -980,6 +980,7 @@ paths:
           in: query
           description: Категория и все её подкатегории, включая объявления в самой категории.
           schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/CategoryIDs'
         - name: city
           in: query
           description: Точное название города без учёта регистра
@@ -1083,6 +1084,7 @@ paths:
           in: query
           description: Категория и все её подкатегории, включая объявления в самой категории.
           schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/CategoryIDs'
         - name: city
           in: query
           description: Точное название города без учёта регистра
@@ -2044,6 +2046,123 @@ paths:
             text/html:
               schema: { type: string }
 
+  /chats:
+    get:
+      summary: Диалоги текущего пользователя
+      description: Пустые диалоги не отображаются. Сначала идут диалоги с новыми сообщениями.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatBefore'
+      responses:
+        '200':
+          description: До 25 диалогов
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_before]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Chat' } }
+                  next_before: { type: integer, description: '0, если следующей страницы нет' }
+        '400': { description: Неверный курсор }
+        '401': { description: Требуется вход }
+
+  /listings/{listing_id}/chat:
+    parameters:
+      - $ref: '#/components/parameters/ListingId'
+    get:
+      summary: Предпросмотр диалога по объявлению
+      description: Возвращает существующий диалог покупателя или форму первого сообщения с id 0. Запись при чтении не создаётся.
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Диалог или данные для первого сообщения
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Chat' }
+        '401': { description: Требуется вход }
+        '404': { description: Объявление недоступно }
+        '409': { description: Нельзя начать переписку по своему или закрытому объявлению }
+    post:
+      summary: Отправить первое сообщение или продолжить существующую переписку по объявлению
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatRequestKey'
+      requestBody:
+        $ref: '#/components/requestBodies/ChatText'
+      responses:
+        '200': { $ref: '#/components/responses/ChatSent' }
+        '400': { description: Неверное сообщение или ключ }
+        '401': { description: Требуется вход }
+        '403': { description: Неверный CSRF-токен }
+        '404': { description: Объявление недоступно }
+        '409': { description: Нельзя отправить сообщение или ключ был использован с другим текстом }
+
+  /chats/{chat_id}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ChatId'
+    get:
+      summary: История диалога для его участников
+      description: Без курсора отдаёт последние 40 сообщений. Сообщения всегда отсортированы от старых к новым.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatBefore'
+        - name: after
+          in: query
+          description: 'Сообщения после ID. Одновременно с before передавать нельзя.'
+          schema: { type: integer, format: int32, minimum: 1 }
+      responses:
+        '200':
+          description: Диалог, страница истории и наличие следующей порции
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [chat, items, has_more]
+                properties:
+                  chat: { $ref: '#/components/schemas/Chat' }
+                  items: { type: array, items: { $ref: '#/components/schemas/ChatMessage' } }
+                  has_more: { type: boolean }
+        '400': { description: Неверный курсор }
+        '401': { description: Требуется вход }
+        '404': { description: Диалог недоступен }
+    post:
+      summary: Отправить сообщение в существующий диалог
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatRequestKey'
+      requestBody:
+        $ref: '#/components/requestBodies/ChatText'
+      responses:
+        '200': { $ref: '#/components/responses/ChatSent' }
+        '400': { description: Неверное сообщение или ключ }
+        '401': { description: Требуется вход }
+        '403': { description: Неверный CSRF-токен }
+        '404': { description: Диалог недоступен }
+        '409': { description: Нельзя отправить сообщение или ключ был использован с другим текстом }
+
+  /chats/{chat_id}/read:
+    patch:
+      summary: Отметить входящие сообщения прочитанными до указанного сообщения включительно
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [through_message_id]
+              properties:
+                through_message_id: { type: integer, format: int32, minimum: 1 }
+      responses:
+        '204': { description: Статус обновлён }
+        '400': { description: Неверный ID сообщения }
+        '401': { description: Требуется вход }
+        '403': { description: Неверный CSRF-токен }
+        '404': { description: Диалог или сообщение недоступны }
+
 components:
   securitySchemes:
     sessionCookie:
@@ -2066,6 +2185,22 @@ components:
       schema: { type: string }
 
   parameters:
+    ChatId:
+      name: chat_id
+      in: path
+      required: true
+      schema: { type: integer, format: int32, minimum: 1 }
+    ChatBefore:
+      name: before
+      in: query
+      description: Вернуть элементы перед указанным ID сообщения.
+      schema: { type: integer, format: int32, minimum: 1 }
+    ChatRequestKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Используйте тот же ключ при повторной отправке того же сообщения.
+      schema: { type: string, format: uuid }
     ListingId:
       name: listing_id
       in: path
@@ -2087,6 +2222,24 @@ components:
       in: path
       required: true
       schema: { type: integer, minimum: 1 }
+    CategoryIDs:
+      name: category_ids
+      in: query
+      description: >-
+        Список ID категорий через запятую. В выдачу входят объявления
+        из явно выбранных категорий. Подкатегории указываются отдельно.
+        Повторяющиеся ID учитываются один раз.
+        Совместная передача с category_id возвращает 400.
+      style: form
+      explode: false
+      schema:
+        type: array
+        minItems: 1
+        items:
+          type: integer
+          format: int32
+          minimum: 1
+      example: [14, 21]
     Sort:
       name: sort
       in: query
@@ -2105,6 +2258,16 @@ components:
       schema: { type: integer, minimum: 0, default: 0 }
 
   responses:
+    ChatSent:
+      description: Сообщение сохранено или возвращено по ключу повторной отправки.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [chat_id, message]
+            properties:
+              chat_id: { type: integer, format: int32 }
+              message: { $ref: '#/components/schemas/ChatMessage' }
     OnlineConfBadRequest:
       description: Недопустимые параметры запроса
       content:
@@ -2287,7 +2450,54 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: cart items are unavailable, listing_ids: [1024, 1031] }
 
+  requestBodies:
+    ChatText:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [text]
+            properties:
+              text: { type: string, minLength: 1, maxLength: 2000 }
+
   schemas:
+    ChatMessage:
+      type: object
+      required: [id, sender_id, text, sent_at]
+      properties:
+        id: { type: integer, format: int32 }
+        sender_id: { type: integer, format: int32 }
+        text: { type: string }
+        sent_at: { type: string, format: date-time }
+    Chat:
+      type: object
+      required: [id, peer, listing, can_send, unread_count, last_message, last_message_id, last_sender_id, last_message_at]
+      properties:
+        id: { type: integer, format: int32, minimum: 0 }
+        peer:
+          type: object
+          required: [id, first_name, avatar_url]
+          properties:
+            id: { type: integer, format: int32 }
+            first_name: { type: string }
+            avatar_url: { type: string }
+        listing:
+          type: object
+          required: [id, title, status, price, image_url, is_free]
+          properties:
+            id: { type: integer, format: int32, nullable: true }
+            title: { type: string }
+            status: { type: string, enum: [active, closed, sold, unavailable] }
+            price: { type: string, nullable: true, example: '24500.00' }
+            image_url: { type: string }
+            is_free: { type: boolean }
+        can_send: { type: boolean }
+        unread_count: { type: integer, minimum: 0 }
+        last_message: { type: string }
+        last_message_id: { type: integer, format: int32, minimum: 0 }
+        last_sender_id: { type: integer, format: int32, minimum: 0 }
+        last_message_at: { type: string, format: date-time, nullable: true }
     OnlineConfScope:
       type: string
       enum: [frontend, auth, ads, search]

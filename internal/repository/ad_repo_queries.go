@@ -31,20 +31,22 @@ const adFilter = `
  AND ($4::bigint IS NULL OR a.price >= $4)
  AND ($5::bigint IS NULL OR a.price <= $5)
  AND ($6::boolean IS NULL OR a.has_delivery=$6)
+ AND (COALESCE(cardinality($7::integer[]), 0) = 0 OR a.category_id = ANY($7::integer[]))
 `
+
 const countAdsQuery = categoryBranch + `SELECT count(*) FROM ad a` + adFilter
 
 const listAdsQuery = categoryBranch + `
  SELECT ` + adCardColumns + `
  FROM ad a
 ` + adMainImageJoin + adFilter + `
- AND ($7::timestamptz IS NULL OR (COALESCE(a.published_at,a.created_at),a.id) < ($7::timestamptz,$8::integer))
+ AND ($8::timestamptz IS NULL OR (COALESCE(a.published_at,a.created_at),a.id) < ($8::timestamptz,$9::integer))
  ORDER BY
- CASE WHEN $9::text='price_asc' THEN a.price END ASC,
- CASE WHEN $9::text='price_desc' THEN a.price END DESC,
- CASE WHEN $9::text='newest' THEN COALESCE(a.published_at,a.created_at) END DESC,
+ CASE WHEN $10::text='price_asc' THEN a.price END ASC,
+ CASE WHEN $10::text='price_desc' THEN a.price END DESC,
+ CASE WHEN $10::text='newest' THEN COALESCE(a.published_at,a.created_at) END DESC,
  a.id DESC
- LIMIT $10 OFFSET $11
+ LIMIT $11 OFFSET $12
 `
 
 const countMyAdsQuery = `

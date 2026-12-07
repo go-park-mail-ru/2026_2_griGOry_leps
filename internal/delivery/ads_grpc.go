@@ -41,9 +41,19 @@ func (s *AdsGRPCServer) SearchPublished(
 		return nil, status.Error(codes.InvalidArgument, "invalid search parameters")
 	}
 
+	if req.CategoryId != 0 && len(req.CategoryIds) > 0 {
+		return nil, status.Error(codes.InvalidArgument, "use either category_id or category_ids")
+	}
+	for _, id := range req.CategoryIds {
+		if id <= 0 {
+			return nil, status.Error(codes.InvalidArgument, "invalid category_ids")
+		}
+	}
+
 	page, err := s.ads.List(ctx, domain.ListAdsParams{
 		Query:       req.Query,
 		CategoryID:  req.CategoryId,
+		CategoryIDs: req.CategoryIds,
 		City:        req.City,
 		PriceMin:    req.PriceMin,
 		PriceMax:    req.PriceMax,

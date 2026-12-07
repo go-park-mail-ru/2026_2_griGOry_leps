@@ -97,6 +97,7 @@ func newJourneyAds(t *testing.T, db *sql.DB, favorites usecase.FavoritesReposito
 		journeyCSRF(),
 		nil, nil, nil, nil, nil,
 		delivery.NewFavoritesHandler(usecase.NewFavoritesUsecase(favorites)),
+		delivery.NewChatHandler(usecase.NewChatUsecase(NewChatRepository(db), emptyDirectory{}, NewTransactor(db))),
 	)
 	server := httptest.NewServer(router)
 	t.Cleanup(server.Close)

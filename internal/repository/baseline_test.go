@@ -67,8 +67,8 @@ func dropCrossServiceForeignKeys(lines, adsTables []string) []string {
 // за вычетом внешних ключей на user_account, которые пересекают границу сервисов.
 func TestBaselineMatchesLegacy(t *testing.T) {
 	legacy := schemaFacts(t, newSchemaPool(t, "legacy"))
-	auth := schemaFacts(t, newSchemaPool(t, "auth"))
-	ads := schemaFacts(t, newSchemaPool(t, "ads"))
+	auth := schemaFacts(t, newSchemaPoolAt(t, map[string]int{"auth": 2}, "auth"))
+	ads := schemaFacts(t, newSchemaPoolAt(t, map[string]int{"ads": 1}, "ads"))
 
 	for _, table := range auth["tables"] {
 		require.NotContains(t, ads["tables"], table, "table is owned by both services")
@@ -90,8 +90,8 @@ func TestBaselineMatchesLegacy(t *testing.T) {
 func TestBaselineSeedsMatchLegacy(t *testing.T) {
 	ctx := context.Background()
 	legacy := newSchemaPool(t, "legacy")
-	auth := newSchemaPool(t, "auth")
-	ads := newSchemaPool(t, "ads")
+	auth := newSchemaPoolAt(t, map[string]int{"auth": 2}, "auth")
+	ads := newSchemaPoolAt(t, map[string]int{"ads": 1}, "ads")
 
 	rows := func(db *sql.DB, query string) []string {
 		r, err := db.QueryContext(ctx, query)

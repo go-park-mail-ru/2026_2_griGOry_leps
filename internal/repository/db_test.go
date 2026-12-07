@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/rand"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/hex"
 	"os"
 	"path/filepath"
@@ -30,6 +31,11 @@ func newTestPool(t *testing.T) *sql.DB {
 
 // newSchemaPool создаёт отдельную схему и применяет к ней миграции из каталогов migrations/<dir>.
 func newSchemaPool(t *testing.T, dirs ...string) *sql.DB {
+	t.Helper()
+	return newSchemaPoolAt(t, nil, dirs...)
+}
+
+func newSchemaPoolAt(t *testing.T, versions map[string]int, dirs ...string) *sql.DB {
 	t.Helper()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
@@ -77,6 +83,9 @@ func newSchemaPool(t *testing.T, dirs ...string) *sql.DB {
 				"duplicate migration version: %s and %s", files[i-1], files[i])
 		}
 		for _, file := range files {
+			if latest, limited := versions[dir]; limited && migrationNumber(t, file) > latest {
+				break
+			}
 			migration, err := os.ReadFile(file)
 			require.NoError(t, err)
 			up, _, ok := strings.Cut(string(migration), "-- +goose Down")
@@ -96,9 +105,21 @@ func migrationNumber(t *testing.T, file string) int {
 	return n
 }
 
+type repoMockConverter struct{}
+
+func (repoMockConverter) ConvertValue(v any) (driver.Value, error) {
+	if ids, ok := v.([]int32); ok {
+		return ids, nil
+	}
+	return driver.DefaultParameterConverter.ConvertValue(v)
+}
+
 func newSQLMock(t *testing.T) (*sql.DB, sqlmock.Sqlmock) {
 	t.Helper()
-	db, mock, err := sqlmock.New(sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual))
+	db, mock, err := sqlmock.New(
+		sqlmock.QueryMatcherOption(sqlmock.QueryMatcherEqual),
+		sqlmock.ValueConverterOption(repoMockConverter{}),
+	)
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = db.Close() })
 	t.Cleanup(func() { require.NoError(t, mock.ExpectationsWereMet()) })
