@@ -8,13 +8,11 @@ try {
     $legacy = if (Test-Path -LiteralPath '.env.hw3') { [IO.File]::ReadAllText((Resolve-Path .env.hw3).Path) } else { '' }
     $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
     try {
-        foreach ($key in 'HW3_DB_PASSWORD','HW3_AUTH_PASSWORD','HW3_ADS_PASSWORD','HW3_CONF_PASSWORD','HW3_OPERATOR_PASSWORD','HW3_CSRF_SECRET','HW3_FRONTEND_ORIGIN') {
+        foreach ($key in 'HW3_DB_PASSWORD','HW3_AUTH_PASSWORD','HW3_ADS_PASSWORD','HW3_CONF_PASSWORD','HW3_OPERATOR_PASSWORD','HW3_CSRF_SECRET') {
             $pattern = "(?m)^${key}=([^\r\n]*)"
             $entry = [regex]::Match($config, $pattern)
             $old = [regex]::Match($legacy, $pattern)
-            if ($key.EndsWith('_PASSWORD')) {
-                $value = '12345'
-            } elseif ($entry.Success -and $entry.Groups[1].Value.Trim()) {
+            if ($entry.Success -and $entry.Groups[1].Value.Trim()) {
                 continue
             } elseif ($old.Success -and $old.Groups[1].Value.Trim()) {
                 $value = $old.Groups[1].Value

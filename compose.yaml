@@ -46,10 +46,11 @@ services:
     networks: [default, database]
     volumes: [avatars:/app/uploads]
     environment:
-      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       SERVICE_HOST: 0.0.0.0
       DB_POOL_MAX: ${DB_POOL_MAX:?set DB_POOL_MAX in .env}
-      AUTH_DATABASE_URL: postgres://goget_auth:${HW3_AUTH_PASSWORD}@db/goget_auth?sslmode=disable
+      AUTH_DATABASE_URL: postgres://goget_auth@db/goget_auth?sslmode=disable
+      PGPASSWORD: ${HW3_AUTH_PASSWORD}
       PUBLIC_URL: http://localhost:18080
       AUTH_GRPC_ADDR: :9091
       ADS_GRPC_ADDR: ads:9092
@@ -60,10 +61,11 @@ services:
     networks: [default, database]
     volumes: [photos:/app/uploads]
     environment:
-      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       SERVICE_HOST: 0.0.0.0
       DB_POOL_MAX: ${DB_POOL_MAX:?set DB_POOL_MAX in .env}
-      ADS_DATABASE_URL: postgres://goget_ads:${HW3_ADS_PASSWORD}@db/goget_ads?sslmode=disable
+      ADS_DATABASE_URL: postgres://goget_ads@db/goget_ads?sslmode=disable
+      PGPASSWORD: ${HW3_ADS_PASSWORD}
       PUBLIC_URL: http://localhost:18080
       AUTH_GRPC_ADDR: auth:9091
       ADS_GRPC_ADDR: :9092
@@ -73,17 +75,18 @@ services:
     command: onlineconf
     networks: [default, database]
     environment:
-      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       SERVICE_HOST: 0.0.0.0
       AUTH_GRPC_ADDR: auth:9091
       DB_POOL_MAX: ${DB_POOL_MAX:?set DB_POOL_MAX in .env}
-      ONLINECONF_DATABASE_URL: postgres://goget_onlineconf:${HW3_CONF_PASSWORD}@db/goget_auth?sslmode=disable
+      ONLINECONF_DATABASE_URL: postgres://goget_onlineconf@db/goget_auth?sslmode=disable
+      PGPASSWORD: ${HW3_CONF_PASSWORD}
       CSRF_SECRET: ${HW3_CSRF_SECRET}
   search:
     <<: *app
     command: search
     environment:
-      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       SERVICE_HOST: 0.0.0.0
       AUTH_GRPC_ADDR: auth:9091
       ADS_GRPC_ADDR: ads:9092
@@ -93,7 +96,7 @@ services:
     command: gateway
     ports: ['127.0.0.1:18080:8080']
     environment:
-      FRONTEND_ORIGIN: ${HW3_FRONTEND_ORIGIN:-${FRONTEND_ORIGIN:-http://localhost:5173}}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:5173}
       GATEWAY_METRICS_HOST: 0.0.0.0
       AUTH_URL: http://auth:8081
       ADS_URL: http://ads:8082

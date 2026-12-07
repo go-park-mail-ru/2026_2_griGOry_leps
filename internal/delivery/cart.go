@@ -2,7 +2,6 @@ package delivery
 
 import (
 	"errors"
-	"github.com/mailru/easyjson"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -183,7 +182,7 @@ func (h *CartHandler) BulkAdd(w http.ResponseWriter, r *http.Request) {
 	writeJSON(r.Context(), w, http.StatusOK, cartBulkAddResponse{ItemsCount: count, SkippedIDs: skipped})
 }
 
-func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst easyjson.Unmarshaler) bool {
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 	if err := readSingleJSON(r.Body, dst); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")

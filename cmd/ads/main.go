@@ -168,7 +168,10 @@ func runOrderMaintenance(ctx context.Context, orders *usecase.OrderUsecase) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			if err := orders.RunMaintenance(ctx); err != nil {
+			runCtx, cancel := context.WithTimeout(ctx, orderMaintenanceInterval)
+			err := orders.RunMaintenance(runCtx)
+			cancel()
+			if err != nil {
 				slog.ErrorContext(ctx, "order maintenance", "err", err)
 			}
 		}

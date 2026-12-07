@@ -1,6 +1,7 @@
 package delivery
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -331,7 +332,9 @@ func (h *ListingHandler) UploadPhoto(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	photo, err := h.listings.UploadPhoto(r.Context(), userIDFromContext(r.Context()), data)
+	ctx, cancel := context.WithTimeout(r.Context(), requestTimeout)
+	defer cancel()
+	photo, err := h.listings.UploadPhoto(ctx, userIDFromContext(ctx), data)
 	switch {
 	case err == nil:
 		writeJSON(r.Context(), w, http.StatusCreated, uploadedPhotoResponse{ID: photo.ID, URL: photo.URL, ThumbURL: photo.URL})

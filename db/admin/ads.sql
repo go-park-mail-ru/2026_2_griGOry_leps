@@ -10,6 +10,8 @@ GRANT SELECT, INSERT, UPDATE (user_id) ON cart TO goget_ads;
 GRANT SELECT, INSERT, UPDATE ON orders TO goget_ads;
 GRANT SELECT, INSERT, DELETE ON cart_item, favorites TO goget_ads;
 GRANT SELECT, INSERT ON order_item, order_seller, views TO goget_ads;
+GRANT SELECT, INSERT, UPDATE (listing_title) ON conversation TO goget_ads;
+GRANT SELECT, INSERT, UPDATE (status) ON message TO goget_ads;
 GRANT INSERT ON moderation_decision, ad_status_event, price_history, seller_report TO goget_ads;
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 COMMIT;

@@ -154,8 +154,26 @@ API возвращает `blue`. У старых записей с неверн�
 
 ### Первый администратор OnlineConf
 
-Перед запуском onlineconf примените миграции auth (`make migrate-up`). Войдите
-в GoGet и возьмите `N` из поля `id` ответа `GET /api/me`. В корне backend выполните:
+Войдите в GoGet под аккаунтом будущего администратора и возьмите его ID из ответа `GET /api/me`.
+
+**Docker Compose (PowerShell).** На запущенном стенде выполните из корня backend команды ниже. При запросе пароля введите значение `HW3_OPERATOR_PASSWORD` из локального `.env`. CLI подключится к базе `goget_auth` по внутреннему адресу `db` под ролью `goget_access_admin`. Параметры `-e` действуют только для разового контейнера, а `--rm` удаляет его после выхода.
+
+```powershell
+$userId = Read-Host 'ID пользователя GoGet'
+$password = Read-Host 'Пароль goget_access_admin' -AsSecureString
+$previous = $env:PGPASSWORD
+try {
+    $env:PGPASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
+    docker compose run --rm --no-deps -e PGPASSWORD `
+        -e 'ONLINECONF_ADMIN_DATABASE_URL=postgres://goget_access_admin@db/goget_auth?sslmode=disable' `
+        onlineconf onlineconf grant-admin --user-id $userId
+} finally {
+    $env:PGPASSWORD = $previous
+    $password.Dispose()
+}
+```
+
+**При запуске с хоста** примените миграции auth (`make migrate-up`), задайте доступный с хоста DSN оператора и подставьте ID вместо `N`:
 
 ```bash
 go run ./cmd/onlineconf grant-admin --user-id N

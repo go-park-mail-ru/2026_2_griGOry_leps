@@ -25,7 +25,7 @@ func readJSON(r io.Reader, dst easyjson.Unmarshaler) error {
 }
 
 // Cart, order, moderation and OnlineConf require exactly one JSON document.
-func readSingleJSON(r io.Reader, dst easyjson.Unmarshaler) error {
+func readSingleJSON(r io.Reader, dst any) error {
 	data, err := io.ReadAll(r)
 	if err != nil {
 		return err
@@ -33,7 +33,10 @@ func readSingleJSON(r io.Reader, dst easyjson.Unmarshaler) error {
 	if !utf8.Valid(data) || !json.Valid(data) {
 		return errors.New("invalid request body")
 	}
-	return easyjson.Unmarshal(data, dst)
+	if generated, ok := dst.(easyjson.Unmarshaler); ok {
+		return easyjson.Unmarshal(data, generated)
+	}
+	return json.Unmarshal(data, dst)
 }
 
 func foldJSONField(key string) string {

@@ -1,6 +1,7 @@
 package delivery
 
 import (
+	"context"
 	"errors"
 	"io"
 	"log/slog"
@@ -198,7 +199,9 @@ func (h *ProfileHandler) UploadAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	name, err := h.profile.UploadAvatar(r.Context(), userIDFromContext(r.Context()), data)
+	ctx, cancel := context.WithTimeout(r.Context(), requestTimeout)
+	defer cancel()
+	name, err := h.profile.UploadAvatar(ctx, userIDFromContext(ctx), data)
 	switch {
 	case err == nil:
 		writeJSON(r.Context(), w, http.StatusOK, stringResponse{"avatar_url": avatarURL(name)})
