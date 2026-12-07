@@ -1026,6 +1026,45 @@ paths:
         '503': { description: Сервис ads или auth недоступен }
         '504': { description: Истекло время ожидания ответа от ads или auth }
 
+    /search/suggestions:
+    get:
+      summary: Получить подсказки по названию объявления
+      description: |
+        Поиск начинается с трёх символов после удаления пробелов по краям.
+        Возвращает до пяти уникальных названий активных объявлений.
+        Для короткого запроса или при отсутствии совпадений возвращает пустой массив.
+      parameters:
+        - in: query
+          name: q
+          description: Начало слова из названия объявления
+          schema:
+            type: string
+            maxLength: 200
+          example: вел
+      responses:
+        '200':
+          description: Подходящие названия объявлений
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 5
+                    uniqueItems: true
+                    items:
+                      type: string
+              example:
+                items:
+                  - Велосипед горный, состояние отличное
+                  - Велосипед шоссейный, Б/У
+        '400':
+          description: Некорректный запрос или превышена максимальная длина
+        '503':
+          description: Сервис подсказок временно недоступен
+
   /search/settings:
     get:
       tags: [Лента]
