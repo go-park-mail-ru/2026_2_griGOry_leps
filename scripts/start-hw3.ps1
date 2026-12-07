@@ -5,6 +5,12 @@ try {
     if (!(Test-Path -LiteralPath '.env')) { Copy-Item .env.example .env }
     $path = (Resolve-Path .env).Path
     $config = [IO.File]::ReadAllText($path)
+    $poolSetting = '(?m)^[ \t]*(?:export[ \t]+)?DB_POOL_MAX[ \t]*='
+    if ($config -cnotmatch $poolSetting) {
+        $config += [Environment]::NewLine + 'DB_POOL_MAX=8'
+    } else {
+        $config = [regex]::Replace($config, "($poolSetting)[ \t]*(?=\r?$)", '${1}8')
+    }
     $legacy = if (Test-Path -LiteralPath '.env.hw3') { [IO.File]::ReadAllText((Resolve-Path .env.hw3).Path) } else { '' }
     $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
     try {
