@@ -8,7 +8,6 @@ import (
 	"log/slog"
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 
 	adsv1 "github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/gen/ads/v1"
@@ -127,7 +126,7 @@ func (s *Index) sync(ctx context.Context, ads adsv1.AdsServiceClient) error {
 			id := card.GetId()
 			doc := document{
 				ID:    id,
-				Title: strings.Join(strings.Fields(card.GetTitle()), " "),
+				Title: card.GetTitle(),
 			}
 			previous, exists := known[id]
 			delete(known, id)

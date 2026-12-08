@@ -1026,7 +1026,8 @@ paths:
         '503': { description: Сервис ads или auth недоступен }
         '504': { description: Истекло время ожидания ответа от ads или auth }
 
-    /search/suggestions:
+
+  /search/suggestions:
     get:
       summary: Получить подсказки по названию объявления
       description: |
