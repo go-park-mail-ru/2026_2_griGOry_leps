@@ -52,6 +52,28 @@ func scanChat(row scanner) (domain.Chat, error) {
 	return chat, nil
 }
 
+func (r *ChatRepository) AutoReply(ctx context.Context, sellerID int32) (domain.SellerAutoReply, error) {
+	var reply domain.SellerAutoReply
+	err := conn(ctx, r.db).QueryRowContext(ctx, `
+		SELECT enabled, text FROM seller_auto_reply WHERE seller_id = $1
+	`, sellerID).Scan(&reply.Enabled, &reply.Text)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return domain.SellerAutoReply{}, fmt.Errorf("get seller auto reply: %w", err)
+	}
+	return reply, nil
+}
+
+func (r *ChatRepository) SaveAutoReply(ctx context.Context, sellerID int32, reply domain.SellerAutoReply) error {
+	_, err := conn(ctx, r.db).ExecContext(ctx, `
+		INSERT INTO seller_auto_reply (seller_id, enabled, text) VALUES ($1, $2, $3)
+		ON CONFLICT (seller_id) DO UPDATE SET enabled = EXCLUDED.enabled, text = EXCLUDED.text
+	`, sellerID, reply.Enabled, reply.Text)
+	if err != nil {
+		return fmt.Errorf("save seller auto reply: %w", err)
+	}
+	return nil
+}
+
 func (r *ChatRepository) List(ctx context.Context, userID, before int32, limit int) ([]domain.Chat, error) {
 	const query = chatSummary + `
 		AND last.message_id IS NOT NULL AND ($2 = 0 OR last.message_id < $2)
@@ -126,7 +148,7 @@ func (r *ChatRepository) ByListing(ctx context.Context, userID, listingID int32)
 
 func (r *ChatRepository) Messages(ctx context.Context, userID, chatID, before, after int32, limit int) ([]domain.ChatMessage, error) {
 	query := `
-		SELECT m.message_id, m.sender_id, m.text, m.sent_at
+		SELECT m.message_id, m.sender_id, m.text, m.sent_at, m.is_auto_reply
 		FROM message m JOIN conversation c ON c.room_id = m.room_id
 		WHERE m.room_id = $2 AND $1 IN (c.buyer_id, c.seller_id) AND c.buyer_id <> c.seller_id
 	`
@@ -145,7 +167,7 @@ func (r *ChatRepository) Messages(ctx context.Context, userID, chatID, before, a
 	items := make([]domain.ChatMessage, 0, limit)
 	for rows.Next() {
 		var m domain.ChatMessage
-		if err := rows.Scan(&m.ID, &m.SenderID, &m.Text, &m.SentAt); err != nil {
+		if err := rows.Scan(&m.ID, &m.SenderID, &m.Text, &m.SentAt, &m.IsAutoReply); err != nil {
 			return nil, fmt.Errorf("scan chat message: %w", err)
 		}
 		items = append(items, m)
@@ -238,13 +260,28 @@ func chatSendError(op string, err error) error {
 	return fmt.Errorf("%s: %w", op, err)
 }
 
+// Start and Send serialize writes to a room. The INSERTs share a snapshot,
+// so the first-buyer-message check sees only messages that were already stored.
 func insertChatMessage(ctx context.Context, db DB, chatID, userID int32, key, text string) (domain.ChatSent, error) {
 	result := domain.ChatSent{ChatID: chatID}
 	m := &result.Message
 	err := db.QueryRowContext(ctx, `
-		INSERT INTO message(room_id, sender_id, request_key, text, sent_at)
-		VALUES ($1, $2, $3, $4, clock_timestamp())
-		RETURNING message_id, sender_id, text, sent_at
+		WITH sent AS (
+		    INSERT INTO message(room_id, sender_id, request_key, text, sent_at)
+		    VALUES ($1, $2, $3, $4, clock_timestamp())
+		    RETURNING message_id, room_id, sender_id, text, sent_at
+		), auto_reply AS (
+		    INSERT INTO message(room_id, sender_id, text, is_auto_reply, sent_at)
+		    SELECT c.room_id, c.seller_id, s.text, true, GREATEST(clock_timestamp(), sent.sent_at)
+		    FROM sent
+		    JOIN conversation c ON c.room_id = sent.room_id AND c.buyer_id = sent.sender_id
+		    JOIN seller_auto_reply s ON s.seller_id = c.seller_id AND s.enabled
+		    WHERE NOT EXISTS (
+		        SELECT 1 FROM message previous
+		        WHERE previous.room_id = c.room_id AND previous.sender_id = c.buyer_id
+		    )
+		)
+		SELECT message_id, sender_id, text, sent_at FROM sent
 	`, chatID, userID, key, text).Scan(&m.ID, &m.SenderID, &m.Text, &m.SentAt)
 	if err != nil {
 		return domain.ChatSent{}, fmt.Errorf("save chat message: %w", err)

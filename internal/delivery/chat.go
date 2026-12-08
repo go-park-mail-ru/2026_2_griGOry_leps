@@ -13,6 +13,8 @@ import (
 )
 
 type chatUsecase interface {
+	AutoReply(context.Context, int32) (domain.SellerAutoReply, error)
+	SaveAutoReply(context.Context, int32, domain.SellerAutoReply) (domain.SellerAutoReply, error)
 	List(context.Context, int32, int32) (domain.ChatPage, error)
 	ByListing(context.Context, int32, int32) (domain.Chat, error)
 	History(context.Context, int32, int32, int32, int32) (domain.ChatHistory, error)
@@ -23,6 +25,32 @@ type chatUsecase interface {
 type ChatHandler struct{ chats chatUsecase }
 
 func NewChatHandler(chats chatUsecase) *ChatHandler { return &ChatHandler{chats: chats} }
+
+func (h *ChatHandler) AutoReply(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	reply, err := h.chats.AutoReply(ctx, userIDFromContext(ctx))
+	writeChat(w, r, reply, err)
+}
+
+func (h *ChatHandler) SaveAutoReply(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
+	var input struct {
+		Enabled *bool   `json:"enabled"`
+		Text    *string `json:"text"`
+	}
+	if !decodeJSONBody(w, r, &input) {
+		return
+	}
+	ctx := r.Context()
+	if input.Enabled == nil || input.Text == nil {
+		writeError(ctx, w, http.StatusBadRequest, "enabled and text are required")
+		return
+	}
+	reply, err := h.chats.SaveAutoReply(ctx, userIDFromContext(ctx), domain.SellerAutoReply{
+		Enabled: *input.Enabled, Text: *input.Text,
+	})
+	writeChat(w, r, reply, err)
+}
 
 func (h *ChatHandler) List(w http.ResponseWriter, r *http.Request) {
 	before, valid := chatCursor(r, "before")
@@ -171,7 +199,7 @@ func writeChat(w http.ResponseWriter, r *http.Request, value any, err error) {
 		writeError(ctx, w, http.StatusNotFound, err.Error())
 	case errors.Is(err, domain.ErrChatUnavailable), errors.Is(err, domain.ErrChatKeyConflict):
 		writeError(ctx, w, http.StatusConflict, err.Error())
-	case errors.Is(err, domain.ErrChatInvalidMessage), errors.Is(err, domain.ErrChatInvalidKey):
+	case errors.Is(err, domain.ErrChatInvalidMessage), errors.Is(err, domain.ErrChatInvalidKey), errors.Is(err, domain.ErrChatInvalidAutoReply):
 		writeError(ctx, w, http.StatusBadRequest, err.Error())
 	default:
 		slog.ErrorContext(ctx, "chat request", "err", err)

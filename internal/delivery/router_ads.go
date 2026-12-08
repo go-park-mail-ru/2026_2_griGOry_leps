@@ -72,6 +72,9 @@ func NewAdsRouter(
 	chatAuth := func(h http.HandlerFunc) http.Handler {
 		return privateChat(session.RequireAuth(h).ServeHTTP)
 	}
+	const autoReplyPath = "/api/me/chat-auto-reply"
+	r.Handle(autoReplyPath, chatAuth(chatHandler.AutoReply)).Methods(http.MethodGet)
+	r.Handle(autoReplyPath, chatAuth(chatHandler.SaveAutoReply)).Methods(http.MethodPut)
 	const chatPath = "/api/chats/{chat_id:[0-9]+}"
 	r.Handle("/api/chats", chatAuth(chatHandler.List)).Methods(http.MethodGet)
 	r.Handle(listingPath+"/chat", chatAuth(chatHandler.ByListing)).Methods(http.MethodGet)

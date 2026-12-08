@@ -5,12 +5,15 @@ import (
 	"time"
 )
 
+const SellerAutoReplyMaxLength = 500
+
 var (
-	ErrChatNotFound       = errors.New("chat not found")
-	ErrChatUnavailable    = errors.New("chat unavailable")
-	ErrChatInvalidMessage = errors.New("message must contain 1 to 2000 characters")
-	ErrChatInvalidKey     = errors.New("invalid idempotency key")
-	ErrChatKeyConflict    = errors.New("idempotency key already used for another message")
+	ErrChatInvalidAutoReply = errors.New("auto reply must contain 1 to 500 characters when enabled")
+	ErrChatNotFound         = errors.New("chat not found")
+	ErrChatUnavailable      = errors.New("chat unavailable")
+	ErrChatInvalidMessage   = errors.New("message must contain 1 to 2000 characters")
+	ErrChatInvalidKey       = errors.New("invalid idempotency key")
+	ErrChatKeyConflict      = errors.New("idempotency key already used for another message")
 )
 
 type ChatUser struct {
@@ -40,11 +43,17 @@ type Chat struct {
 	LastMessageAt *time.Time  `json:"last_message_at"`
 }
 
+type SellerAutoReply struct {
+	Enabled bool   `json:"enabled"`
+	Text    string `json:"text"`
+}
+
 type ChatMessage struct {
-	ID       int32     `json:"id"`
-	SenderID int32     `json:"sender_id"`
-	Text     string    `json:"text"`
-	SentAt   time.Time `json:"sent_at"`
+	IsAutoReply bool      `json:"is_auto_reply"`
+	ID          int32     `json:"id"`
+	SenderID    int32     `json:"sender_id"`
+	Text        string    `json:"text"`
+	SentAt      time.Time `json:"sent_at"`
 }
 
 type ChatPage struct {

@@ -15,6 +15,8 @@ const (
 )
 
 type ChatRepository interface {
+	AutoReply(context.Context, int32) (domain.SellerAutoReply, error)
+	SaveAutoReply(context.Context, int32, domain.SellerAutoReply) error
 	List(context.Context, int32, int32, int) ([]domain.Chat, error)
 	ByListing(context.Context, int32, int32) (domain.Chat, error)
 	Get(context.Context, int32, int32) (domain.Chat, error)
@@ -32,6 +34,19 @@ type ChatUsecase struct {
 
 func NewChatUsecase(chats ChatRepository, users UserDirectory, tx Transactor) *ChatUsecase {
 	return &ChatUsecase{chats: chats, users: users, tx: tx}
+}
+
+func (u *ChatUsecase) AutoReply(ctx context.Context, sellerID int32) (domain.SellerAutoReply, error) {
+	return u.chats.AutoReply(ctx, sellerID)
+}
+
+func (u *ChatUsecase) SaveAutoReply(ctx context.Context, sellerID int32, reply domain.SellerAutoReply) (domain.SellerAutoReply, error) {
+	reply.Text = strings.TrimSpace(reply.Text)
+	if !utf8.ValidString(reply.Text) || strings.ContainsRune(reply.Text, 0) ||
+		utf8.RuneCountInString(reply.Text) > domain.SellerAutoReplyMaxLength || (reply.Enabled && reply.Text == "") {
+		return domain.SellerAutoReply{}, domain.ErrChatInvalidAutoReply
+	}
+	return reply, u.chats.SaveAutoReply(ctx, sellerID, reply)
 }
 
 func (u *ChatUsecase) List(ctx context.Context, userID, before int32) (domain.ChatPage, error) {
