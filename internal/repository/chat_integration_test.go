@@ -78,6 +78,19 @@ func TestChatHTTPThroughGateway(t *testing.T) {
 	require.Equal(t, http.StatusOK, preview.Code, preview.Body.String())
 	require.Equal(t, "no-store", preview.Header().Get("Cache-Control"))
 	require.Contains(t, preview.Body.String(), `"price":"24500.00"`)
+	const settings = "/api/me/chat-auto-reply"
+	const config = `{"enabled":true,"text":"  Спасибо! Отвечу вечером 🌙  "}`
+	require.Equal(t, http.StatusUnauthorized, send(http.MethodGet, settings, "", "", "", false).Code)
+	require.Equal(t, http.StatusForbidden, send(http.MethodPut, settings, "seller", config, "", false).Code)
+	require.Equal(t, http.StatusBadRequest, send(http.MethodPut, settings, "seller", `{"enabled":true,"text":" \n "}`, "", true).Code)
+	require.Equal(t, http.StatusBadRequest, send(http.MethodPut, settings, "seller", `{"text":"Без enabled"}`, "", true).Code)
+	require.Equal(t, http.StatusBadRequest, send(http.MethodPut, settings, "seller",
+		fmt.Sprintf(`{"enabled":true,"text":"%s"}`, strings.Repeat("🌙", 501)), "", true).Code)
+	saved := send(http.MethodPut, settings, "seller", config, "", true)
+	require.Equal(t, http.StatusOK, saved.Code, saved.Body.String())
+	require.JSONEq(t, `{"enabled":true,"text":"Спасибо! Отвечу вечером 🌙"}`, saved.Body.String())
+	require.JSONEq(t, saved.Body.String(), send(http.MethodGet, settings, "seller", "", "", false).Body.String())
+	require.JSONEq(t, `{"enabled":false,"text":""}`, send(http.MethodGet, settings, "buyer", "", "", false).Body.String())
 	const key = "a1871d22-1a25-4158-aac6-02b169a63aeb"
 	const body = `{"text":"Можно посмотреть велосипед?"}`
 	require.Equal(t, http.StatusForbidden, send(http.MethodPost, path, "buyer", body, key, false).Code)
@@ -92,6 +105,25 @@ func TestChatHTTPThroughGateway(t *testing.T) {
 	require.Equal(t, http.StatusOK, sellerView.Code, sellerView.Body.String())
 	require.Contains(t, sellerView.Body.String(), "Можно посмотреть велосипед?")
 	require.Equal(t, http.StatusNotFound, send(http.MethodGet, history, "stranger", "", "", false).Code)
+	var thread struct {
+		Items []domain.ChatMessage `json:"items"`
+		Chat  struct {
+			UnreadCount int `json:"unread_count"`
+		} `json:"chat"`
+	}
+	require.NoError(t, json.Unmarshal(sellerView.Body.Bytes(), &thread))
+	require.Len(t, thread.Items, 2)
+	require.Equal(t, result.Message, thread.Items[0])
+	require.True(t, thread.Items[1].IsAutoReply)
+	require.Equal(t, int32(2), thread.Items[1].SenderID)
+	require.Equal(t, "Спасибо! Отвечу вечером 🌙", thread.Items[1].Text)
+	require.Equal(t, 1, thread.Chat.UnreadCount)
+	buyerView := send(http.MethodGet, history, "buyer", "", "", false)
+	require.Equal(t, http.StatusOK, buyerView.Code, buyerView.Body.String())
+	require.NoError(t, json.Unmarshal(buyerView.Body.Bytes(), &thread))
+	require.Equal(t, 1, thread.Chat.UnreadCount)
+	require.JSONEq(t, sent.Body.String(), send(http.MethodPost, path, "buyer", body, key, true).Body.String())
+
 }
 
 func TestChatLifecycle(t *testing.T) {
@@ -193,4 +225,75 @@ func TestChatLifecycle(t *testing.T) {
 	require.Equal(t, first.sent, replayed)
 	_, err = uc.Send(ctx, buyer, chatID, false, replyKey, "После удаления")
 	require.ErrorIs(t, err, domain.ErrChatUnavailable)
+}
+
+func TestSellerAutoReplyAcrossChats(t *testing.T) {
+	db := newSchemaPool(t, "ads")
+	ctx := t.Context()
+	const buyer, seller, otherBuyer int32 = 1, 2, 3
+	const firstKey = "1b81d3e2-90fb-4cac-a927-37d763408b27"
+	const secondKey = "2b81d3e2-90fb-4cac-a927-37d763408b27"
+	uc := usecase.NewChatUsecase(NewChatRepository(db), emptyDirectory{}, NewTransactor(db))
+	listingID := insertChatListing(t, db, seller)
+
+	first, err := uc.Send(ctx, buyer, listingID, true, firstKey, "Диалог до включения")
+	require.NoError(t, err)
+	config := domain.SellerAutoReply{Enabled: true, Text: "Отвечу вечером"}
+	_, err = uc.SaveAutoReply(ctx, seller, config)
+	require.NoError(t, err)
+	_, err = uc.Send(ctx, buyer, first.ChatID, false, secondKey, "Снова пишу")
+	require.NoError(t, err)
+	history, err := uc.History(ctx, buyer, first.ChatID, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, history.Items, 2)
+	for _, m := range history.Items {
+		require.False(t, m.IsAutoReply)
+	}
+
+	type outcome struct {
+		sent domain.ChatSent
+		err  error
+	}
+	outcomes := make(chan outcome, 2)
+	for _, key := range []string{firstKey, secondKey} {
+		go func() {
+			sent, err := uc.Send(ctx, otherBuyer, listingID, true, key, "Новое сообщение")
+			outcomes <- outcome{sent, err}
+		}()
+	}
+	a, b := <-outcomes, <-outcomes
+	require.NoError(t, a.err)
+	require.NoError(t, b.err)
+	require.Equal(t, a.sent.ChatID, b.sent.ChatID)
+	history, err = uc.History(ctx, otherBuyer, a.sent.ChatID, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, history.Items, 3)
+	require.False(t, history.Items[0].IsAutoReply)
+	require.True(t, history.Items[1].IsAutoReply)
+	require.False(t, history.Items[2].IsAutoReply)
+	require.Equal(t, config.Text, history.Items[1].Text)
+
+	nextListing := insertChatListing(t, db, seller)
+	config.Text = "Другой текст"
+	_, err = uc.SaveAutoReply(ctx, seller, config)
+	require.NoError(t, err)
+	next, err := uc.Send(ctx, otherBuyer, nextListing, true, firstKey, "Другое объявление")
+	require.NoError(t, err)
+	history, err = uc.History(ctx, otherBuyer, next.ChatID, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, history.Items, 2)
+	require.Equal(t, config.Text, history.Items[1].Text)
+	history, err = uc.History(ctx, otherBuyer, a.sent.ChatID, 0, 0)
+	require.NoError(t, err)
+	require.Equal(t, "Отвечу вечером", history.Items[1].Text)
+
+	config.Enabled = false
+	saved, err := uc.SaveAutoReply(ctx, seller, config)
+	require.NoError(t, err)
+	require.Equal(t, config, saved)
+	disabled, err := uc.Send(ctx, buyer, nextListing, true, firstKey, "Новый диалог при выключенном автоответе")
+	require.NoError(t, err)
+	history, err = uc.History(ctx, buyer, disabled.ChatID, 0, 0)
+	require.NoError(t, err)
+	require.Equal(t, []domain.ChatMessage{disabled.Message}, history.Items)
 }
