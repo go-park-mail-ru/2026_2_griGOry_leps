@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -25,9 +26,12 @@ func NewPool(ctx context.Context, url string) (*sql.DB, error) {
 	}
 	cfg.Tracer = queryLogger{}
 
-	maxConns, err := strconv.Atoi(os.Getenv("DB_POOL_MAX"))
-	if err != nil || maxConns < 1 {
-		return nil, errors.New("DB_POOL_MAX must be set to a positive integer")
+	maxConns := max(4, runtime.NumCPU())
+	if value, ok := os.LookupEnv("DB_POOL_MAX"); ok {
+		maxConns, err = strconv.Atoi(value)
+		if err != nil || maxConns < 1 {
+			return nil, errors.New("DB_POOL_MAX must be a positive integer")
+		}
 	}
 	pool := stdlib.OpenDB(*cfg)
 	pool.SetMaxOpenConns(maxConns)
