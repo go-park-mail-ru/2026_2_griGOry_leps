@@ -1,6 +1,8 @@
+import io
 import os
 from pathlib import Path
 import subprocess
+import tarfile
 import tempfile
 import unittest
 
@@ -71,7 +73,7 @@ else:
     ok = isinstance(value.get("items"), list)
 sys.exit(0 if ok else 1)
 ''')
-        for name in ("activate.sh", "health.sh"):
+        for name in ("activate.sh", "health.sh", "install-release.sh"):
             script = (BACKEND / name).read_text().replace("/opt/goget/backend", str(self.root))
             script = script.replace("(( EUID != 0 )) || ", "")
             script = script.replace("/run/lock/goget-backend.lock", str(self.root / "activate.lock"))
@@ -95,9 +97,54 @@ sys.exit(0 if ok else 1)
             path.chmod(0o755)
         return release
 
-    def run_script(self, name, *args, **extra_env):
+    def run_script(self, name, *args, stdin=None, **extra_env):
         return subprocess.run([str(self.bin / name), *args], env=dict(self.env, **extra_env),
-                              text=True, capture_output=True, timeout=15)
+                              stdin=stdin, text=True, capture_output=True, timeout=15)
+
+    def install_release(self, name, omit="", content=b"release binary", **extra_env):
+        bundle = self.root / "release.tar.gz"
+        with tarfile.open(bundle, "w:gz") as archive:
+            for service in ("auth", "ads", "search", "onlineconf", "gateway"):
+                if service == omit:
+                    continue
+                member = tarfile.TarInfo(service)
+                member.size = len(content)
+                archive.addfile(member, io.BytesIO(content))
+        with bundle.open("rb") as stream:
+            return self.run_script("install-release.sh", name, stdin=stream, **extra_env)
+
+    def test_uploaded_release_is_activated(self):
+        name = "a" * 40
+        result = self.install_release(name)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.root / "current").resolve(), self.root / "releases" / name)
+        self.assertFalse(list((self.root / "releases").glob(".incoming.*")))
+
+    def test_incomplete_upload_leaves_current_release_running(self):
+        old = self.release("old", onlineconf=True)
+        (self.root / "current").symlink_to(old)
+        result = self.install_release("b" * 40, omit="search")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual((self.root / "current").resolve(), old)
+        self.assertEqual(self.commands(), "")
+        self.assertEqual(list((self.root / "releases").iterdir()), [old])
+
+    def test_uploaded_release_rolls_back_after_failed_health_check(self):
+        old = self.release("old", onlineconf=False)
+        (self.root / "current").symlink_to(old)
+        result = self.install_release("c" * 40, ADMIN_STATUS="500")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual((self.root / "current").resolve(), old)
+        self.assertNotIn("Rollback requires operator attention", result.stderr)
+
+    def test_different_upload_cannot_replace_existing_release(self):
+        name = "d" * 40
+        result = self.install_release(name)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.install_release(name, content=b"different build")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("differs from the submitted build", result.stderr)
+        self.assertEqual((self.root / "current" / "ads").read_bytes(), b"release binary")
 
     def commands(self):
         return self.log.read_text() if self.log.exists() else ""
