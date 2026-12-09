@@ -34,6 +34,46 @@
 и службы. При запуске onlineconf проверяет доступность своей таблицы
 с таймаутом 5 секунд; без миграции сервер не стартует. Откат кода возможен, пока предыдущая версия совместима со схемой.
 
+## Поисковые подсказки на сервере
+
+На сервере с Docker один раз запустите Elasticsearch. Порт `9200` доступен
+только с самого сервера, а данные индекса сохраняются в Docker-томе.
+
+```bash
+sudo docker run -d --name goget-elasticsearch --restart unless-stopped \
+  -p 127.0.0.1:9200:9200 \
+  -v goget-elasticsearch-data:/usr/share/elasticsearch/data \
+  -e discovery.type=single-node \
+  -e xpack.security.enabled=false \
+  -e 'ES_JAVA_OPTS=-Xms512m -Xmx512m' \
+  docker.elastic.co/elasticsearch/elasticsearch:8.17.4
+```
+
+Дождитесь, пока `curl -fsS http://127.0.0.1:9200/` вернёт JSON с версией.
+В существующем файле `/home/ubuntu/backend/.env` задайте адрес сервиса:
+
+```dotenv
+ELASTICSEARCH_URL=http://127.0.0.1:9200
+```
+
+После выкладки версии с подсказками перезапустите `search`. При запуске он
+сам создаст индекс и загрузит названия активных объявлений из `ads`.
+
+```bash
+sudo systemctl restart goget-backend@search.service
+```
+
+Проверьте подсказки через gateway. Возьмите первые три буквы слова
+из названия активного объявления. Например, для велосипеда:
+
+```bash
+curl -i -G 'http://127.0.0.1:8000/api/search/suggestions' --data-urlencode 'q=вел'
+```
+
+Ожидаемый ответ — HTTP 200 и JSON с массивом `items`. Если совпадений
+нет, массив будет пустым. При HTTP 503 проверьте доступность Elasticsearch
+и журнал синхронизации: `journalctl -u goget-backend@search.service -n 50 --no-pager`.
+
 ## Установка служб
 
 Один раз, после получения проверенного коммита:

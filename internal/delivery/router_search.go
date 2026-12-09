@@ -24,6 +24,14 @@ type searchHandler struct {
 }
 
 func NewSearchRouter(frontendOrigin string, ads adsv1.AdsServiceClient, sessions *SessionMiddleware, settings *onlineconf.SearchCache) http.Handler {
+	return NewSearchRouterWithSuggestions(frontendOrigin, ads, sessions, settings, nil)
+}
+
+type TitleSuggester interface {
+	Suggest(context.Context, string) ([]string, error)
+}
+
+func NewSearchRouterWithSuggestions(frontendOrigin string, ads adsv1.AdsServiceClient, sessions *SessionMiddleware, settings *onlineconf.SearchCache, titles TitleSuggester) http.Handler {
 	r := newAPIRouter()
 
 	r.HandleFunc("/api/health", func(w http.ResponseWriter, req *http.Request) {
@@ -36,6 +44,7 @@ func NewSearchRouter(frontendOrigin string, ads adsv1.AdsServiceClient, sessions
 	search := searchHandler{ads: ads, sessions: sessions, settings: settings}
 	r.HandleFunc("/api/search", search.published).Methods(http.MethodGet)
 	r.HandleFunc("/api/search/settings", search.options).Methods(http.MethodGet)
+	r.HandleFunc("/api/search/suggestions", suggestTitles(titles)).Methods(http.MethodGet)
 
 	timed := http.TimeoutHandler(r, requestTimeout, `{"error":"request timeout"}`)
 	return requestIDMiddleware(accessLogMiddleware(corsMiddleware(frontendOrigin, jsonContentType(timed))))
@@ -147,4 +156,36 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(ctx, w, http.StatusOK, publicAdPageResponse(page))
+}
+
+func suggestTitles(titles TitleSuggester) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		q := strings.TrimSpace(r.URL.Query().Get("q"))
+		n := utf8.RuneCountInString(q)
+
+		if !utf8.ValidString(q) || n > 200 {
+			writeFieldError(r.Context(), w, http.StatusBadRequest, "q", "invalid suggestion query")
+			return
+		}
+
+		items := []string{}
+		if n >= 3 {
+			if titles == nil {
+				writeError(r.Context(), w, http.StatusServiceUnavailable, "suggestions unavailable")
+				return
+			}
+
+			ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+			defer cancel()
+
+			result, err := titles.Suggest(ctx, q)
+			if err != nil {
+				writeError(r.Context(), w, http.StatusServiceUnavailable, "suggestions unavailable")
+				return
+			}
+			items = append(items, result...)
+		}
+
+		writeJSON(r.Context(), w, http.StatusOK, map[string][]string{"items": items})
+	}
 }

@@ -16,6 +16,7 @@ import (
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/logger"
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/onlineconf"
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/platform/httpserver"
+	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/suggestions"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
@@ -52,7 +53,20 @@ func run(cfg *config.Config) error {
 	defer stop()
 	settings := onlineconf.NewSearchCache(os.Getenv("ONLINECONF_SEARCH_SNAPSHOT_URL"))
 	go settings.Run(ctx, 15*time.Second)
-	router := delivery.NewSearchRouter(cfg.FrontendOrigin, ads, delivery.NewSessionMiddleware(auth), settings)
+	var titles delivery.TitleSuggester
+	if host := os.Getenv("ELASTICSEARCH_URL"); host != "" {
+		index := suggestions.New(host)
+		go index.Run(ctx, ads)
+		titles = index
+	}
+
+	router := delivery.NewSearchRouterWithSuggestions(
+		cfg.FrontendOrigin,
+		ads,
+		delivery.NewSessionMiddleware(auth),
+		settings,
+		titles,
+	)
 
 	return httpserver.RunContext(ctx, "search", "127.0.0.1", httpserver.Env("SEARCH_PORT", "8083"), router)
 }

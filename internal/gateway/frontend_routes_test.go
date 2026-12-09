@@ -63,6 +63,7 @@ var frontendCalls = []struct{ method, path, service string }{
 	{http.MethodDelete, "/api/favorites/7", "ads"},
 
 	{http.MethodGet, "/api/search?q=bike&limit=24&offset=0", "search"},
+	{http.MethodGet, "/api/search/suggestions?q=вел", "search"},
 }
 
 func TestGatewayRoutesFrontendCalls(t *testing.T) {
