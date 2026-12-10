@@ -1,7 +1,6 @@
 package delivery
 
 import (
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -18,6 +17,7 @@ func NewEmailVerificationHandler(verifications EmailVerificationUsecase) *EmailV
 	return &EmailVerificationHandler{verifications: verifications}
 }
 
+//easyjson:json
 type verifyEmailRequest struct {
 	Token string `json:"token"`
 }
@@ -26,7 +26,7 @@ func decodeToken(w http.ResponseWriter, r *http.Request) (string, bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req verifyEmailRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return "", false
 	}
@@ -42,9 +42,9 @@ func (h *EmailVerificationHandler) Verify(w http.ResponseWriter, r *http.Request
 	result, err := h.verifications.Verify(r.Context(), token)
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]any{"email": result.Email, "changed": result.Changed})
+		writeJSON(r.Context(), w, http.StatusOK, verifiedEmailJSON{Email: result.Email, Changed: result.Changed})
 	case errors.Is(err, domain.ErrInvalidVerifyToken):
-		body := map[string]string{"error": err.Error(), "field": "token"}
+		body := stringResponse{"error": err.Error(), "field": "token"}
 		if result.Email != "" {
 			body["email"] = result.Email
 		}
@@ -89,7 +89,7 @@ func writeResendResult(w http.ResponseWriter, r *http.Request, email string, wai
 		setRetryAfter(w, wait)
 		writeError(r.Context(), w, http.StatusTooManyRequests, "too many requests")
 	default:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]string{"email": email})
+		writeJSON(r.Context(), w, http.StatusOK, stringResponse{"email": email})
 	}
 }
 
@@ -97,7 +97,7 @@ func (h *EmailVerificationHandler) CancelEmailChange(w http.ResponseWriter, r *h
 	err := h.verifications.CancelEmailChange(r.Context(), userIDFromContext(r.Context()))
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]string{"status": "ok"})
+		writeJSON(r.Context(), w, http.StatusOK, statusResponse{Status: "ok"})
 	case errors.Is(err, domain.ErrNoPendingEmail):
 		writeError(r.Context(), w, http.StatusConflict, err.Error())
 	default:

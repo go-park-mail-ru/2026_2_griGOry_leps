@@ -382,8 +382,10 @@ make test-integration
 в окружении или в корневом `.env`. Из корня репозитория выполните:
 
 ```sh
-go run ./scripts/test-coverage.go
+make coverage
 ```
+
+Команда `make generate` обновляет код easyjson и моки GoMock. В итоговом профиле покрытия исключены файлы easyjson, protobuf и моки.
 
 Строка `total:` показывает общее покрытие. Откройте `coverage.html` в браузере,
 чтобы посмотреть покрытие отдельных файлов.

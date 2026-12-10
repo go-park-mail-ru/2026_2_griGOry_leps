@@ -1,9 +1,8 @@
 package delivery
 
 import (
-	"encoding/json"
 	"errors"
-	"io"
+	"github.com/mailru/easyjson"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -44,24 +43,29 @@ type cartGroupResponse struct {
 	Items  []cartItemResponse `json:"items"`
 }
 
+//easyjson:json
 type cartResponse struct {
 	ItemsCount int                 `json:"items_count"`
 	Groups     []cartGroupResponse `json:"groups"`
 }
 
+//easyjson:json
 type cartCountResponse struct {
 	ItemsCount int `json:"items_count"`
 }
 
+//easyjson:json
 type cartBulkAddResponse struct {
 	ItemsCount int     `json:"items_count"`
 	SkippedIDs []int32 `json:"skipped_ids"`
 }
 
+//easyjson:json
 type addCartItemRequest struct {
 	ListingID int32 `json:"listing_id"`
 }
 
+//easyjson:json
 type listingIDsRequest struct {
 	ListingIDs []int32 `json:"listing_ids"`
 }
@@ -179,10 +183,9 @@ func (h *CartHandler) BulkAdd(w http.ResponseWriter, r *http.Request) {
 	writeJSON(r.Context(), w, http.StatusOK, cartBulkAddResponse{ItemsCount: count, SkippedIDs: skipped})
 }
 
-func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst any) bool {
+func decodeJSONBody(w http.ResponseWriter, r *http.Request, dst easyjson.Unmarshaler) bool {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
-	dec := json.NewDecoder(r.Body)
-	if err := dec.Decode(dst); err != nil || !errors.Is(dec.Decode(&struct{}{}), io.EOF) {
+	if err := readSingleJSON(r.Body, dst); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return false
 	}
@@ -197,7 +200,7 @@ func writeCartError(w http.ResponseWriter, r *http.Request, op string, err error
 	var unavailable *domain.ItemsUnavailableError
 	switch {
 	case errors.As(err, &unavailable):
-		writeJSON(ctx, w, http.StatusConflict, map[string]any{"error": err.Error(), "listing_ids": unavailable.ListingIDs})
+		writeJSON(ctx, w, http.StatusConflict, unavailableListingsJSON{Error: err.Error(), ListingIDs: unavailable.ListingIDs})
 	case errors.Is(err, domain.ErrInvalidListingIDs):
 		writeError(ctx, w, http.StatusBadRequest, "invalid request body")
 	case errors.Is(err, domain.ErrListingNotFound):

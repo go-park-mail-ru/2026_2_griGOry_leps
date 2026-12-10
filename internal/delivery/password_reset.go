@@ -1,7 +1,6 @@
 package delivery
 
 import (
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -17,10 +16,12 @@ func NewPasswordResetHandler(resets PasswordResetUsecase) *PasswordResetHandler 
 	return &PasswordResetHandler{resets: resets}
 }
 
+//easyjson:json
 type forgotPasswordRequest struct {
 	Login string `json:"login"`
 }
 
+//easyjson:json
 type resetPasswordRequest struct {
 	Token    string `json:"token"`
 	Password string `json:"password"`
@@ -30,7 +31,7 @@ func (h *PasswordResetHandler) Forgot(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req forgotPasswordRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -38,7 +39,7 @@ func (h *PasswordResetHandler) Forgot(w http.ResponseWriter, r *http.Request) {
 	err := h.resets.RequestReset(r.Context(), req.Login)
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]string{"status": "ok"})
+		writeJSON(r.Context(), w, http.StatusOK, statusResponse{Status: "ok"})
 	case errors.Is(err, domain.ErrInvalidContact):
 		writeFieldError(r.Context(), w, http.StatusBadRequest, "login", err.Error())
 	default:
@@ -51,7 +52,7 @@ func (h *PasswordResetHandler) Check(w http.ResponseWriter, r *http.Request) {
 	email, err := h.resets.CheckToken(r.Context(), r.URL.Query().Get("token"))
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]string{"email": email})
+		writeJSON(r.Context(), w, http.StatusOK, stringResponse{"email": email})
 	case errors.Is(err, domain.ErrInvalidResetToken):
 		writeFieldError(r.Context(), w, http.StatusBadRequest, "token", err.Error())
 	default:
@@ -64,7 +65,7 @@ func (h *PasswordResetHandler) Reset(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req resetPasswordRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -72,7 +73,7 @@ func (h *PasswordResetHandler) Reset(w http.ResponseWriter, r *http.Request) {
 	err := h.resets.ResetPassword(r.Context(), req.Token, req.Password)
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]string{"status": "ok"})
+		writeJSON(r.Context(), w, http.StatusOK, statusResponse{Status: "ok"})
 	case errors.Is(err, domain.ErrInvalidResetToken):
 		writeFieldError(r.Context(), w, http.StatusBadRequest, "token", err.Error())
 	case errors.Is(err, domain.ErrWeakPassword), errors.Is(err, domain.ErrPasswordTooLong):
