@@ -4,6 +4,8 @@ Backend-репозиторий проекта «Go&Get» команды «griGOr
 
 ## Сервисы и локальный запуск
 
+Локальный запуск пяти backend-сервисов, PostgreSQL и мониторинга из PowerShell: `powershell -ExecutionPolicy Bypass -File .\scripts\start-hw3.ps1` из корня backend при работающем Docker Desktop (Linux containers). [Команды для проверки ДЗ](db/admin/README.md#локальный-запуск-из-powershell).
+
 Gateway принимает валидный `X-Request-Id` (1–64 символа: буквы, цифры, `_`, `-`)
 или генерирует новый. Этот ID возвращается во всех ответах, включая ошибки
 gateway, и передаётся дальше в сервисы. Клиент ads передаёт ID в auth через
@@ -152,14 +154,32 @@ API возвращает `blue`. У старых записей с неверн�
 
 ### Первый администратор OnlineConf
 
-Перед запуском onlineconf примените миграции auth (`make migrate-up`). Войдите
-в GoGet и возьмите `N` из поля `id` ответа `GET /api/me`. В корне backend выполните:
+Войдите в GoGet под аккаунтом будущего администратора и возьмите его ID из ответа `GET /api/me`.
+
+**Docker Compose (PowerShell).** На запущенном стенде выполните из корня backend команды ниже. При запросе пароля введите значение `HW3_OPERATOR_PASSWORD` из локального `.env`. CLI подключится к базе `goget_auth` по внутреннему адресу `db` под ролью `goget_access_admin`. Параметры `-e` действуют только для разового контейнера, а `--rm` удаляет его после выхода.
+
+```powershell
+$userId = Read-Host 'ID пользователя GoGet'
+$password = Read-Host 'Пароль goget_access_admin' -AsSecureString
+$previous = $env:PGPASSWORD
+try {
+    $env:PGPASSWORD = [System.Net.NetworkCredential]::new('', $password).Password
+    docker compose run --rm --no-deps -e PGPASSWORD `
+        -e 'ONLINECONF_ADMIN_DATABASE_URL=postgres://goget_access_admin@db/goget_auth?sslmode=disable' `
+        onlineconf onlineconf grant-admin --user-id $userId
+} finally {
+    $env:PGPASSWORD = $previous
+    $password.Dispose()
+}
+```
+
+**При запуске с хоста** примените миграции auth (`make migrate-up`), задайте доступный с хоста DSN оператора и подставьте ID вместо `N`:
 
 ```bash
 go run ./cmd/onlineconf grant-admin --user-id N
 ```
 
-Команда использует `AUTH_DATABASE_URL` (или `DATABASE_URL`) из `.env`, выдаёт право и печатает
+Команда использует `ONLINECONF_ADMIN_DATABASE_URL` оператора (в прежних установках принимает также `AUTH_DATABASE_URL` или `DATABASE_URL`), выдаёт право и печатает
 `granted user N`; при повторном вызове — `user N is already an admin`.
 Она идемпотентна. Право выдаётся только существующему аккаунту (внешний ключ на
 `user_account`): иначе команда печатает `user N not found` и завершается с кодом 1.
@@ -308,7 +328,7 @@ UPDATE user_account SET is_moderator = true WHERE user_id = 42;
    | `COOKIE_SECURE` | флаг `Secure` у cookie сессии, `true` только при HTTPS | `false` |
    | `LOG_LEVEL` | минимальный уровень логов: `debug`, `info`, `warn`, `error`. На `debug` в лог пишутся и запросы к базе | `info` |
    | `CSRF_SECRET` | обязательный общий ключ подписи CSRF-токенов для auth, ads и onlineconf | — |
-   | `DATABASE_URL` | адрес базы по умолчанию | `postgres://postgres:12345@127.0.0.1:5432/goget?sslmode=disable` |
+   | `DATABASE_URL` | явно заданный общий DSN для прежних установок | — |
    | `AUTH_DATABASE_URL`, `ADS_DATABASE_URL` | базы сервисов auth и ads; если пусты, берётся `DATABASE_URL`. Сервис onlineconf работает с базой auth | — |
    | `UPLOAD_DIR` | папка для загруженных файлов (аватарок), создаётся сама | `uploads` |
    | `SMTP_HOST` | почтовый сервер для писем сброса пароля. Если не задан, ссылка из письма пишется в лог | — |
@@ -317,7 +337,8 @@ UPDATE user_account SET is_moderator = true WHERE user_id = 42;
    | `MAIL_FROM` | отправитель писем | `Go&Get <noreply@goget.pw>` |
    | `TEST_DATABASE_URL` | отдельная база для интеграционных тестов; без неё они пропускаются | — |
    | `GOOSE_DRIVER` | драйвер базы для goose | `postgres` |
-   | `GOOSE_DBSTRING` | адрес базы для миграций, по умолчанию тот же, что `DATABASE_URL` | `${DATABASE_URL}` |
+   | `ONLINECONF_DATABASE_URL` | сервисная роль OnlineConf в базе auth | `AUTH_DATABASE_URL` |
+   | `AUTH_MIGRATION_URL`, `ADS_MIGRATION_URL` | DSN владельца для команд миграции и наполнения БД | — |
 
 3. Установите зависимости:
 
@@ -325,13 +346,7 @@ UPDATE user_account SET is_moderator = true WHERE user_id = 42;
    go mod download
    ```
 
-4. Создайте базу, накатите миграции и тестовые объявления (логин, пароль и имя базы — как в `DATABASE_URL`):
-
-   ```bash
-   createdb -U postgres goget
-   make migrate-up
-   make seed
-   ```
+4. Создайте две базы и сервисные роли по [инструкции администратора](db/admin/README.md). Для учебных данных выполните `make seed` под владельцем после миграций.
 
    `make seed` запускается один раз: он добавляет продавца `seller@goget.pw` с паролем `Seller123`, двух покупателей и 12 объявлений. Категории и города создают сами миграции.
 
@@ -382,8 +397,10 @@ make test-integration
 в окружении или в корневом `.env`. Из корня репозитория выполните:
 
 ```sh
-go run ./scripts/test-coverage.go
+make coverage
 ```
+
+Команда `make generate` обновляет код easyjson и моки GoMock. В итоговом профиле покрытия исключены файлы easyjson, protobuf и моки.
 
 Строка `total:` показывает общее покрытие. Откройте `coverage.html` в браузере,
 чтобы посмотреть покрытие отдельных файлов.

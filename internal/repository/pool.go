@@ -3,9 +3,12 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
+	"os"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -14,21 +17,33 @@ import (
 )
 
 func NewPool(ctx context.Context, url string) (*sql.DB, error) {
+	if url == "" {
+		return nil, errors.New("database URL is required")
+	}
 	cfg, err := pgx.ParseConfig(url)
 	if err != nil {
 		return nil, fmt.Errorf("parse database url: %w", err)
 	}
 	cfg.Tracer = queryLogger{}
 
+	maxConns := max(4, runtime.NumCPU())
+	if value, ok := os.LookupEnv("DB_POOL_MAX"); ok {
+		maxConns, err = strconv.Atoi(value)
+		if err != nil || maxConns < 1 {
+			return nil, errors.New("DB_POOL_MAX must be a positive integer")
+		}
+	}
 	pool := stdlib.OpenDB(*cfg)
-	pool.SetMaxOpenConns(max(4, runtime.NumCPU()))
-	pool.SetMaxIdleConns(max(4, runtime.NumCPU()))
+	pool.SetMaxOpenConns(maxConns)
+	pool.SetMaxIdleConns(maxConns)
 	pool.SetConnMaxLifetime(time.Hour)
 	pool.SetConnMaxIdleTime(30 * time.Minute)
-	if err := pool.PingContext(ctx); err != nil {
+	var role string
+	if err := pool.QueryRowContext(ctx, "SELECT current_user").Scan(&role); err != nil {
 		_ = pool.Close()
 		return nil, fmt.Errorf("ping database: %w", err)
 	}
+	slog.InfoContext(ctx, "database connected", "current_user", role)
 	return pool, nil
 }
 

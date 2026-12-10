@@ -1,7 +1,7 @@
 package delivery
 
 import (
-	"encoding/json"
+	"context"
 	"errors"
 	"io"
 	"log/slog"
@@ -29,6 +29,7 @@ type cityResponse struct {
 	Name string `json:"name"`
 }
 
+//easyjson:json
 type profileResponse struct {
 	ID            int32         `json:"id"`
 	Email         string        `json:"email"`
@@ -77,6 +78,7 @@ func avatarURL(name string) string {
 	return avatarURLPrefix + name
 }
 
+//easyjson:json
 type updateProfileRequest struct {
 	FirstName *string `json:"first_name"`
 	Phone     *string `json:"phone"`
@@ -86,6 +88,7 @@ type updateProfileRequest struct {
 	About     *string `json:"about"`
 }
 
+//easyjson:json
 type changePasswordRequest struct {
 	CurrentPassword string `json:"current_password"`
 	NewPassword     string `json:"new_password"`
@@ -106,7 +109,7 @@ func (h *ProfileHandler) Update(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req updateProfileRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -160,7 +163,7 @@ func (h *ProfileHandler) ChangePassword(w http.ResponseWriter, r *http.Request) 
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req changePasswordRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -170,7 +173,7 @@ func (h *ProfileHandler) ChangePassword(w http.ResponseWriter, r *http.Request) 
 	err := h.profile.ChangePassword(r.Context(), userIDFromContext(r.Context()), cookie.Value, req.CurrentPassword, req.NewPassword)
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]string{"status": "ok"})
+		writeJSON(r.Context(), w, http.StatusOK, statusResponse{Status: "ok"})
 	case errors.Is(err, domain.ErrWrongPassword):
 		writeFieldError(r.Context(), w, http.StatusBadRequest, "current_password", err.Error())
 	case errors.Is(err, domain.ErrWeakPassword), errors.Is(err, domain.ErrPasswordTooLong):
@@ -196,10 +199,12 @@ func (h *ProfileHandler) UploadAvatar(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	name, err := h.profile.UploadAvatar(r.Context(), userIDFromContext(r.Context()), data)
+	ctx, cancel := context.WithTimeout(r.Context(), requestTimeout)
+	defer cancel()
+	name, err := h.profile.UploadAvatar(ctx, userIDFromContext(ctx), data)
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusOK, map[string]string{"avatar_url": avatarURL(name)})
+		writeJSON(r.Context(), w, http.StatusOK, stringResponse{"avatar_url": avatarURL(name)})
 	case errors.Is(err, domain.ErrUnsupportedImage):
 		writeError(r.Context(), w, http.StatusUnsupportedMediaType, err.Error())
 	case errors.Is(err, domain.ErrInvalidImage), errors.Is(err, domain.ErrImageTooLarge):

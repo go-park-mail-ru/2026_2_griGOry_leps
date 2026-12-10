@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -12,6 +11,8 @@ import (
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 	"github.com/gorilla/mux"
+	"github.com/mailru/easyjson"
+	"github.com/mailru/easyjson/jlexer"
 )
 
 type onlineconfService interface {
@@ -31,22 +32,17 @@ func NewOnlineconfRouter(service onlineconfService) http.Handler {
 	r := mux.NewRouter()
 	h := &onlineconfHandler{service: service}
 	r.HandleFunc("/v1/entries", h.search).Methods(http.MethodGet)
-	return r
+	return http.TimeoutHandler(r, requestTimeout, `{"error":"request timeout"}`)
 }
 
-func onlineconfBody(r *http.Request, dst any) error {
-	decoder := json.NewDecoder(r.Body)
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(dst); err != nil {
-		return domain.ErrInvalidOnlineconf
-	}
-	if err := decoder.Decode(new(json.RawMessage)); err != io.EOF {
+func onlineconfBody(r *http.Request, dst easyjson.Unmarshaler) error {
+	if err := readSingleJSON(r.Body, dst); err != nil {
 		return domain.ErrInvalidOnlineconf
 	}
 	return nil
 }
 
-func onlineconfResponse(w http.ResponseWriter, r *http.Request, status int, data any, err error) {
+func onlineconfResponse(w http.ResponseWriter, r *http.Request, status int, data easyjson.Marshaler, err error) {
 	if err != nil {
 		var code, message string
 		switch {
@@ -60,36 +56,38 @@ func onlineconfResponse(w http.ResponseWriter, r *http.Request, status int, data
 			slog.ErrorContext(r.Context(), "onlineconf request failed", "err", err)
 			status, code, message = 500, "internal_error", "Не удалось выполнить операцию."
 		}
-		data = map[string]any{"error": map[string]string{"code": code, "message": message}}
+		data = onlineconfErrorJSON{
+			Error: onlineconfErrorDetail{
+				Code:    code,
+				Message: message,
+			},
+		}
 	}
 	writeJSON(r.Context(), w, status, data)
 }
 
 func (h *onlineconfHandler) create(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
-	var body struct {
-		Scope string          `json:"scope"`
-		Name  string          `json:"name"`
-		Kind  string          `json:"kind"`
-		Value json.RawMessage `json:"value"`
-	}
+	var body entryCreateRequest
 	if err := onlineconfBody(r, &body); err != nil {
 		onlineconfResponse(w, r, 0, nil, err)
 		return
 	}
 	entry, err := h.service.Create(r.Context(), userIDFromContext(r.Context()), domain.OnlineconfEntry{Scope: body.Scope, Name: body.Name, Kind: body.Kind, Value: body.Value})
-	onlineconfResponse(w, r, http.StatusCreated, entry, err)
+	onlineconfResponse(w, r, http.StatusCreated, onlineconfEntryJSON(entry), err)
 }
 
 func patchString(raw json.RawMessage) (*string, error) {
 	if raw == nil {
 		return nil, nil
 	}
-	var s *string
-	if err := json.Unmarshal(raw, &s); err != nil || s == nil {
+	l := jlexer.Lexer{Data: raw}
+	value := l.String()
+	l.Consumed()
+	if l.Error() != nil {
 		return nil, domain.ErrInvalidOnlineconf
 	}
-	return s, nil
+	return &value, nil
 }
 
 func (h *onlineconfHandler) update(w http.ResponseWriter, r *http.Request) {
@@ -99,11 +97,7 @@ func (h *onlineconfHandler) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
-	var body struct {
-		Scope json.RawMessage `json:"scope"`
-		Name  json.RawMessage `json:"name"`
-		Value json.RawMessage `json:"value"`
-	}
+	var body entryPatchRequest
 	if err := onlineconfBody(r, &body); err != nil {
 		onlineconfResponse(w, r, 0, nil, err)
 		return
@@ -115,7 +109,7 @@ func (h *onlineconfHandler) update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	entry, err := h.service.Update(r.Context(), userIDFromContext(r.Context()), int(id), domain.OnlineconfPatch{Scope: scope, Name: name, Value: body.Value})
-	onlineconfResponse(w, r, http.StatusOK, entry, err)
+	onlineconfResponse(w, r, http.StatusOK, onlineconfEntryJSON(entry), err)
 }
 
 func (h *onlineconfHandler) delete(w http.ResponseWriter, r *http.Request) {
@@ -153,7 +147,8 @@ func (h *onlineconfHandler) search(w http.ResponseWriter, r *http.Request) {
 		filter.Kind = &kind
 	}
 	entries, err := h.service.Search(r.Context(), filter)
-	onlineconfResponse(w, r, http.StatusOK, entries, err)
+	onlineconfResponse(w, r, http.StatusOK, onlineconfEntriesJSON(entries), err)
+
 }
 
 func (h *onlineconfHandler) history(w http.ResponseWriter, r *http.Request) {
@@ -163,7 +158,7 @@ func (h *onlineconfHandler) history(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	changes, err := h.service.History(r.Context(), int(id))
-	onlineconfResponse(w, r, http.StatusOK, changes, err)
+	onlineconfResponse(w, r, http.StatusOK, onlineconfHistoryJSON(changes), err)
 }
 
 func (h *onlineconfHandler) checkFlag(w http.ResponseWriter, r *http.Request) {
@@ -174,5 +169,5 @@ func (h *onlineconfHandler) checkFlag(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	enabled, err := h.service.CheckFlag(r.Context(), int(id), int32(userID))
-	onlineconfResponse(w, r, http.StatusOK, map[string]bool{"enabled": enabled}, err)
+	onlineconfResponse(w, r, http.StatusOK, flagJSON{Enabled: enabled}, err)
 }

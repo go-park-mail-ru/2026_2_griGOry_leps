@@ -1,0 +1,13 @@
+global:
+  scrape_interval: 5s
+scrape_configs:
+  - job_name: gateway
+    static_configs: [{targets: ['gateway:9080']}]
+  - job_name: auth
+    static_configs: [{targets: ['auth:8081']}]
+  - job_name: ads
+    static_configs: [{targets: ['ads:8082']}]
+  - job_name: search
+    static_configs: [{targets: ['search:8083']}]
+  - job_name: onlineconf
+    static_configs: [{targets: ['onlineconf:8084']}]

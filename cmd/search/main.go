@@ -68,5 +68,5 @@ func run(cfg *config.Config) error {
 		titles,
 	)
 
-	return httpserver.RunContext(ctx, "search", "127.0.0.1", httpserver.Env("SEARCH_PORT", "8083"), router)
+	return httpserver.RunContext(ctx, "search", httpserver.Env("SERVICE_HOST", "127.0.0.1"), httpserver.Env("SEARCH_PORT", "8083"), router)
 }

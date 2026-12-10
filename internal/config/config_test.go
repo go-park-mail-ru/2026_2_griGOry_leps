@@ -79,7 +79,7 @@ func TestGetEnv_Present(t *testing.T) {
 
 func TestLoad_DatabaseURL(t *testing.T) {
 	t.Setenv("DATABASE_URL", "")
-	require.Contains(t, Load().DatabaseURL, "127.0.0.1:5432/goget")
+	require.Empty(t, Load().DatabaseURL)
 
 	t.Setenv("DATABASE_URL", "postgres://u:p@db:5432/x")
 	require.Equal(t, "postgres://u:p@db:5432/x", Load().DatabaseURL)
@@ -101,6 +101,7 @@ func TestLoad_DeliveryPrices(t *testing.T) {
 
 func TestLoad_ServiceDatabaseURLs(t *testing.T) {
 	t.Setenv("DATABASE_URL", "postgres://shared")
+	t.Setenv("ONLINECONF_DATABASE_URL", "")
 	t.Setenv("AUTH_DATABASE_URL", "")
 	t.Setenv("ADS_DATABASE_URL", "")
 
@@ -114,5 +115,8 @@ func TestLoad_ServiceDatabaseURLs(t *testing.T) {
 	cfg = Load()
 	require.Equal(t, "postgres://auth", cfg.AuthDatabaseURL)
 	require.Equal(t, "postgres://ads", cfg.AdsDatabaseURL)
+	require.Equal(t, cfg.AuthDatabaseURL, cfg.OnlineconfDatabaseURL)
+	t.Setenv("ONLINECONF_DATABASE_URL", "postgres://onlineconf")
+	require.Equal(t, "postgres://onlineconf", Load().OnlineconfDatabaseURL)
 	require.Equal(t, "postgres://shared", cfg.DatabaseURL)
 }

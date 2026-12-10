@@ -1,5 +1,7 @@
 # Мониторинг GoGet
 
+При [локальном запуске через Docker Compose](../../db/admin/README.md#локальный-запуск-из-powershell) Prometheus стартует вместе с backend и опрашивает пять сервисов каждые 5 с. CPU, память и входящий/исходящий трафик каждого контейнера показывает `docker compose stats`. Ниже описана установка на сервер с systemd.
+
 Prometheus каждые 15 секунд опрашивает `/metrics` четырёх сервисов и gateway, Node
 Exporter и собственный endpoint. Сервисы отдают стандартные метрики Go
 и процесса, Node Exporter — метрики хоста. Имена jobs в Prometheus:

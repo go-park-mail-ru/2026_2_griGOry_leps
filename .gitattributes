@@ -1,4 +1,6 @@
 deploy/backend/*.sh text eol=lf
+deploy/compose/*.sh text eol=lf
+db/seed_*.sql text eol=lf
 deploy/backend/*.service text eol=lf
 deploy/backend/*.env text eol=lf
 deploy/monitoring/*.yml text eol=lf

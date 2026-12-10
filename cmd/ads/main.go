@@ -114,7 +114,7 @@ func run(cfg *config.Config) error {
 	grpcDone := make(chan error, 1)
 
 	go func() {
-		httpDone <- httpserver.RunContext(ctx, "ads", "127.0.0.1", httpserver.Env("ADS_PORT", "8082"), router)
+		httpDone <- httpserver.RunContext(ctx, "ads", httpserver.Env("SERVICE_HOST", "127.0.0.1"), httpserver.Env("ADS_PORT", "8082"), router)
 		stop()
 	}()
 
@@ -168,7 +168,10 @@ func runOrderMaintenance(ctx context.Context, orders *usecase.OrderUsecase) {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			if err := orders.RunMaintenance(ctx); err != nil {
+			runCtx, cancel := context.WithTimeout(ctx, orderMaintenanceInterval)
+			err := orders.RunMaintenance(runCtx)
+			cancel()
+			if err != nil {
 				slog.ErrorContext(ctx, "order maintenance", "err", err)
 			}
 		}

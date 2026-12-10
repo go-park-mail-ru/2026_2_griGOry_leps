@@ -51,7 +51,7 @@ func run(handler http.Handler) error {
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
-	metricsAddr := net.JoinHostPort("127.0.0.1", httpserver.Env("GATEWAY_METRICS_PORT", "9080"))
+	metricsAddr := net.JoinHostPort(httpserver.Env("GATEWAY_METRICS_HOST", "127.0.0.1"), httpserver.Env("GATEWAY_METRICS_PORT", "9080"))
 	listener, err := net.Listen("tcp", metricsAddr)
 	if err != nil {
 		return err

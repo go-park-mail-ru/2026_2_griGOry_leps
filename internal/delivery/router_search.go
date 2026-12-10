@@ -35,7 +35,7 @@ func NewSearchRouterWithSuggestions(frontendOrigin string, ads adsv1.AdsServiceC
 	r := newAPIRouter()
 
 	r.HandleFunc("/api/health", func(w http.ResponseWriter, req *http.Request) {
-		writeJSON(req.Context(), w, http.StatusOK, map[string]string{
+		writeJSON(req.Context(), w, http.StatusOK, stringResponse{
 			"status":  "ok",
 			"service": "search",
 		})
@@ -58,11 +58,10 @@ func (h searchHandler) options(w http.ResponseWriter, r *http.Request) {
 		writeSessionError(w, r, err)
 		return
 	}
-	response := struct {
-		MaxQueryLength    *int64 `json:"max_query_length"`
-		PriceSortEnabled  bool   `json:"price_sort_enabled"`
-		SearchButtonColor string `json:"search_button_color"`
-	}{PriceSortEnabled: enabled, SearchButtonColor: snapshot.ButtonColor()}
+	response := searchSettingsJSON{
+		PriceSortEnabled:  enabled,
+		SearchButtonColor: snapshot.ButtonColor(),
+	}
 	if snapshot.MaxQueryLength > 0 {
 		response.MaxQueryLength = &snapshot.MaxQueryLength
 	}

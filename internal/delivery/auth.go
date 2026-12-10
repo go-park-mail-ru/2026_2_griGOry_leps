@@ -2,7 +2,6 @@ package delivery
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -25,6 +24,7 @@ func NewAuthHandler(auth AuthUsecase, cookieSecure bool) *AuthHandler {
 	return &AuthHandler{auth: auth, cookieSecure: cookieSecure}
 }
 
+//easyjson:json
 type registerRequest struct {
 	Email     string `json:"email"`
 	Password  string `json:"password"`
@@ -32,18 +32,13 @@ type registerRequest struct {
 	Phone     string `json:"phone"`
 }
 
-type loginRequest struct {
-	Login    string `json:"login"`
-	Password string `json:"password"`
-}
-
-func userResponse(user domain.User) map[string]any {
-	return map[string]any{
-		"id":             user.ID,
-		"email":          user.Email,
-		"first_name":     user.FirstName,
-		"phone":          user.Phone,
-		"email_verified": user.EmailVerified,
+func userResponse(user domain.User) authUserJSON {
+	return authUserJSON{
+		ID:            user.ID,
+		Email:         user.Email,
+		FirstName:     user.FirstName,
+		Phone:         user.Phone,
+		EmailVerified: user.EmailVerified,
 	}
 }
 
@@ -63,7 +58,7 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req registerRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -113,7 +108,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req loginRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -153,7 +148,7 @@ func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 		SameSite: http.SameSiteLaxMode,
 	})
 
-	writeJSON(r.Context(), w, http.StatusOK, map[string]any{"status": "ok"})
+	writeJSON(r.Context(), w, http.StatusOK, statusResponse{Status: "ok"})
 }
 
 func emailVerified(ctx context.Context) bool {
