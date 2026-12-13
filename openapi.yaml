@@ -3023,6 +3023,7 @@ components:
         - published_at
         - created_at
         - updated_at
+        - price_history
       description: |
         У черновика поля, которые ещё не заполнены, приходят null
         (`category`, `price`, `condition`, `address`) или пустыми.
@@ -3108,6 +3109,20 @@ components:
           description: null, пока объявление не стало активным.
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+        price_history:
+          type: array
+          description: История цен от старой к новой. Если записей нет, массив пуст.
+          items:
+            type: object
+            required: [price, changed_at]
+            properties:
+              price:
+                type: string
+                example: "1250.00"
+              changed_at:
+                type: string
+                format: date-time
+                example: "2026-12-13T12:30:00Z"
 
     ListingFields:
       type: object

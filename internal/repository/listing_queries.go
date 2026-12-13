@@ -37,6 +37,17 @@ const getListingQuery = `
                SELECT jsonb_agg(jsonb_build_object('ID', image_id, 'URL', url) ORDER BY position, image_id)
                FROM ad_image
                WHERE ad_id = a.id
+           ), '[]'::jsonb),
+           COALESCE((
+               SELECT jsonb_agg(
+                   jsonb_build_object(
+                       'price', h.price,
+                       'changed_at', h.changed_at
+                   )
+                   ORDER BY h.changed_at, h.prh_id
+               )
+               FROM price_history h
+               WHERE h.ad_id = a.id
            ), '[]'::jsonb)
     FROM ad a
     LEFT JOIN category c ON c.category_id = a.category_id
