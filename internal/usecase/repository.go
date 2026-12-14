@@ -7,6 +7,11 @@ import (
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 )
 
+type CardEventRepository interface {
+	Insert(ctx context.Context, batch domain.CardEventBatch) error
+	DeleteOlderThan(ctx context.Context, before time.Time) (int64, error)
+}
+
 type OnlineConfAdminRepository interface {
 	IsAdmin(ctx context.Context, userID int32) (bool, error)
 	Grant(ctx context.Context, userID int32, grantedBy *int32) (bool, error)

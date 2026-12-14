@@ -338,6 +338,44 @@ func (mr *MockEmailVerificationUsecaseMockRecorder) Verify(ctx, token any) *gomo
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Verify", reflect.TypeOf((*MockEmailVerificationUsecase)(nil).Verify), ctx, token)
 }
 
+// MockCardEventUsecase is a mock of CardEventUsecase interface.
+type MockCardEventUsecase struct {
+	ctrl     *gomock.Controller
+	recorder *MockCardEventUsecaseMockRecorder
+	isgomock struct{}
+}
+
+// MockCardEventUsecaseMockRecorder is the mock recorder for MockCardEventUsecase.
+type MockCardEventUsecaseMockRecorder struct {
+	mock *MockCardEventUsecase
+}
+
+// NewMockCardEventUsecase creates a new mock instance.
+func NewMockCardEventUsecase(ctrl *gomock.Controller) *MockCardEventUsecase {
+	mock := &MockCardEventUsecase{ctrl: ctrl}
+	mock.recorder = &MockCardEventUsecaseMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockCardEventUsecase) EXPECT() *MockCardEventUsecaseMockRecorder {
+	return m.recorder
+}
+
+// Record mocks base method.
+func (m *MockCardEventUsecase) Record(ctx context.Context, batch domain.CardEventBatch) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Record", ctx, batch)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Record indicates an expected call of Record.
+func (mr *MockCardEventUsecaseMockRecorder) Record(ctx, batch any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Record", reflect.TypeOf((*MockCardEventUsecase)(nil).Record), ctx, batch)
+}
+
 // MockAdUsecase is a mock of AdUsecase interface.
 type MockAdUsecase struct {
 	ctrl     *gomock.Controller
@@ -710,21 +748,6 @@ func (mr *MockListingUsecaseMockRecorder) Get(ctx, id, viewerID any) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockListingUsecase)(nil).Get), ctx, id, viewerID)
 }
 
-// View mocks base method.
-func (m *MockListingUsecase) View(ctx context.Context, id, viewerID int32) (domain.Listing, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "View", ctx, id, viewerID)
-	ret0, _ := ret[0].(domain.Listing)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// View indicates an expected call of View.
-func (mr *MockListingUsecaseMockRecorder) View(ctx, id, viewerID any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "View", reflect.TypeOf((*MockListingUsecase)(nil).View), ctx, id, viewerID)
-}
-
 // Update mocks base method.
 func (m *MockListingUsecase) Update(ctx context.Context, userID, id int32, f domain.ListingFields, publish *bool) (domain.Listing, error) {
 	m.ctrl.T.Helper()
@@ -753,6 +776,21 @@ func (m *MockListingUsecase) UploadPhoto(ctx context.Context, userID int32, data
 func (mr *MockListingUsecaseMockRecorder) UploadPhoto(ctx, userID, data any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UploadPhoto", reflect.TypeOf((*MockListingUsecase)(nil).UploadPhoto), ctx, userID, data)
+}
+
+// View mocks base method.
+func (m *MockListingUsecase) View(ctx context.Context, id, viewerID int32) (domain.Listing, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "View", ctx, id, viewerID)
+	ret0, _ := ret[0].(domain.Listing)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// View indicates an expected call of View.
+func (mr *MockListingUsecaseMockRecorder) View(ctx, id, viewerID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "View", reflect.TypeOf((*MockListingUsecase)(nil).View), ctx, id, viewerID)
 }
 
 // MockCartUsecase is a mock of CartUsecase interface.

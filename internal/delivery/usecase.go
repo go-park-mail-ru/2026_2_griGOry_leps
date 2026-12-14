@@ -36,6 +36,10 @@ type EmailVerificationUsecase interface {
 	CancelEmailChange(ctx context.Context, userID int32) error
 }
 
+type CardEventUsecase interface {
+	Record(ctx context.Context, batch domain.CardEventBatch) error
+}
+
 type AdUsecase interface {
 	List(ctx context.Context, p domain.ListAdsParams) (domain.AdPage, error)
 	ListMine(ctx context.Context, f domain.MyAdFilter) (domain.MyAdPage, error)

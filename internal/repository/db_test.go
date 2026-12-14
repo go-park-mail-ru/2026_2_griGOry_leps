@@ -108,8 +108,9 @@ func migrationNumber(t *testing.T, file string) int {
 type repoMockConverter struct{}
 
 func (repoMockConverter) ConvertValue(v any) (driver.Value, error) {
-	if ids, ok := v.([]int32); ok {
-		return ids, nil
+	switch v.(type) {
+	case []int32, []string, []time.Time:
+		return v, nil
 	}
 	return driver.DefaultParameterConverter.ConvertValue(v)
 }

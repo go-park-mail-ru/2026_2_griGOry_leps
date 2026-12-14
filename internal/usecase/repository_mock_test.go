@@ -18,6 +18,59 @@ import (
 	gomock "go.uber.org/mock/gomock"
 )
 
+// MockCardEventRepository is a mock of CardEventRepository interface.
+type MockCardEventRepository struct {
+	ctrl     *gomock.Controller
+	recorder *MockCardEventRepositoryMockRecorder
+	isgomock struct{}
+}
+
+// MockCardEventRepositoryMockRecorder is the mock recorder for MockCardEventRepository.
+type MockCardEventRepositoryMockRecorder struct {
+	mock *MockCardEventRepository
+}
+
+// NewMockCardEventRepository creates a new mock instance.
+func NewMockCardEventRepository(ctrl *gomock.Controller) *MockCardEventRepository {
+	mock := &MockCardEventRepository{ctrl: ctrl}
+	mock.recorder = &MockCardEventRepositoryMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockCardEventRepository) EXPECT() *MockCardEventRepositoryMockRecorder {
+	return m.recorder
+}
+
+// DeleteOlderThan mocks base method.
+func (m *MockCardEventRepository) DeleteOlderThan(ctx context.Context, before time.Time) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteOlderThan", ctx, before)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteOlderThan indicates an expected call of DeleteOlderThan.
+func (mr *MockCardEventRepositoryMockRecorder) DeleteOlderThan(ctx, before any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOlderThan", reflect.TypeOf((*MockCardEventRepository)(nil).DeleteOlderThan), ctx, before)
+}
+
+// Insert mocks base method.
+func (m *MockCardEventRepository) Insert(ctx context.Context, batch domain.CardEventBatch) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Insert", ctx, batch)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Insert indicates an expected call of Insert.
+func (mr *MockCardEventRepositoryMockRecorder) Insert(ctx, batch any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Insert", reflect.TypeOf((*MockCardEventRepository)(nil).Insert), ctx, batch)
+}
+
 // MockOnlineConfAdminRepository is a mock of OnlineConfAdminRepository interface.
 type MockOnlineConfAdminRepository struct {
 	ctrl     *gomock.Controller
@@ -1368,21 +1421,6 @@ func (mr *MockListingRepositoryMockRecorder) Get(ctx, id, viewerID any) *gomock.
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockListingRepository)(nil).Get), ctx, id, viewerID)
 }
 
-// RecordView mocks base method.
-func (m *MockListingRepository) RecordView(ctx context.Context, id, viewerID int32) (int64, error) {
-	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RecordView", ctx, id, viewerID)
-	ret0, _ := ret[0].(int64)
-	ret1, _ := ret[1].(error)
-	return ret0, ret1
-}
-
-// RecordView indicates an expected call of RecordView.
-func (mr *MockListingRepositoryMockRecorder) RecordView(ctx, id, viewerID any) *gomock.Call {
-	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordView", reflect.TypeOf((*MockListingRepository)(nil).RecordView), ctx, id, viewerID)
-}
-
 // GetStateForUpdate mocks base method.
 func (m *MockListingRepository) GetStateForUpdate(ctx context.Context, id int32) (domain.ListingState, error) {
 	m.ctrl.T.Helper()
@@ -1426,6 +1464,21 @@ func (m *MockListingRepository) ListCategories(ctx context.Context) ([]domain.Ca
 func (mr *MockListingRepositoryMockRecorder) ListCategories(ctx any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListCategories", reflect.TypeOf((*MockListingRepository)(nil).ListCategories), ctx)
+}
+
+// RecordView mocks base method.
+func (m *MockListingRepository) RecordView(ctx context.Context, id, viewerID int32) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "RecordView", ctx, id, viewerID)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// RecordView indicates an expected call of RecordView.
+func (mr *MockListingRepositoryMockRecorder) RecordView(ctx, id, viewerID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordView", reflect.TypeOf((*MockListingRepository)(nil).RecordView), ctx, id, viewerID)
 }
 
 // SetPhotos mocks base method.
@@ -1752,4 +1805,117 @@ func (m *MockOrderRepository) UpdatePayment(ctx context.Context, o domain.Order)
 func (mr *MockOrderRepositoryMockRecorder) UpdatePayment(ctx, o any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdatePayment", reflect.TypeOf((*MockOrderRepository)(nil).UpdatePayment), ctx, o)
+}
+
+// MockOnlineconfRepository is a mock of OnlineconfRepository interface.
+type MockOnlineconfRepository struct {
+	ctrl     *gomock.Controller
+	recorder *MockOnlineconfRepositoryMockRecorder
+	isgomock struct{}
+}
+
+// MockOnlineconfRepositoryMockRecorder is the mock recorder for MockOnlineconfRepository.
+type MockOnlineconfRepositoryMockRecorder struct {
+	mock *MockOnlineconfRepository
+}
+
+// NewMockOnlineconfRepository creates a new mock instance.
+func NewMockOnlineconfRepository(ctrl *gomock.Controller) *MockOnlineconfRepository {
+	mock := &MockOnlineconfRepository{ctrl: ctrl}
+	mock.recorder = &MockOnlineconfRepositoryMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockOnlineconfRepository) EXPECT() *MockOnlineconfRepositoryMockRecorder {
+	return m.recorder
+}
+
+// Create mocks base method.
+func (m *MockOnlineconfRepository) Create(ctx context.Context, actor int32, entry domain.OnlineconfEntry) (domain.OnlineconfEntry, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Create", ctx, actor, entry)
+	ret0, _ := ret[0].(domain.OnlineconfEntry)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Create indicates an expected call of Create.
+func (mr *MockOnlineconfRepositoryMockRecorder) Create(ctx, actor, entry any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Create", reflect.TypeOf((*MockOnlineconfRepository)(nil).Create), ctx, actor, entry)
+}
+
+// Delete mocks base method.
+func (m *MockOnlineconfRepository) Delete(ctx context.Context, actor int32, id int) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Delete", ctx, actor, id)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Delete indicates an expected call of Delete.
+func (mr *MockOnlineconfRepositoryMockRecorder) Delete(ctx, actor, id any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Delete", reflect.TypeOf((*MockOnlineconfRepository)(nil).Delete), ctx, actor, id)
+}
+
+// Get mocks base method.
+func (m *MockOnlineconfRepository) Get(arg0 context.Context, arg1 int) (domain.OnlineconfEntry, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Get", arg0, arg1)
+	ret0, _ := ret[0].(domain.OnlineconfEntry)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Get indicates an expected call of Get.
+func (mr *MockOnlineconfRepositoryMockRecorder) Get(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockOnlineconfRepository)(nil).Get), arg0, arg1)
+}
+
+// History mocks base method.
+func (m *MockOnlineconfRepository) History(arg0 context.Context, arg1 int) ([]domain.OnlineconfChange, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "History", arg0, arg1)
+	ret0, _ := ret[0].([]domain.OnlineconfChange)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// History indicates an expected call of History.
+func (mr *MockOnlineconfRepositoryMockRecorder) History(arg0, arg1 any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "History", reflect.TypeOf((*MockOnlineconfRepository)(nil).History), arg0, arg1)
+}
+
+// Search mocks base method.
+func (m *MockOnlineconfRepository) Search(ctx context.Context, filter domain.OnlineconfFilter) ([]domain.OnlineconfEntry, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Search", ctx, filter)
+	ret0, _ := ret[0].([]domain.OnlineconfEntry)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Search indicates an expected call of Search.
+func (mr *MockOnlineconfRepositoryMockRecorder) Search(ctx, filter any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Search", reflect.TypeOf((*MockOnlineconfRepository)(nil).Search), ctx, filter)
+}
+
+// Update mocks base method.
+func (m *MockOnlineconfRepository) Update(ctx context.Context, actor int32, id int, patch domain.OnlineconfPatch) (domain.OnlineconfEntry, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Update", ctx, actor, id, patch)
+	ret0, _ := ret[0].(domain.OnlineconfEntry)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Update indicates an expected call of Update.
+func (mr *MockOnlineconfRepositoryMockRecorder) Update(ctx, actor, id, patch any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Update", reflect.TypeOf((*MockOnlineconfRepository)(nil).Update), ctx, actor, id, patch)
 }

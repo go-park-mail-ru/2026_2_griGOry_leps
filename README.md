@@ -423,6 +423,7 @@ POST/PUT/PATCH/DELETE требуют заголовок `X-CSRF-Token` с ток
 | `GET` | `/api/sellers/{id}/listings` | активные объявления продавца и его разделы |
 | `GET` | `/api/sellers/{id}/reviews` | отзывы о продавце, сводка рейтинга |
 | `POST` | `/api/sellers/{id}/reports` | пожаловаться на продавца |
+| `POST` | `/api/analytics/card-events` | показы, наведения и клики по карточкам объявлений, работает и для гостя |
 | `GET` | `/api/onlineconf/admin/me` | проверка доступа к OnlineConf, требует права администратора |
 | `GET` | `/api/onlineconf/admin/entries?kind=flag&scope=search&name=price` | список записей, все фильтры необязательны |
 | `POST` | `/api/onlineconf/admin/entries` | создать конфиг или фича-флаг |
@@ -443,6 +444,7 @@ POST/PUT/PATCH/DELETE требуют заголовок `X-CSRF-Token` с ток
 | `POST /api/email/verify/resend`, `POST /api/email/verify/resend-by-link` | 5 за 10 минут, общий счётчик, и не чаще раза в минуту на аккаунт |
 | `PATCH /api/me` | 20 за 10 минут, а письмо при смене почты — не чаще раза в минуту на аккаунт |
 | `POST /api/sellers/{id}/reports` | 5 за 10 минут |
+| `POST /api/analytics/card-events` | 300 в минуту |
 
 Счётчики хранятся в памяти процесса и сбрасываются при перезапуске. IP берётся из адреса соединения: если поставить перед бэком прокси, нужно будет брать его из `X-Forwarded-For` от доверенного прокси.
 
