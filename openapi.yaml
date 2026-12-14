@@ -3111,7 +3111,10 @@ components:
         updated_at: { type: string, format: date-time }
         price_history:
           type: array
-          description: История цен от старой к новой. Если записей нет, массив пуст.
+          description: |
+            Владелец видит все изменения цены, включая черновик. Остальные видят
+            только опубликованные цены с момента их появления в активном объявлении.
+            Записи идут от старых к новым. Если записей нет, массив пуст.
           items:
             type: object
             required: [price, changed_at]
