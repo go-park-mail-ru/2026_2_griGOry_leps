@@ -12,14 +12,21 @@ import (
 	"github.com/gorilla/mux"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
+	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/ratelimit"
 )
 
 type ListingHandler struct {
-	listings ListingUsecase
+	listings     ListingUsecase
+	cookieSecure bool
+	guestViews   *ratelimit.Limiter
 }
 
-func NewListingHandler(listings ListingUsecase) *ListingHandler {
-	return &ListingHandler{listings: listings}
+func NewListingHandler(listings ListingUsecase, cookieSecure bool) *ListingHandler {
+	return &ListingHandler{
+		listings:     listings,
+		cookieSecure: cookieSecure,
+		guestViews:   ratelimit.New(guestViewsPerMinute, time.Minute),
+	}
 }
 
 type listingRequest struct {
@@ -220,12 +227,14 @@ func (h *ListingHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	load := h.listings.Get
+	var listing domain.Listing
+	var err error
 	if r.URL.Query().Get("view") == "true" {
-		load = h.listings.View
 		w.Header().Set("Cache-Control", "no-store")
+		listing, err = h.listings.View(r.Context(), id, h.viewer(w, r))
+	} else {
+		listing, err = h.listings.Get(r.Context(), id, userIDFromContext(r.Context()))
 	}
-	listing, err := load(r.Context(), id, userIDFromContext(r.Context()))
 	if err != nil {
 		writeListingError(w, r, "get listing", err)
 		return

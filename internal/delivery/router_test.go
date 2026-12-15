@@ -40,7 +40,7 @@ func newTestRouterWithUploads(t *testing.T, dir string) *testRouter {
 		NewEmailVerificationHandler(NewMockEmailVerificationUsecase(ctrl)), NewCityHandler(r.city))
 	adsRouter := NewAdsRouter(
 		"http://front.test", dir, NewSessionMiddleware(r.auth), NewAdHandler(r.ads),
-		NewListingHandler(NewMockListingUsecase(ctrl)), newCSRFHandler(),
+		NewListingHandler(NewMockListingUsecase(ctrl), false), newCSRFHandler(),
 		NewCartHandler(NewMockCartUsecase(ctrl)),
 		NewAddressHandler(NewMockAddressUsecase(ctrl)),
 		NewSellerHandler(r.seller),

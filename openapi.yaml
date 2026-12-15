@@ -1257,7 +1257,11 @@ paths:
         - in: query
           name: view
           schema: { type: boolean, default: false }
-          description: Учитывается только первое открытие объявления каждым авторизованным пользователем, кроме владельца.
+          description: |
+            Учитывается только первое открытие объявления: авторизованным пользователем — по сессии,
+            гостем — по cookie `visitor_id` с ID браузера. Просмотры владельца не учитываются.
+            Гостю без валидной `visitor_id` ответ выставляет новую. Гостевые просмотры с одного IP
+            ограничены 30 в минуту; сверх лимита объявление отдаётся, но просмотр не учитывается.
       summary: Просмотр объявления
       description: |
         | Кто и статус | Ответ |
@@ -1276,6 +1280,8 @@ paths:
       responses:
         '200':
           description: Объявление
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SetVisitorCookie' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Listing' }
@@ -2280,6 +2286,9 @@ components:
   headers:
     SetCSRFCookie:
       description: '`csrf_id=<hex>; Path=/; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true). Только если не было ни сессии, ни `csrf_id`.'
+      schema: { type: string }
+    SetVisitorCookie:
+      description: '`visitor_id=<uuid>; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true). Только при `view=true` для гостя без валидной `visitor_id`; выставляется до загрузки объявления, поэтому может прийти и с ошибкой (404).'
       schema: { type: string }
     SetSessionCookie:
       description: '`session_id=<hex>; Path=/; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true)'

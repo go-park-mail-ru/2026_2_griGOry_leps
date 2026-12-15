@@ -32,16 +32,22 @@ func TestListingViewsThroughHTTP(t *testing.T) {
 	router := mux.NewRouter()
 	router.HandleFunc("/api/listings", delivery.NewAdHandler(ad).List).Methods(http.MethodGet)
 	router.Handle("/api/listings/{listing_id:[0-9]+}",
-		session.OptionalAuth(http.HandlerFunc(delivery.NewListingHandler(listing).Get))).Methods(http.MethodGet)
+		session.OptionalAuth(http.HandlerFunc(delivery.NewListingHandler(listing, false).Get))).Methods(http.MethodGet)
 
-	get := func(path, session string) *httptest.ResponseRecorder {
+	getWithCookies := func(path string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodGet, path, nil)
-		if session != "" {
-			req.AddCookie(&http.Cookie{Name: "session_id", Value: session})
+		for _, c := range cookies {
+			req.AddCookie(c)
 		}
 		w := httptest.NewRecorder()
 		router.ServeHTTP(w, req)
 		return w
+	}
+	get := func(path, session string) *httptest.ResponseRecorder {
+		if session == "" {
+			return getWithCookies(path)
+		}
+		return getWithCookies(path, &http.Cookie{Name: "session_id", Value: session})
 	}
 	checkCount := func(w *httptest.ResponseRecorder, want int64) {
 		t.Helper()
@@ -58,7 +64,7 @@ func TestListingViewsThroughHTTP(t *testing.T) {
 	viewPath := path + "?view=true"
 	require.Equal(t, http.StatusOK, get("/api/listings", "view-buyer").Code)
 	checkCount(get(path, "view-buyer"), 0)
-	checkCount(get(viewPath, ""), 0)
+	checkCount(get(path, ""), 0)
 	checkCount(get(viewPath, "view-seller"), 0)
 	require.Equal(t, http.StatusNotFound, get(fmt.Sprintf("/api/listings/%d?view=true", draftID), "view-buyer").Code)
 
@@ -78,9 +84,23 @@ func TestListingViewsThroughHTTP(t *testing.T) {
 	}
 	checkCount(get(viewPath, "view-buyer"), 1)
 	checkCount(get(path, "view-seller"), 1)
+
+	// Гость получает cookie с ID браузера, и повторное открытие из того же браузера не засчитывается.
+	guest := getWithCookies(viewPath)
+	checkCount(guest, 2)
+	var visitor *http.Cookie
+	for _, c := range guest.Result().Cookies() {
+		if c.Name == "visitor_id" {
+			visitor = c
+		}
+	}
+	require.NotNil(t, visitor)
+	checkCount(getWithCookies(viewPath, visitor), 2)
+	checkCount(getWithCookies(viewPath), 3)
+
 	var records int
 	require.NoError(t, f.pool.QueryRowContext(ctx, "SELECT count(*) FROM views").Scan(&records))
-	require.Equal(t, 1, records)
+	require.Equal(t, 3, records)
 	t.Run("статистика карточки доступна только владельцу", func(t *testing.T) {
 		adID := f.ad(t, f.bikes, "Городской велосипед", 100, domain.AdStatusActive, 40*24*time.Hour)
 		adPath := fmt.Sprintf("/api/listings/%d", adID)

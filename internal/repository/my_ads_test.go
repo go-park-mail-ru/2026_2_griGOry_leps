@@ -107,7 +107,7 @@ func TestListingViewsByDay(t *testing.T) {
 	require.Len(t, items, 1)
 	require.Equal(t, owner.ViewsCount, items[0].ViewsCount)
 	for i := 0; i < 2; i++ {
-		count, err := repo.RecordView(ctx, id, f.buyer)
+		count, err := repo.RecordView(ctx, id, domain.Viewer{UserID: f.buyer})
 		require.NoError(t, err)
 		require.EqualValues(t, 9, count)
 	}

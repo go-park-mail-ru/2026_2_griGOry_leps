@@ -779,18 +779,18 @@ func (mr *MockListingUsecaseMockRecorder) UploadPhoto(ctx, userID, data any) *go
 }
 
 // View mocks base method.
-func (m *MockListingUsecase) View(ctx context.Context, id, viewerID int32) (domain.Listing, error) {
+func (m *MockListingUsecase) View(ctx context.Context, id int32, viewer domain.Viewer) (domain.Listing, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "View", ctx, id, viewerID)
+	ret := m.ctrl.Call(m, "View", ctx, id, viewer)
 	ret0, _ := ret[0].(domain.Listing)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // View indicates an expected call of View.
-func (mr *MockListingUsecaseMockRecorder) View(ctx, id, viewerID any) *gomock.Call {
+func (mr *MockListingUsecaseMockRecorder) View(ctx, id, viewer any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "View", reflect.TypeOf((*MockListingUsecase)(nil).View), ctx, id, viewerID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "View", reflect.TypeOf((*MockListingUsecase)(nil).View), ctx, id, viewer)
 }
 
 // MockCartUsecase is a mock of CartUsecase interface.
