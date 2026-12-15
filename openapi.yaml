@@ -74,6 +74,8 @@ tags:
     description: Оформление покупки и оплата
   - name: OnlineConf
     description: Административный доступ по сессии GoGet и праву OnlineConf
+  - name: Аналитика
+    description: События карточек объявлений для воронки «увидели → навелись → кликнули»
 
 paths:
   /onlineconf/admin/me:
@@ -1726,6 +1728,36 @@ paths:
         '403': { $ref: '#/components/responses/InvalidCSRF' }
         '500': { $ref: '#/components/responses/InternalError' }
 
+  /analytics/card-events:
+    post:
+      tags: [Аналитика]
+      operationId: recordCardEvents
+      summary: Записать показы, наведения и клики по карточкам
+      description: |
+        Фронтенд шлёт пачку событий карточек объявлений. Работает и для гостя: нужен только CSRF-токен.
+        Пачка проверяется целиком — если хоть одно поле не подходит, не сохраняется ничего (400).
+        Неизвестные поля игнорируются. Тело — не больше 16 КБ.
+        Сохранённые события увеличивают метрику `goget_card_events_total{type,source,pointer}`
+        и хранятся 90 дней: старые удаляются при старте сервиса ads и дальше раз в сутки.
+      security:
+        - csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CardEventsBatch' }
+      responses:
+        '204': { description: События сохранены }
+        '400':
+          description: Не JSON, тело больше 16 КБ или поле не прошло проверку
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: invalid card events }
+        '403': { $ref: '#/components/responses/InvalidCSRF' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
   /cart:
     get:
       tags: [Корзина]
@@ -2402,6 +2434,7 @@ components:
         | `POST /email/verify/resend`, `POST /email/verify/resend-by-link` | 5 за 10 минут, общий счётчик, плюс не чаще раза в минуту на аккаунт |
         | `PATCH /me` | 20 за 10 минут; письмо при смене почты — не чаще раза в минуту на аккаунт |
         | `POST /sellers/{seller_id}/reports` | 5 за 10 минут |
+        | `POST /analytics/card-events` | 300 в минуту |
 
         Счётчик обнуляется через окно после первого запроса.
       headers:
@@ -2614,6 +2647,44 @@ components:
           properties:
             code: { type: string }
             message: { type: string }
+    CardEventsBatch:
+      type: object
+      required: [session_id, pointer, events]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          description: Идентификатор вкладки браузера
+          example: 1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed
+        pointer:
+          type: string
+          enum: [mouse, touch]
+          description: '`mouse` — у устройства есть мышь, наведения собираются; иначе `touch`'
+        events:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/CardEvent' }
+    CardEvent:
+      type: object
+      required: [type, listing_id, source, at]
+      properties:
+        type:
+          type: string
+          enum: [impression, hover, click]
+          description: |
+            `impression` — карточка видна наполовину не меньше секунды; `hover` — курсор на карточке
+            не меньше 300 мс; `click` — переход в объявление.
+        listing_id: { type: integer, format: int32, minimum: 1, example: 42 }
+        source:
+          type: string
+          enum: [home, category, search, listing, seller, favorites]
+          description: Где показана карточка
+        at:
+          type: string
+          format: date-time
+          description: Время события по часам клиента, RFC 3339
+          example: '2026-12-15T10:00:00.000Z'
     Error:
       type: object
       required: [error]

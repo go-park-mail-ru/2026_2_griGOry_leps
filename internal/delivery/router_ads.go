@@ -20,6 +20,7 @@ func NewAdsRouter(
 	moderationHandler *ModerationHandler,
 	favoritesHandler *FavoritesHandler,
 	chatHandler *ChatHandler,
+	cardEventHandler *CardEventHandler,
 ) http.Handler {
 	r := newAPIRouter()
 	r.Use(csrfHandler.Middleware)
@@ -33,6 +34,9 @@ func NewAdsRouter(
 	auth := func(h http.HandlerFunc) http.Handler { return session.RequireAuth(h) }
 	verified := func(h http.HandlerFunc) http.Handler { return session.RequireAuth(requireVerifiedEmail(h)) }
 	reportLimit := ratelimit.New(5, 10*time.Minute)
+	cardEventsLimit := ratelimit.New(300, time.Minute)
+	r.HandleFunc("/api/analytics/card-events", rateLimit(cardEventsLimit, cardEventHandler.Record)).Methods(http.MethodPost)
+
 	const favoritePath = "/api/favorites/{listing_id:[0-9]+}"
 	r.Handle("/api/favorites", auth(favoritesHandler.List)).Methods(http.MethodGet)
 	r.Handle(favoritePath, auth(favoritesHandler.Add)).Methods(http.MethodPut)
