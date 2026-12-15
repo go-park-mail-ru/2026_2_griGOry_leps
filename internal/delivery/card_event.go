@@ -15,9 +15,12 @@ import (
 const maxCardEventsBodyBytes = 16 << 10
 
 type cardEventsRequest struct {
-	SessionID string `json:"session_id"`
-	Pointer   string `json:"pointer"`
-	Events    []struct {
+	SessionID   string `json:"session_id"`
+	Pointer     string `json:"pointer"`
+	UTMSource   string `json:"utm_source"`
+	UTMMedium   string `json:"utm_medium"`
+	UTMCampaign string `json:"utm_campaign"`
+	Events      []struct {
 		Type      string `json:"type"`
 		ListingID int32  `json:"listing_id"`
 		Source    string `json:"source"`
@@ -66,7 +69,12 @@ func decodeCardEvents(w http.ResponseWriter, r *http.Request) (domain.CardEventB
 		return domain.CardEventBatch{}, false
 	}
 
-	batch := domain.CardEventBatch{SessionID: req.SessionID, Pointer: req.Pointer, Events: make([]domain.CardEvent, 0, len(req.Events))}
+	batch := domain.CardEventBatch{
+		SessionID: req.SessionID,
+		Pointer:   req.Pointer,
+		UTM:       domain.UTM{Source: req.UTMSource, Medium: req.UTMMedium, Campaign: req.UTMCampaign},
+		Events:    make([]domain.CardEvent, 0, len(req.Events)),
+	}
 	for _, event := range req.Events {
 		at, err := time.Parse(time.RFC3339Nano, event.At)
 		if err != nil {

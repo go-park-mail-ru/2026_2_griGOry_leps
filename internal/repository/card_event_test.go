@@ -2,11 +2,14 @@ package repository
 
 import (
 	"context"
+	"database/sql"
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/require"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
@@ -33,6 +36,23 @@ func TestCardEventRepository_Insert_SendsArrays(t *testing.T) {
 		[]string{"home", "search"},
 		[]int32{42, 7},
 		[]time.Time{batch.Events[0].At, batch.Events[1].At},
+		"", "", "",
+	).WillReturnResult(sqlmock.NewResult(0, 2))
+
+	require.NoError(t, NewCardEventRepository(db).Insert(context.Background(), batch))
+}
+
+func TestCardEventRepository_Insert_SendsUTM(t *testing.T) {
+	db, mock := newSQLMock(t)
+	batch := cardEventBatch()
+	batch.UTM = domain.UTM{Source: "yandex", Medium: "cpc", Campaign: "winter"}
+	mock.ExpectExec(insertCardEventsQuery).WithArgs(
+		batch.SessionID, "mouse",
+		[]string{"impression", "click"},
+		[]string{"home", "search"},
+		[]int32{42, 7},
+		[]time.Time{batch.Events[0].At, batch.Events[1].At},
+		"yandex", "cpc", "winter",
 	).WillReturnResult(sqlmock.NewResult(0, 2))
 
 	require.NoError(t, NewCardEventRepository(db).Insert(context.Background(), batch))
@@ -77,6 +97,40 @@ func TestCardEventRepository_Insert_Integration(t *testing.T) {
 		INSERT INTO card_event (session_id, pointer, type, source, listing_id, event_at)
 		VALUES ($1, 'mouse', 'scroll', 'home', 1, now())`, batch.SessionID)
 	require.Error(t, err)
+}
+
+func TestCardEventRepository_Insert_UTMIntegration(t *testing.T) {
+	db := newTestPool(t)
+	ctx := context.Background()
+	repo := NewCardEventRepository(db)
+	withUTM := cardEventBatch()
+	withUTM.UTM = domain.UTM{Source: "yandex", Campaign: "зимняя распродажа"}
+	require.NoError(t, repo.Insert(ctx, withUTM))
+	withoutUTM := cardEventBatch()
+	withoutUTM.SessionID = "2c9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+	require.NoError(t, repo.Insert(ctx, withoutUTM))
+
+	utmOf := func(sessionID string) []sql.NullString {
+		t.Helper()
+		var source, medium, campaign sql.NullString
+		require.NoError(t, db.QueryRowContext(ctx, `
+			SELECT utm_source, utm_medium, utm_campaign FROM card_event
+			WHERE session_id = $1 ORDER BY id LIMIT 1`, sessionID).Scan(&source, &medium, &campaign))
+		return []sql.NullString{source, medium, campaign}
+	}
+	require.Equal(t, []sql.NullString{{String: "yandex", Valid: true}, {}, {String: "зимняя распродажа", Valid: true}}, utmOf(withUTM.SessionID))
+	require.Equal(t, []sql.NullString{{}, {}, {}}, utmOf(withoutUTM.SessionID), "пустые метки хранятся как NULL")
+
+	// Граница в символах, а не в байтах: 100 кириллических букв — это 200 байт, и они проходят.
+	longest := cardEventBatch()
+	longest.UTM.Campaign = strings.Repeat("я", domain.MaxUTMLength)
+	require.NoError(t, repo.Insert(ctx, longest))
+
+	tooLong := cardEventBatch()
+	tooLong.UTM.Campaign = strings.Repeat("я", domain.MaxUTMLength+1)
+	var pgErr *pgconn.PgError
+	require.ErrorAs(t, repo.Insert(ctx, tooLong), &pgErr)
+	require.Equal(t, "23514", pgErr.Code, "нарушение CHECK")
 }
 
 func TestCardEventRepository_DeleteOlderThan(t *testing.T) {

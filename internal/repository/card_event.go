@@ -26,7 +26,8 @@ func (r *CardEventRepository) Insert(ctx context.Context, batch domain.CardEvent
 	}
 
 	_, err := conn(ctx, r.db).ExecContext(ctx, insertCardEventsQuery,
-		batch.SessionID, batch.Pointer, types, sources, listingIDs, times)
+		batch.SessionID, batch.Pointer, types, sources, listingIDs, times,
+		batch.UTM.Source, batch.UTM.Medium, batch.UTM.Campaign)
 	if err != nil {
 		return fmt.Errorf("insert card events: %w", err)
 	}

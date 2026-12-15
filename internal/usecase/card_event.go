@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"regexp"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 )
@@ -49,11 +51,26 @@ func isValidCardEventBatch(batch domain.CardEventBatch) bool {
 	if !cardEventSessionPattern.MatchString(batch.SessionID) || !cardEventPointers[batch.Pointer] {
 		return false
 	}
+	if !isValidUTM(batch.UTM.Source) || !isValidUTM(batch.UTM.Medium) || !isValidUTM(batch.UTM.Campaign) {
+		return false
+	}
 	if len(batch.Events) == 0 || len(batch.Events) > domain.MaxCardEvents {
 		return false
 	}
 	for _, event := range batch.Events {
 		if !cardEventTypes[event.Type] || !cardEventSources[event.Source] || event.ListingID <= 0 || event.At.IsZero() {
+			return false
+		}
+	}
+	return true
+}
+
+func isValidUTM(value string) bool {
+	if !utf8.ValidString(value) || utf8.RuneCountInString(value) > domain.MaxUTMLength {
+		return false
+	}
+	for _, r := range value {
+		if unicode.IsControl(r) {
 			return false
 		}
 	}

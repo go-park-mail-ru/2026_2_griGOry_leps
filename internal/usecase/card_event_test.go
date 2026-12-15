@@ -40,6 +40,27 @@ func TestCardEventUsecase_Record_SavesValidBatch(t *testing.T) {
 	require.NoError(t, NewCardEventUsecase(repo).Record(context.Background(), batch))
 }
 
+func TestCardEventUsecase_Record_SavesUTM(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		utm  domain.UTM
+	}{
+		{"все три метки", domain.UTM{Source: "yandex", Medium: "cpc", Campaign: "зимняя распродажа 2026"}},
+		{"только utm_source", domain.UTM{Source: "telegram"}},
+		{"100 символов", domain.UTM{Campaign: strings.Repeat("я", domain.MaxUTMLength)}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctrl := gomock.NewController(t)
+			repo := NewMockCardEventRepository(ctrl)
+			batch := validCardEventBatch()
+			batch.UTM = tc.utm
+			repo.EXPECT().Insert(gomock.Any(), batch).Return(nil)
+
+			require.NoError(t, NewCardEventUsecase(repo).Record(context.Background(), batch))
+		})
+	}
+}
+
 func TestCardEventUsecase_Record_AcceptsMaxEvents(t *testing.T) {
 	ctrl := gomock.NewController(t)
 	repo := NewMockCardEventRepository(ctrl)
@@ -72,6 +93,11 @@ func TestCardEventUsecase_Record_RejectsInvalidBatch(t *testing.T) {
 		{"listing_id 0", func(b *domain.CardEventBatch) { b.Events[0].ListingID = 0 }},
 		{"отрицательный listing_id", func(b *domain.CardEventBatch) { b.Events[0].ListingID = -1 }},
 		{"нет времени события", func(b *domain.CardEventBatch) { b.Events[0].At = time.Time{} }},
+		{"utm_source длиннее 100 символов", func(b *domain.CardEventBatch) { b.UTM.Source = strings.Repeat("я", domain.MaxUTMLength+1) }},
+		{"utm_medium с управляющим символом", func(b *domain.CardEventBatch) { b.UTM.Medium = "cpc\n" }},
+		{"utm_campaign не UTF-8", func(b *domain.CardEventBatch) { b.UTM.Campaign = "\xff" }},
+		{"utm_source с NUL", func(b *domain.CardEventBatch) { b.UTM.Source = "a\x00b" }},
+		{"utm_source с C1-символом", func(b *domain.CardEventBatch) { b.UTM.Source = "a\u0085b" }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctrl := gomock.NewController(t)

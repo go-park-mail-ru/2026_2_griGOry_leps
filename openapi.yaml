@@ -1739,6 +1739,7 @@ paths:
         Неизвестные поля игнорируются. Тело — не больше 16 КБ.
         Сохранённые события увеличивают метрику `goget_card_events_total{type,source,pointer}`
         и хранятся 90 дней: старые удаляются при старте сервиса ads и дальше раз в сутки.
+        UTM-метки пачки сохраняются вместе с каждым её событием; в метрику они не попадают.
       security:
         - csrfToken: []
       requestBody:
@@ -2660,11 +2661,21 @@ components:
           type: string
           enum: [mouse, touch]
           description: '`mouse` — у устройства есть мышь, наведения собираются; иначе `touch`'
+        utm_source: { $ref: '#/components/schemas/UTMValue' }
+        utm_medium: { $ref: '#/components/schemas/UTMValue' }
+        utm_campaign: { $ref: '#/components/schemas/UTMValue' }
         events:
           type: array
           minItems: 1
           maxItems: 20
           items: { $ref: '#/components/schemas/CardEvent' }
+    UTMValue:
+      type: string
+      maxLength: 100
+      description: |
+        Метка из ссылки, по которой пользователь пришёл в текущую сессию вкладки (последний заход).
+        Необязательна; пустая строка означает, что метки нет. Не больше 100 символов, без управляющих символов.
+      example: yandex
     CardEvent:
       type: object
       required: [type, listing_id, source, at]
