@@ -2,7 +2,10 @@ package domain
 
 import "time"
 
-const MaxCardEvents = 20
+const (
+	MaxCardEvents = 20
+	MaxUTMLength  = 100
+)
 
 type CardEvent struct {
 	Type      string
@@ -11,8 +14,16 @@ type CardEvent struct {
 	At        time.Time
 }
 
+// UTM — метки ссылки, по которой пользователь пришёл в текущую сессию; пустое поле — метки нет.
+type UTM struct {
+	Source   string
+	Medium   string
+	Campaign string
+}
+
 type CardEventBatch struct {
 	SessionID string
 	Pointer   string
+	UTM       UTM
 	Events    []CardEvent
 }

@@ -57,6 +57,20 @@ func TestCardEventHandler_Record_Saves(t *testing.T) {
 	require.Empty(t, rec.Body.String())
 }
 
+func TestCardEventHandler_Record_PassesUTM(t *testing.T) {
+	uc := NewMockCardEventUsecase(gomock.NewController(t))
+	uc.EXPECT().Record(gomock.Any(), gomock.Any()).DoAndReturn(func(_ context.Context, batch domain.CardEventBatch) error {
+		require.Equal(t, domain.UTM{Source: "yandex", Medium: "cpc", Campaign: "winter"}, batch.UTM)
+		return nil
+	})
+	body := strings.Replace(validCardEventsBody, `"pointer": "mouse",`,
+		`"pointer": "mouse", "utm_source": "yandex", "utm_medium": "cpc", "utm_campaign": "winter",`, 1)
+
+	rec := serveCardEvents(t, uc, body)
+
+	require.Equal(t, http.StatusNoContent, rec.Code)
+}
+
 func TestCardEventHandler_Record_RejectsMalformedBody(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -69,6 +83,7 @@ func TestCardEventHandler_Record_RejectsMalformedBody(t *testing.T) {
 		{"время без зоны", strings.Replace(validCardEventsBody, "2026-12-15T10:00:00.000Z", "2026-12-15T10:00:00", 1)},
 		{"дробный listing_id", strings.Replace(validCardEventsBody, `"listing_id": 42`, `"listing_id": 4.2`, 1)},
 		{"listing_id больше int32", strings.Replace(validCardEventsBody, `"listing_id": 42`, `"listing_id": 4294967296`, 1)},
+		{"utm_source не строка", strings.Replace(validCardEventsBody, `"pointer": "mouse",`, `"pointer": "mouse", "utm_source": 1,`, 1)},
 		{"тело больше 16 КБ", `{"session_id":"` + strings.Repeat("a", 16<<10) + `"}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
