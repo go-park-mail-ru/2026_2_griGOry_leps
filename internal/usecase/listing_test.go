@@ -408,27 +408,44 @@ func TestListing_View(t *testing.T) {
 	ctx := context.Background()
 	id := int32(7)
 	listing := domain.Listing{Seller: domain.Seller{ID: authorID}, Status: domain.AdStatusActive, ViewsCount: 12}
-	for _, viewer := range []int32{0, otherID, authorID} {
-		e.repo.EXPECT().Get(ctx, id, viewer).Return(listing, nil)
-		want := listing.ViewsCount
-		if viewer == otherID {
-			want++
-			e.repo.EXPECT().RecordView(ctx, id, viewer).Return(want, nil)
-		}
-		got, err := e.uc.View(ctx, id, viewer)
-		require.NoError(t, err)
-		require.Equal(t, want, got.ViewsCount)
+	const visitor = "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+	for _, tc := range []struct {
+		name   string
+		viewer domain.Viewer
+		record bool
+	}{
+		{"гость без ID браузера не считается", domain.Viewer{}, false},
+		{"гость с ID браузера считается", domain.Viewer{VisitorID: visitor}, true},
+		{"вошедший считается", domain.Viewer{UserID: otherID}, true},
+		{"вошедший с ID браузера считается", domain.Viewer{UserID: otherID, VisitorID: visitor}, true},
+		{"владелец не считается", domain.Viewer{UserID: authorID}, false},
+		{"владелец с ID браузера не считается", domain.Viewer{UserID: authorID, VisitorID: visitor}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			e.repo.EXPECT().Get(ctx, id, tc.viewer.UserID).Return(listing, nil)
+			want := listing.ViewsCount
+			if tc.record {
+				want++
+				e.repo.EXPECT().RecordView(ctx, id, tc.viewer).Return(want, nil)
+			}
+			got, err := e.uc.View(ctx, id, tc.viewer)
+			require.NoError(t, err)
+			require.Equal(t, want, got.ViewsCount)
+		})
 	}
-	e.repo.EXPECT().Get(ctx, id, otherID).Return(listing, nil)
-	e.repo.EXPECT().RecordView(ctx, id, otherID).Return(int64(0), errors.New("views write failed"))
-	got, err := e.uc.View(ctx, id, otherID)
+	guest := domain.Viewer{VisitorID: visitor}
+	e.repo.EXPECT().Get(ctx, id, int32(0)).Return(listing, nil)
+	e.repo.EXPECT().RecordView(ctx, id, guest).Return(int64(0), errors.New("views write failed"))
+	got, err := e.uc.View(ctx, id, guest)
 	require.NoError(t, err)
 	require.Equal(t, listing, got)
 
 	listing.Status = domain.AdStatusDraft
-	e.repo.EXPECT().Get(ctx, id, otherID).Return(listing, nil)
-	_, err = e.uc.View(ctx, id, otherID)
-	require.ErrorIs(t, err, domain.ErrListingNotFound)
+	for _, viewer := range []domain.Viewer{{UserID: otherID}, guest} {
+		e.repo.EXPECT().Get(ctx, id, viewer.UserID).Return(listing, nil)
+		_, err = e.uc.View(ctx, id, viewer)
+		require.ErrorIs(t, err, domain.ErrListingNotFound)
+	}
 }
 
 func TestListing_GetHidesRejectedFromOthers(t *testing.T) {

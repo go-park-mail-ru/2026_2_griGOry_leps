@@ -1467,18 +1467,18 @@ func (mr *MockListingRepositoryMockRecorder) ListCategories(ctx any) *gomock.Cal
 }
 
 // RecordView mocks base method.
-func (m *MockListingRepository) RecordView(ctx context.Context, id, viewerID int32) (int64, error) {
+func (m *MockListingRepository) RecordView(ctx context.Context, id int32, viewer domain.Viewer) (int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RecordView", ctx, id, viewerID)
+	ret := m.ctrl.Call(m, "RecordView", ctx, id, viewer)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // RecordView indicates an expected call of RecordView.
-func (mr *MockListingRepositoryMockRecorder) RecordView(ctx, id, viewerID any) *gomock.Call {
+func (mr *MockListingRepositoryMockRecorder) RecordView(ctx, id, viewer any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordView", reflect.TypeOf((*MockListingRepository)(nil).RecordView), ctx, id, viewerID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordView", reflect.TypeOf((*MockListingRepository)(nil).RecordView), ctx, id, viewer)
 }
 
 // SetPhotos mocks base method.

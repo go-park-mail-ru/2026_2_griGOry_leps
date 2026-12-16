@@ -116,6 +116,12 @@ type Seller struct {
 	CreatedAt    time.Time
 }
 
+// Viewer — кто открыл объявление: вошедший пользователь или гость с ID браузера из cookie.
+type Viewer struct {
+	UserID    int32
+	VisitorID string
+}
+
 type DailyViews struct {
 	Date  string `json:"date"`
 	Count int64  `json:"count"`

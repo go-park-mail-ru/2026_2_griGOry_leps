@@ -63,12 +63,12 @@ func (uc *ListingUsecase) Get(ctx context.Context, id, viewerID int32) (domain.L
 	return l, nil
 }
 
-func (uc *ListingUsecase) View(ctx context.Context, id, viewerID int32) (domain.Listing, error) {
-	l, err := uc.Get(ctx, id, viewerID)
-	if err != nil || l.IsOwner || viewerID == 0 {
+func (uc *ListingUsecase) View(ctx context.Context, id int32, viewer domain.Viewer) (domain.Listing, error) {
+	l, err := uc.Get(ctx, id, viewer.UserID)
+	if err != nil || l.IsOwner || (viewer.UserID == 0 && viewer.VisitorID == "") {
 		return l, err
 	}
-	total, err := uc.listings.RecordView(ctx, id, viewerID)
+	total, err := uc.listings.RecordView(ctx, id, viewer)
 	if err != nil {
 		slog.WarnContext(ctx, "record listing view", "listing_id", id, "err", err)
 		return l, nil

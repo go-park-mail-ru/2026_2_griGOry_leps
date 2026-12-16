@@ -60,15 +60,20 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 	return l, nil
 }
 
-func (r *ListingRepository) RecordView(ctx context.Context, id, viewerID int32) (int64, error) {
+// RecordView засчитывает первый просмотр: вошедшего — по user_id, гостя — по ID браузера.
+func (r *ListingRepository) RecordView(ctx context.Context, id int32, viewer domain.Viewer) (int64, error) {
 	db := conn(ctx, r.db)
-	_, err := db.ExecContext(ctx, `INSERT INTO views (ad_id, user_id, is_first) VALUES ($1, $2, true)
-		ON CONFLICT (ad_id, user_id) WHERE is_first DO NOTHING`, id, viewerID)
+	var err error
+	if viewer.UserID != 0 {
+		_, err = db.ExecContext(ctx, recordUserViewQuery, id, viewer.UserID)
+	} else {
+		_, err = db.ExecContext(ctx, recordGuestViewQuery, id, viewer.VisitorID)
+	}
 	if err != nil {
 		return 0, err
 	}
 	var total int64
-	err = db.QueryRowContext(ctx, `SELECT COUNT(*) FROM views WHERE ad_id = $1 AND is_first`, id).Scan(&total)
+	err = db.QueryRowContext(ctx, countListingViewsQuery, id).Scan(&total)
 	return total, err
 }
 

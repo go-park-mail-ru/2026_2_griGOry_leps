@@ -77,7 +77,7 @@ func run(cfg *config.Config) error {
 	cartUsecase := usecase.NewCartUsecase(cartRepo, checker, tx, prices)
 	orderUsecase := usecase.NewOrderUsecase(cartRepo, repository.NewOrderRepository(pool), addressRepo, checker, tx, prices)
 	adHandler := delivery.NewAdHandler(adUsecase)
-	listingHandler := delivery.NewListingHandler(listingUsecase)
+	listingHandler := delivery.NewListingHandler(listingUsecase, cfg.CookieSecure)
 	addressHandler := delivery.NewAddressHandler(addressUsecase)
 	sellerHandler := delivery.NewSellerHandler(sellerUsecase)
 	cartHandler := delivery.NewCartHandler(cartUsecase)

@@ -165,3 +165,17 @@ const deleteStalePhotosQuery = `
     WHERE ad_id IS NULL AND created_at < $1
     RETURNING url
 `
+
+const recordUserViewQuery = `
+    INSERT INTO views (ad_id, user_id, is_first) VALUES ($1, $2, true)
+    ON CONFLICT (ad_id, user_id) WHERE is_first DO NOTHING
+`
+
+const recordGuestViewQuery = `
+    INSERT INTO views (ad_id, visitor_id, is_first) VALUES ($1, $2::uuid, true)
+    ON CONFLICT (ad_id, visitor_id) WHERE is_first DO NOTHING
+`
+
+const countListingViewsQuery = `
+    SELECT COUNT(*) FROM views WHERE ad_id = $1 AND is_first
+`
