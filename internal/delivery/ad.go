@@ -55,6 +55,15 @@ func (h *AdHandler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	w.Header().Set("Cache-Control", "private, no-store")
+
+	if params.Query == "" {
+		if id := userIDFromContext(r.Context()); id != 0 {
+			params.Viewer.UserID = id
+		} else {
+			params.Viewer.VisitorID = visitorIDFromCookie(r)
+		}
+	}
 	page, err := h.ads.List(r.Context(), params)
 	if err != nil {
 		if invalidAdListParams(err) {

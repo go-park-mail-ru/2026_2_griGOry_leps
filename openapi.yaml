@@ -969,6 +969,11 @@ paths:
         передать cursor из next_cursor предыдущей страницы с теми же фильтрами.
         Если совпадений нет, сервер возвращает пустой массив items и total, равный 0.
         Лимит длины q и доступность сортировки по цене возвращает GET /search/settings.
+        Для формирования рекомендаций учитывается первая страница поиска
+        с непустым запросом длиной до 200 символов.
+        Гостю без visitor_id устанавливается cookie.
+        Для гостей учитываются до 60 поисков в минуту с одного IP.
+        При превышении лимита поиск продолжает работать.
       security:
         - {}
         - sessionCookie: []
@@ -1007,6 +1012,8 @@ paths:
       responses:
         '200':
           description: Страница результатов поиска
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SetVisitorCookie' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AdPage' }
@@ -1111,12 +1118,20 @@ paths:
       tags: [Лента]
       operationId: listListings
       summary: Список объявлений
-      description: |
-        Возвращает только активные объявления. Авторизация не нужна.
-        Для непрерывной ленты передавайте next_cursor предыдущей страницы как cursor.
-        Курсор поддерживается только с сортировкой newest и без offset; limit/offset
-        остаются доступны для обычной пагинации.
-      security: []
+            description: |
+        Возвращает только активные объявления.
+        Без фильтров и явной сортировки формируется персональная подборка
+        на основе последних 50 поисковых запросов и открытий за 30 дней.
+        Учитываются частота действий, их давность и связанные категории.
+        Для авторизованных пользователей используется история аккаунта,
+        для гостей — cookie visitor_id.
+        При отсутствии истории сначала возвращаются свежие объявления.
+        Для сортировки по дате укажите sort=newest.
+        Для продолжения подборки передайте next_cursor как cursor
+        с теми же cookie и без offset.
+      security:
+        - {}
+        - sessionCookie: []
       parameters:
         - name: q
           in: query
@@ -1260,6 +1275,9 @@ paths:
           description: |
             Учитывается только первое открытие объявления: авторизованным пользователем — по сессии,
             гостем — по cookie `visitor_id` с ID браузера. Просмотры владельца не учитываются.
+            При view=true повторные открытия активного объявления
+            учитываются при формировании персональных рекомендаций,
+            сохраняя прежний счётчик уникальных просмотров.
             Гостю без валидной `visitor_id` ответ выставляет новую. Гостевые просмотры с одного IP
             ограничены 30 в минуту; сверх лимита объявление отдаётся, но просмотр не учитывается.
       summary: Просмотр объявления
@@ -2289,7 +2307,12 @@ components:
       description: '`csrf_id=<hex>; Path=/; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true). Только если не было ни сессии, ни `csrf_id`.'
       schema: { type: string }
     SetVisitorCookie:
-      description: '`visitor_id=<uuid>; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true). Только при `view=true` для гостя без валидной `visitor_id`; выставляется до загрузки объявления, поэтому может прийти и с ошибкой (404).'
+      description: |
+        Cookie visitor_id с уникальным идентификатором браузера.
+        Устанавливается гостю при поиске или открытии объявления
+        с view=true, если валидная cookie отсутствует.
+        Срок действия — 365 дней.
+        HttpOnly, SameSite=Lax, Secure при COOKIE_SECURE=true.
       schema: { type: string }
     SetSessionCookie:
       description: '`session_id=<hex>; Path=/; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true)'
@@ -2355,9 +2378,12 @@ components:
       name: sort
       in: query
       description: |
-        - `newest` — сначала новые (по умолчанию, как и при пустом параметре)
-        - `price_asc` / `price_desc`
-      schema: { type: string, enum: [newest, price_asc, price_desc], default: newest }
+        - `newest` — сначала новые объявления
+        - `price_asc` — по возрастанию цены
+        - `price_desc` — по убыванию цены
+        Без фильтров и явной сортировки GET /listings
+        возвращает персональную подборку.
+      schema: { type: string, enum: [newest, price_asc, price_desc] }
     Limit:
       name: limit
       in: query
@@ -2967,7 +2993,7 @@ components:
         total: { type: integer, description: 'Всего объявлений по фильтру, без учёта limit/offset.' }
         limit: { type: integer }
         offset: { type: integer }
-        next_cursor: { type: string, description: 'Курсор следующей страницы для сортировки newest. Отсутствует, если страница не заполнена.' }
+        next_cursor: { type: string, description: 'Курсор следующей страницы персональной подборки или выдачи по дате. Отсутствует, если страница не заполнена.' }
 
     SellerAdPage:
       allOf:

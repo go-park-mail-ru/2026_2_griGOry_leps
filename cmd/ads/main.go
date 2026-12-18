@@ -92,7 +92,10 @@ func run(cfg *config.Config) error {
 	listingDone, orderDone, cardEventDone := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	go func() { defer close(listingDone); runListingMaintenance(maintenanceCtx, listingUsecase) }()
 	go func() { defer close(orderDone); runOrderMaintenance(maintenanceCtx, orderUsecase) }()
-	go func() { defer close(cardEventDone); runCardEventMaintenance(maintenanceCtx, cardEventUsecase) }()
+	go func() {
+		defer close(cardEventDone)
+		runHistoryMaintenance(maintenanceCtx, cardEventUsecase, adRepo)
+	}()
 	defer func() { stopMaintenance(); <-listingDone; <-orderDone; <-cardEventDone }()
 	router := delivery.NewAdsRouter(
 		cfg.FrontendOrigin, cfg.UploadDir, session, adHandler, listingHandler,
@@ -179,15 +182,25 @@ func runOrderMaintenance(ctx context.Context, orders *usecase.OrderUsecase) {
 	}
 }
 
-func runCardEventMaintenance(ctx context.Context, events *usecase.CardEventUsecase) {
+func runHistoryMaintenance(
+	ctx context.Context,
+	events *usecase.CardEventUsecase,
+	ads *repository.AdRepository,
+) {
 	ticker := time.NewTicker(cardEventMaintenanceInterval)
 	defer ticker.Stop()
 
 	now := time.Now()
+
 	for {
 		if err := events.RunMaintenance(ctx, now); err != nil && ctx.Err() == nil {
 			slog.ErrorContext(ctx, "card event maintenance", "err", err)
 		}
+
+		if err := ads.DeleteOldInterests(ctx); err != nil && ctx.Err() == nil {
+			slog.ErrorContext(ctx, "feed history maintenance", "err", err)
+		}
+
 		select {
 		case <-ctx.Done():
 			return

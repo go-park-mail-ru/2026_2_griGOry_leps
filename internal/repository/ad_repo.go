@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"time"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 )
@@ -76,21 +77,62 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 		total int
 	)
 	err := readOnly(ctx, r.pool, func(tx *sql.Tx) error {
-		args := []any{f.Query, f.CategoryID, f.City, f.PriceMin, f.PriceMax, f.HasDelivery, f.CategoryIDs}
+		if f.FeedAt != nil {
+			const countFeedQuery = "SELECT count(*), CURRENT_TIMESTAMP FROM ad WHERE status='active'"
+
+			var dbNow time.Time
+
+			if err := tx.QueryRowContext(ctx, countFeedQuery).Scan(&total, &dbNow); err != nil {
+				return fmt.Errorf("count feed: %w", err)
+			}
+
+			if f.CursorTime == nil {
+				*f.FeedAt = dbNow.UTC()
+			} else if f.FeedAt.After(dbNow) {
+				return domain.ErrInvalidCursor
+			}
+
+			rows, err := tx.QueryContext(ctx, listFeedQuery,
+				viewerKey(f.Viewer), *f.FeedAt,
+				f.CursorTime, f.CursorID, f.CursorScore,
+				f.Limit, f.Offset)
+
+			if err != nil {
+				return fmt.Errorf("list feed: %w", err)
+			}
+
+			ads, err = scanAdsWithFields(rows, func(ad *domain.Ad) []any {
+				return append(adCardFields(ad), &ad.FeedScore)
+			})
+
+			return err
+		}
+
+		args := []any{
+			f.Query, f.CategoryID, f.City,
+			f.PriceMin, f.PriceMax, f.HasDelivery, f.CategoryIDs,
+		}
+
 		if err := tx.QueryRowContext(ctx, countAdsQuery, args...).Scan(&total); err != nil {
 			return fmt.Errorf("count ads: %w", err)
 		}
 
-		rows, err := tx.QueryContext(ctx, listAdsQuery, append(args, f.CursorTime, f.CursorID, f.Sort, f.Limit, f.Offset)...)
+		rows, err := tx.QueryContext(ctx, listAdsQuery,
+			append(args, f.CursorTime, f.CursorID,
+				f.Sort, f.Limit, f.Offset)...)
+
 		if err != nil {
 			return fmt.Errorf("list ads: %w", err)
 		}
+
 		ads, err = scanAds(rows)
 		return err
 	})
 	if err != nil {
 		return nil, 0, err
 	}
+
+	r.recordSearch(ctx, f, ads)
 	return ads, total, nil
 }
 
