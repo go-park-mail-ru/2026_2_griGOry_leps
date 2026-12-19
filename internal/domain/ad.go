@@ -12,6 +12,7 @@ const (
 )
 
 type Ad struct {
+	FeedScore       int64
 	ViewsCount      int64
 	ID              int32
 	UserID          int32
@@ -31,6 +32,9 @@ type Ad struct {
 }
 
 type AdFilter struct {
+	Viewer      Viewer
+	FeedAt      *time.Time
+	CursorScore int64
 	Query       string
 	CategoryID  int32
 	CategoryIDs []int32
@@ -70,6 +74,7 @@ type MyAdPage struct {
 }
 
 type ListAdsParams struct {
+	Viewer      Viewer
 	Query       string
 	CategoryID  int32
 	CategoryIDs []int32

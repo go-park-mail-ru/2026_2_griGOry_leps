@@ -56,7 +56,7 @@ func NewAdsRouter(
 	r.Handle(sellerPath+"/reports", verified(rateLimit(reportLimit, sellerHandler.Report))).Methods(http.MethodPost)
 
 	r.HandleFunc("/api/categories", listingHandler.Categories).Methods(http.MethodGet)
-	r.HandleFunc("/api/listings", adHandler.List).Methods(http.MethodGet)
+	r.Handle("/api/listings", session.OptionalAuth(http.HandlerFunc(adHandler.List))).Methods(http.MethodGet)
 	r.Handle("/api/listings", auth(listingHandler.Create)).Methods(http.MethodPost)
 	r.Handle(listingPhotoPath, auth(listingHandler.UploadPhoto)).Methods(http.MethodPost)
 

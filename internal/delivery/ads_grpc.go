@@ -50,7 +50,16 @@ func (s *AdsGRPCServer) SearchPublished(
 		}
 	}
 
+	if req.UserId < 0 || (req.VisitorId != "" &&
+		(req.UserId != 0 || !visitorIDPattern.MatchString(req.VisitorId))) {
+		return nil, status.Error(codes.InvalidArgument, "invalid viewer")
+	}
+
 	page, err := s.ads.List(ctx, domain.ListAdsParams{
+		Viewer: domain.Viewer{
+			UserID:    req.UserId,
+			VisitorID: req.VisitorId,
+		},
 		Query:       req.Query,
 		CategoryID:  req.CategoryId,
 		CategoryIDs: req.CategoryIds,

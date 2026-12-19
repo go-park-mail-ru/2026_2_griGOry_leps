@@ -23,6 +23,8 @@ message SearchRequest {
   string sort = 9;
   string cursor = 10;
   repeated int32 category_ids = 11;
+  int32 user_id = 12;
+  string visitor_id = 13;
 }
 
 message SearchPage {

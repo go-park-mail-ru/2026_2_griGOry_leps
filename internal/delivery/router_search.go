@@ -15,23 +15,33 @@ import (
 	adsv1 "github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/gen/ads/v1"
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/logger"
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/onlineconf"
+	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/ratelimit"
 )
 
 type searchHandler struct {
-	ads      adsv1.AdsServiceClient
-	sessions *SessionMiddleware
-	settings *onlineconf.SearchCache
+	ads           adsv1.AdsServiceClient
+	sessions      *SessionMiddleware
+	settings      *onlineconf.SearchCache
+	cookieSecure  bool
+	guestSearches *ratelimit.Limiter
 }
 
 func NewSearchRouter(frontendOrigin string, ads adsv1.AdsServiceClient, sessions *SessionMiddleware, settings *onlineconf.SearchCache) http.Handler {
-	return NewSearchRouterWithSuggestions(frontendOrigin, ads, sessions, settings, nil)
+	return NewSearchRouterWithSuggestions(frontendOrigin, ads, sessions, settings, nil, false)
 }
 
 type TitleSuggester interface {
 	Suggest(context.Context, string) ([]string, error)
 }
 
-func NewSearchRouterWithSuggestions(frontendOrigin string, ads adsv1.AdsServiceClient, sessions *SessionMiddleware, settings *onlineconf.SearchCache, titles TitleSuggester) http.Handler {
+func NewSearchRouterWithSuggestions(
+	frontendOrigin string,
+	ads adsv1.AdsServiceClient,
+	sessions *SessionMiddleware,
+	settings *onlineconf.SearchCache,
+	titles TitleSuggester,
+	cookieSecure bool,
+) http.Handler {
 	r := newAPIRouter()
 
 	r.HandleFunc("/api/health", func(w http.ResponseWriter, req *http.Request) {
@@ -41,7 +51,13 @@ func NewSearchRouterWithSuggestions(frontendOrigin string, ads adsv1.AdsServiceC
 		})
 	}).Methods(http.MethodGet)
 
-	search := searchHandler{ads: ads, sessions: sessions, settings: settings}
+	search := searchHandler{
+		ads:           ads,
+		sessions:      sessions,
+		settings:      settings,
+		cookieSecure:  cookieSecure,
+		guestSearches: ratelimit.New(60, time.Minute),
+	}
 	r.HandleFunc("/api/search", search.published).Methods(http.MethodGet)
 	r.HandleFunc("/api/search/settings", search.options).Methods(http.MethodGet)
 	r.HandleFunc("/api/search/suggestions", suggestTitles(titles)).Methods(http.MethodGet)
@@ -90,16 +106,44 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 		writeFieldError(r.Context(), w, http.StatusBadRequest, "q", "search query too long")
 		return
 	}
-	if params.Sort == domain.AdSortPriceAsc || params.Sort == domain.AdSortPriceDesc {
+
+	priceSort := params.Sort == domain.AdSortPriceAsc ||
+		params.Sort == domain.AdSortPriceDesc
+
+	track := query != "" && params.Offset == 0 && params.Cursor == ""
+
+	if priceSort || track {
 		w.Header().Set("Cache-Control", "no-store")
-		enabled, err := h.priceSortEnabled(r, snapshot)
-		if err != nil {
-			writeSessionError(w, r, err)
+	}
+
+	var id int32
+	var sessionErr error
+
+	needsUser := priceSort && snapshot.PriceSortDependsOnUser()
+
+	if track || needsUser {
+		id, sessionErr = h.sessions.optionalUserID(r)
+
+		if sessionErr != nil && needsUser {
+			writeSessionError(w, r, sessionErr)
 			return
 		}
-		if !enabled {
-			writeError(r.Context(), w, http.StatusForbidden, "price sorting disabled")
-			return
+	}
+
+	if priceSort && !snapshot.PriceSortEnabled(id) {
+		writeError(r.Context(), w, http.StatusForbidden, "price sorting disabled")
+		return
+	}
+
+	var viewer domain.Viewer
+
+	if track && sessionErr == nil {
+		viewer.UserID = id
+
+		if id == 0 {
+			if ok, _ := h.guestSearches.Allow(clientIP(r), time.Now()); ok {
+				viewer.VisitorID = ensureVisitorID(w, r, h.cookieSecure)
+			}
 		}
 	}
 
@@ -108,6 +152,8 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 
 	ctx = metadata.AppendToOutgoingContext(ctx, "x-request-id", logger.RequestID(ctx))
 	result, err := h.ads.SearchPublished(ctx, &adsv1.SearchRequest{
+		UserId:      viewer.UserID,
+		VisitorId:   viewer.VisitorID,
 		Query:       query,
 		CategoryId:  params.CategoryID,
 		CategoryIds: params.CategoryIDs,

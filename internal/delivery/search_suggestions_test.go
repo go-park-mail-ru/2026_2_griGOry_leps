@@ -21,7 +21,7 @@ func (s *suggestionStub) Suggest(_ context.Context, q string) ([]string, error) 
 
 func TestSearchSuggestionsStartAtThreeCharacters(t *testing.T) {
 	stub := &suggestionStub{}
-	router := NewSearchRouterWithSuggestions("", nil, nil, nil, stub)
+	router := NewSearchRouterWithSuggestions("", nil, nil, nil, stub, false)
 
 	request := func(query string) *httptest.ResponseRecorder {
 		t.Helper()
