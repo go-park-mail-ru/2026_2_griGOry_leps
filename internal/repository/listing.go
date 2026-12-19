@@ -75,8 +75,14 @@ func (r *ListingRepository) RecordView(ctx context.Context, id int32, viewer dom
 	if err != nil {
 		return 0, err
 	}
+
 	var total int64
 	err = db.QueryRowContext(ctx, countListingViewsQuery, id).Scan(&total)
+
+	if err == nil {
+		recordInterest(ctx, db, recordOpenQuery, viewerKey(viewer), id)
+	}
+
 	return total, err
 }
 

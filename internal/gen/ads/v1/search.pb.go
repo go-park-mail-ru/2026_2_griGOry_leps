@@ -34,6 +34,8 @@ type SearchRequest struct {
 	Sort          string                 `protobuf:"bytes,9,opt,name=sort,proto3" json:"sort,omitempty"`
 	Cursor        string                 `protobuf:"bytes,10,opt,name=cursor,proto3" json:"cursor,omitempty"`
 	CategoryIds   []int32                `protobuf:"varint,11,rep,packed,name=category_ids,json=categoryIds,proto3" json:"category_ids,omitempty"`
+	UserId        int32                  `protobuf:"varint,12,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	VisitorId     string                 `protobuf:"bytes,13,opt,name=visitor_id,json=visitorId,proto3" json:"visitor_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -143,6 +145,20 @@ func (x *SearchRequest) GetCategoryIds() []int32 {
 		return x.CategoryIds
 	}
 	return nil
+}
+
+func (x *SearchRequest) GetUserId() int32 {
+	if x != nil {
+		return x.UserId
+	}
+	return 0
+}
+
+func (x *SearchRequest) GetVisitorId() string {
+	if x != nil {
+		return x.VisitorId
+	}
+	return ""
 }
 
 type SearchPage struct {
@@ -333,7 +349,7 @@ var File_ads_v1_search_proto protoreflect.FileDescriptor
 
 const file_ads_v1_search_proto_rawDesc = "" +
 	"\n" +
-	"\x13ads/v1/search.proto\x12\x06ads.v1\x1a\x13ads/v1/seller.proto\"\xca\x02\n" +
+	"\x13ads/v1/search.proto\x12\x06ads.v1\x1a\x13ads/v1/seller.proto\"\x82\x03\n" +
 	"\rSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x03R\x05limit\x12\x16\n" +
@@ -347,7 +363,10 @@ const file_ads_v1_search_proto_rawDesc = "" +
 	"\x04sort\x18\t \x01(\tR\x04sort\x12\x16\n" +
 	"\x06cursor\x18\n" +
 	" \x01(\tR\x06cursor\x12!\n" +
-	"\fcategory_ids\x18\v \x03(\x05R\vcategoryIdsB\x0f\n" +
+	"\fcategory_ids\x18\v \x03(\x05R\vcategoryIds\x12\x17\n" +
+	"\auser_id\x18\f \x01(\x05R\x06userId\x12\x1d\n" +
+	"\n" +
+	"visitor_id\x18\r \x01(\tR\tvisitorIdB\x0f\n" +
 	"\r_has_delivery\"\x9b\x01\n" +
 	"\n" +
 	"SearchPage\x12(\n" +

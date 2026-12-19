@@ -66,6 +66,7 @@ func run(cfg *config.Config) error {
 		delivery.NewSessionMiddleware(auth),
 		settings,
 		titles,
+		cfg.CookieSecure,
 	)
 
 	return httpserver.RunContext(ctx, "search", "127.0.0.1", httpserver.Env("SEARCH_PORT", "8083"), router)

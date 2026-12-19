@@ -17,7 +17,9 @@ func TestListingRepository_RecordView_User(t *testing.T) {
 	db, mock := newSQLMock(t)
 	mock.ExpectExec(recordUserViewQuery).WithArgs(int32(7), int32(3)).WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectQuery(countListingViewsQuery).WithArgs(int32(7)).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(5))
-
+	mock.ExpectExec(recordOpenQuery).
+		WithArgs("u:3", int32(7)).
+		WillReturnResult(sqlmock.NewResult(0, 1))
 	total, err := NewListingRepository(db).RecordView(context.Background(), 7, domain.Viewer{UserID: 3, VisitorID: testVisitorID})
 	require.NoError(t, err)
 	require.EqualValues(t, 5, total)
@@ -27,7 +29,9 @@ func TestListingRepository_RecordView_Guest(t *testing.T) {
 	db, mock := newSQLMock(t)
 	mock.ExpectExec(recordGuestViewQuery).WithArgs(int32(7), testVisitorID).WillReturnResult(sqlmock.NewResult(0, 1))
 	mock.ExpectQuery(countListingViewsQuery).WithArgs(int32(7)).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(6))
-
+	mock.ExpectExec(recordOpenQuery).
+		WithArgs("v:"+testVisitorID, int32(7)).
+		WillReturnResult(sqlmock.NewResult(0, 1))
 	total, err := NewListingRepository(db).RecordView(context.Background(), 7, domain.Viewer{VisitorID: testVisitorID})
 	require.NoError(t, err)
 	require.EqualValues(t, 6, total)

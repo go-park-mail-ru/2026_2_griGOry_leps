@@ -30,6 +30,7 @@ func NewAdUsecase(ads AdRepository) *AdUsecase {
 
 func (uc *AdUsecase) List(ctx context.Context, p domain.ListAdsParams) (domain.AdPage, error) {
 	f := domain.AdFilter{
+		Viewer:      p.Viewer,
 		Query:       strings.TrimSpace(p.Query),
 		CategoryID:  p.CategoryID,
 		CategoryIDs: p.CategoryIDs,
@@ -47,15 +48,9 @@ func (uc *AdUsecase) List(ctx context.Context, p domain.ListAdsParams) (domain.A
 	default:
 		return domain.AdPage{}, domain.ErrInvalidSort
 	}
-	if p.Cursor != "" {
-		if f.Sort != domain.AdSortNewest || f.Offset != 0 {
-			return domain.AdPage{}, domain.ErrInvalidCursor
-		}
-		cursorTime, cursorID, err := parseAdCursor(p.Cursor)
-		if err != nil {
-			return domain.AdPage{}, err
-		}
-		f.CursorTime, f.CursorID = &cursorTime, cursorID
+
+	if err := applyAdCursor(&f, p); err != nil {
+		return domain.AdPage{}, err
 	}
 
 	if p.PriceMin != "" {
@@ -87,8 +82,67 @@ func (uc *AdUsecase) List(ctx context.Context, p domain.ListAdsParams) (domain.A
 	if f.Sort == domain.AdSortNewest && len(items) == f.Limit {
 		last := items[len(items)-1]
 		page.NextCursor = encodeAdCursor(last.CreatedAt, last.ID)
+		if f.FeedAt != nil {
+			page.NextCursor = fmt.Sprintf("f.%d.%d.%s",
+				f.FeedAt.UnixMicro(),
+				last.FeedScore,
+				page.NextCursor,
+			)
+		}
 	}
 	return page, nil
+}
+
+func applyAdCursor(f *domain.AdFilter, p domain.ListAdsParams) error {
+	home := p.Viewer != (domain.Viewer{}) &&
+		p.Sort == "" &&
+		f.Query == "" &&
+		f.City == "" &&
+		p.CategoryID == 0 &&
+		len(p.CategoryIDs) == 0 &&
+		p.PriceMin == "" &&
+		p.PriceMax == "" &&
+		p.HasDelivery == nil
+
+	cursor := p.Cursor
+
+	if cursor == "" {
+		if home {
+			f.FeedAt = new(time.Time)
+		}
+		return nil
+	}
+
+	if f.Sort != domain.AdSortNewest || f.Offset != 0 || len(cursor) > 128 {
+		return domain.ErrInvalidCursor
+	}
+
+	if strings.HasPrefix(cursor, "f.") {
+		parts := strings.SplitN(cursor, ".", 4)
+
+		if !home || len(parts) != 4 {
+			return domain.ErrInvalidCursor
+		}
+
+		micros, timeErr := strconv.ParseInt(parts[1], 10, 64)
+		score, scoreErr := strconv.ParseInt(parts[2], 10, 64)
+
+		if timeErr != nil || micros <= 0 ||
+			scoreErr != nil || score < 0 {
+			return domain.ErrInvalidCursor
+		}
+
+		at := time.UnixMicro(micros).UTC()
+		f.FeedAt, f.CursorScore, cursor = &at, score, parts[3]
+	}
+
+	cursorTime, cursorID, err := parseAdCursor(cursor)
+	if err != nil {
+		return err
+	}
+
+	f.CursorTime, f.CursorID = &cursorTime, cursorID
+	return nil
 }
 
 func encodeAdCursor(at time.Time, id int32) string {
