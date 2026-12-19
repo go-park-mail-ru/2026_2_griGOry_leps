@@ -23,7 +23,7 @@ func IsAuthPath(p string) bool {
 }
 
 func IsSearchPath(p string) bool {
-	return p == "/api/search" || p == "/api/search/settings"
+	return p == "/api/search" || p == "/api/search/settings" || p == "/api/search/suggestions"
 }
 
 func IsOnlineConfPath(p string) bool {

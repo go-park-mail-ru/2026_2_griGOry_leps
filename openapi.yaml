@@ -74,6 +74,8 @@ tags:
     description: Оформление покупки и оплата
   - name: OnlineConf
     description: Административный доступ по сессии GoGet и праву OnlineConf
+  - name: Аналитика
+    description: События карточек объявлений для воронки «увидели → навелись → кликнули»
 
 paths:
   /onlineconf/admin/me:
@@ -980,6 +982,7 @@ paths:
           in: query
           description: Категория и все её подкатегории, включая объявления в самой категории.
           schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/CategoryIDs'
         - name: city
           in: query
           description: Точное название города без учёта регистра
@@ -1024,6 +1027,46 @@ paths:
         '502': { description: Ошибка при выполнении запроса в ads или проверке сессии }
         '503': { description: Сервис ads или auth недоступен }
         '504': { description: Истекло время ожидания ответа от ads или auth }
+
+
+  /search/suggestions:
+    get:
+      summary: Получить подсказки по названию объявления
+      description: |
+        Поиск начинается с трёх символов после удаления пробелов по краям.
+        Возвращает до пяти уникальных названий активных объявлений.
+        Для короткого запроса или при отсутствии совпадений возвращает пустой массив.
+      parameters:
+        - in: query
+          name: q
+          description: Начало слова из названия объявления
+          schema:
+            type: string
+            maxLength: 200
+          example: вел
+      responses:
+        '200':
+          description: Подходящие названия объявлений
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    maxItems: 5
+                    uniqueItems: true
+                    items:
+                      type: string
+              example:
+                items:
+                  - Велосипед горный, состояние отличное
+                  - Велосипед шоссейный, Б/У
+        '400':
+          description: Некорректный запрос или превышена максимальная длина
+        '503':
+          description: Сервис подсказок временно недоступен
 
   /search/settings:
     get:
@@ -1083,6 +1126,7 @@ paths:
           in: query
           description: Категория и все её подкатегории, включая объявления в самой категории.
           schema: { type: integer, minimum: 1 }
+        - $ref: '#/components/parameters/CategoryIDs'
         - name: city
           in: query
           description: Точное название города без учёта регистра
@@ -1213,7 +1257,11 @@ paths:
         - in: query
           name: view
           schema: { type: boolean, default: false }
-          description: Учитывается только первое открытие объявления каждым авторизованным пользователем, кроме владельца.
+          description: |
+            Учитывается только первое открытие объявления: авторизованным пользователем — по сессии,
+            гостем — по cookie `visitor_id` с ID браузера. Просмотры владельца не учитываются.
+            Гостю без валидной `visitor_id` ответ выставляет новую. Гостевые просмотры с одного IP
+            ограничены 30 в минуту; сверх лимита объявление отдаётся, но просмотр не учитывается.
       summary: Просмотр объявления
       description: |
         | Кто и статус | Ответ |
@@ -1232,6 +1280,8 @@ paths:
       responses:
         '200':
           description: Объявление
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SetVisitorCookie' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Listing' }
@@ -1684,6 +1734,37 @@ paths:
         '403': { $ref: '#/components/responses/InvalidCSRF' }
         '500': { $ref: '#/components/responses/InternalError' }
 
+  /analytics/card-events:
+    post:
+      tags: [Аналитика]
+      operationId: recordCardEvents
+      summary: Записать показы, наведения и клики по карточкам
+      description: |
+        Фронтенд шлёт пачку событий карточек объявлений. Работает и для гостя: нужен только CSRF-токен.
+        Пачка проверяется целиком — если хоть одно поле не подходит, не сохраняется ничего (400).
+        Неизвестные поля игнорируются. Тело — не больше 16 КБ.
+        Сохранённые события увеличивают метрику `goget_card_events_total{type,source,pointer}`
+        и хранятся 90 дней: старые удаляются при старте сервиса ads и дальше раз в сутки.
+        UTM-метки пачки сохраняются вместе с каждым её событием; в метрику они не попадают.
+      security:
+        - csrfToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CardEventsBatch' }
+      responses:
+        '204': { description: События сохранены }
+        '400':
+          description: Не JSON, тело больше 16 КБ или поле не прошло проверку
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example: { error: invalid card events }
+        '403': { $ref: '#/components/responses/InvalidCSRF' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
   /cart:
     get:
       tags: [Корзина]
@@ -2044,6 +2125,152 @@ paths:
             text/html:
               schema: { type: string }
 
+  /me/chat-auto-reply:
+    get:
+      summary: Настройки автоответа текущего продавца
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          $ref: '#/components/responses/SellerAutoReply'
+        '401': { description: Требуется вход }
+    put:
+      summary: Сохранить настройки автоответа
+      description: Автоответ отправляется один раз на первое сообщение покупателя в диалоге.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - name: X-CSRF-Token
+          in: header
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SellerAutoReply' }
+      responses:
+        '200':
+          $ref: '#/components/responses/SellerAutoReply'
+        '400': { description: Некорректный текст или формат настроек }
+        '401': { description: Требуется вход }
+        '403': { description: Некорректный CSRF-токен }
+
+  /chats:
+    get:
+      summary: Диалоги текущего пользователя
+      description: Пустые диалоги не отображаются. Сначала идут диалоги с новыми сообщениями.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatBefore'
+      responses:
+        '200':
+          description: До 25 диалогов
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items, next_before]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Chat' } }
+                  next_before: { type: integer, description: '0, если следующей страницы нет' }
+        '400': { description: Неверный курсор }
+        '401': { description: Требуется вход }
+
+  /listings/{listing_id}/chat:
+    parameters:
+      - $ref: '#/components/parameters/ListingId'
+    get:
+      summary: Предпросмотр диалога по объявлению
+      description: Возвращает существующий диалог покупателя или форму первого сообщения с id 0. Запись при чтении не создаётся.
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Диалог или данные для первого сообщения
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Chat' }
+        '401': { description: Требуется вход }
+        '404': { description: Объявление недоступно }
+        '409': { description: Нельзя начать переписку по своему или закрытому объявлению }
+    post:
+      summary: Отправить первое сообщение или продолжить существующую переписку по объявлению
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatRequestKey'
+      requestBody:
+        $ref: '#/components/requestBodies/ChatText'
+      responses:
+        '200': { $ref: '#/components/responses/ChatSent' }
+        '400': { description: Неверное сообщение или ключ }
+        '401': { description: Требуется вход }
+        '403': { description: Неверный CSRF-токен }
+        '404': { description: Объявление недоступно }
+        '409': { description: Нельзя отправить сообщение или ключ был использован с другим текстом }
+
+  /chats/{chat_id}/messages:
+    parameters:
+      - $ref: '#/components/parameters/ChatId'
+    get:
+      summary: История диалога для его участников
+      description: Без курсора отдаёт последние 40 сообщений. Сообщения всегда отсортированы от старых к новым.
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatBefore'
+        - name: after
+          in: query
+          description: 'Сообщения после ID. Одновременно с before передавать нельзя.'
+          schema: { type: integer, format: int32, minimum: 1 }
+      responses:
+        '200':
+          description: Диалог, страница истории и наличие следующей порции
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [chat, items, has_more]
+                properties:
+                  chat: { $ref: '#/components/schemas/Chat' }
+                  items: { type: array, items: { $ref: '#/components/schemas/ChatMessage' } }
+                  has_more: { type: boolean }
+        '400': { description: Неверный курсор }
+        '401': { description: Требуется вход }
+        '404': { description: Диалог недоступен }
+    post:
+      summary: Отправить сообщение в существующий диалог
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatRequestKey'
+      requestBody:
+        $ref: '#/components/requestBodies/ChatText'
+      responses:
+        '200': { $ref: '#/components/responses/ChatSent' }
+        '400': { description: Неверное сообщение или ключ }
+        '401': { description: Требуется вход }
+        '403': { description: Неверный CSRF-токен }
+        '404': { description: Диалог недоступен }
+        '409': { description: Нельзя отправить сообщение или ключ был использован с другим текстом }
+
+  /chats/{chat_id}/read:
+    patch:
+      summary: Отметить входящие сообщения прочитанными до указанного сообщения включительно
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ChatId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [through_message_id]
+              properties:
+                through_message_id: { type: integer, format: int32, minimum: 1 }
+      responses:
+        '204': { description: Статус обновлён }
+        '400': { description: Неверный ID сообщения }
+        '401': { description: Требуется вход }
+        '403': { description: Неверный CSRF-токен }
+        '404': { description: Диалог или сообщение недоступны }
+
 components:
   securitySchemes:
     sessionCookie:
@@ -2061,11 +2288,30 @@ components:
     SetCSRFCookie:
       description: '`csrf_id=<hex>; Path=/; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true). Только если не было ни сессии, ни `csrf_id`.'
       schema: { type: string }
+    SetVisitorCookie:
+      description: '`visitor_id=<uuid>; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true). Только при `view=true` для гостя без валидной `visitor_id`; выставляется до загрузки объявления, поэтому может прийти и с ошибкой (404).'
+      schema: { type: string }
     SetSessionCookie:
       description: '`session_id=<hex>; Path=/; HttpOnly; SameSite=Lax` (+ `Secure`, если COOKIE_SECURE=true)'
       schema: { type: string }
 
   parameters:
+    ChatId:
+      name: chat_id
+      in: path
+      required: true
+      schema: { type: integer, format: int32, minimum: 1 }
+    ChatBefore:
+      name: before
+      in: query
+      description: Вернуть элементы перед указанным ID сообщения.
+      schema: { type: integer, format: int32, minimum: 1 }
+    ChatRequestKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Используйте тот же ключ при повторной отправке того же сообщения.
+      schema: { type: string, format: uuid }
     ListingId:
       name: listing_id
       in: path
@@ -2087,6 +2333,24 @@ components:
       in: path
       required: true
       schema: { type: integer, minimum: 1 }
+    CategoryIDs:
+      name: category_ids
+      in: query
+      description: >-
+        Список ID категорий через запятую. В выдачу входят объявления
+        из явно выбранных категорий. Подкатегории указываются отдельно.
+        Повторяющиеся ID учитываются один раз.
+        Совместная передача с category_id возвращает 400.
+      style: form
+      explode: false
+      schema:
+        type: array
+        minItems: 1
+        items:
+          type: integer
+          format: int32
+          minimum: 1
+      example: [14, 21]
     Sort:
       name: sort
       in: query
@@ -2105,6 +2369,21 @@ components:
       schema: { type: integer, minimum: 0, default: 0 }
 
   responses:
+    SellerAutoReply:
+      description: Сохранённые настройки автоответа
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SellerAutoReply' }
+    ChatSent:
+      description: Сообщение сохранено или возвращено по ключу повторной отправки.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [chat_id, message]
+            properties:
+              chat_id: { type: integer, format: int32 }
+              message: { $ref: '#/components/schemas/ChatMessage' }
     OnlineConfBadRequest:
       description: Недопустимые параметры запроса
       content:
@@ -2165,6 +2444,7 @@ components:
         | `POST /email/verify/resend`, `POST /email/verify/resend-by-link` | 5 за 10 минут, общий счётчик, плюс не чаще раза в минуту на аккаунт |
         | `PATCH /me` | 20 за 10 минут; письмо при смене почты — не чаще раза в минуту на аккаунт |
         | `POST /sellers/{seller_id}/reports` | 5 за 10 минут |
+        | `POST /analytics/card-events` | 300 в минуту |
 
         Счётчик обнуляется через окно после первого запроса.
       headers:
@@ -2287,7 +2567,61 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
           example: { error: cart items are unavailable, listing_ids: [1024, 1031] }
 
+  requestBodies:
+    ChatText:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [text]
+            properties:
+              text: { type: string, minLength: 1, maxLength: 2000 }
+
   schemas:
+    SellerAutoReply:
+      type: object
+      required: [enabled, text]
+      properties:
+        enabled: { type: boolean }
+        text: { type: string, maxLength: 500, description: Обязателен при включённом автоответе }
+    ChatMessage:
+      type: object
+      required: [id, sender_id, text, sent_at, is_auto_reply]
+      properties:
+        id: { type: integer, format: int32 }
+        sender_id: { type: integer, format: int32 }
+        text: { type: string }
+        sent_at: { type: string, format: date-time }
+        is_auto_reply: { type: boolean }
+    Chat:
+      type: object
+      required: [id, peer, listing, can_send, unread_count, last_message, last_message_id, last_sender_id, last_message_at]
+      properties:
+        id: { type: integer, format: int32, minimum: 0 }
+        peer:
+          type: object
+          required: [id, first_name, avatar_url]
+          properties:
+            id: { type: integer, format: int32 }
+            first_name: { type: string }
+            avatar_url: { type: string }
+        listing:
+          type: object
+          required: [id, title, status, price, image_url, is_free]
+          properties:
+            id: { type: integer, format: int32, nullable: true }
+            title: { type: string }
+            status: { type: string, enum: [active, closed, sold, unavailable] }
+            price: { type: string, nullable: true, example: '24500.00' }
+            image_url: { type: string }
+            is_free: { type: boolean }
+        can_send: { type: boolean }
+        unread_count: { type: integer, minimum: 0 }
+        last_message: { type: string }
+        last_message_id: { type: integer, format: int32, minimum: 0 }
+        last_sender_id: { type: integer, format: int32, minimum: 0 }
+        last_message_at: { type: string, format: date-time, nullable: true }
     OnlineConfScope:
       type: string
       enum: [frontend, auth, ads, search]
@@ -2323,6 +2657,54 @@ components:
           properties:
             code: { type: string }
             message: { type: string }
+    CardEventsBatch:
+      type: object
+      required: [session_id, pointer, events]
+      properties:
+        session_id:
+          type: string
+          format: uuid
+          description: Идентификатор вкладки браузера
+          example: 1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed
+        pointer:
+          type: string
+          enum: [mouse, touch]
+          description: '`mouse` — у устройства есть мышь, наведения собираются; иначе `touch`'
+        utm_source: { $ref: '#/components/schemas/UTMValue' }
+        utm_medium: { $ref: '#/components/schemas/UTMValue' }
+        utm_campaign: { $ref: '#/components/schemas/UTMValue' }
+        events:
+          type: array
+          minItems: 1
+          maxItems: 20
+          items: { $ref: '#/components/schemas/CardEvent' }
+    UTMValue:
+      type: string
+      maxLength: 100
+      description: |
+        Метка из ссылки, по которой пользователь пришёл в текущую сессию вкладки (последний заход).
+        Необязательна; пустая строка означает, что метки нет. Не больше 100 символов, без управляющих символов.
+      example: yandex
+    CardEvent:
+      type: object
+      required: [type, listing_id, source, at]
+      properties:
+        type:
+          type: string
+          enum: [impression, hover, click]
+          description: |
+            `impression` — карточка видна наполовину не меньше секунды; `hover` — курсор на карточке
+            не меньше 300 мс; `click` — переход в объявление.
+        listing_id: { type: integer, format: int32, minimum: 1, example: 42 }
+        source:
+          type: string
+          enum: [home, category, search, listing, seller, favorites]
+          description: Где показана карточка
+        at:
+          type: string
+          format: date-time
+          description: Время события по часам клиента, RFC 3339
+          example: '2026-12-15T10:00:00.000Z'
     Error:
       type: object
       required: [error]
@@ -2732,6 +3114,7 @@ components:
         - published_at
         - created_at
         - updated_at
+        - price_history
       description: |
         У черновика поля, которые ещё не заполнены, приходят null
         (`category`, `price`, `condition`, `address`) или пустыми.
@@ -2817,6 +3200,23 @@ components:
           description: null, пока объявление не стало активным.
         created_at: { type: string, format: date-time }
         updated_at: { type: string, format: date-time }
+        price_history:
+          type: array
+          description: |
+            Владелец видит все изменения цены, включая черновик. Остальные видят
+            только опубликованные цены с момента их появления в активном объявлении.
+            Записи идут от старых к новым. Если записей нет, массив пуст.
+          items:
+            type: object
+            required: [price, changed_at]
+            properties:
+              price:
+                type: string
+                example: "1250.00"
+              changed_at:
+                type: string
+                format: date-time
+                example: "2026-12-13T12:30:00Z"
 
     ListingFields:
       type: object

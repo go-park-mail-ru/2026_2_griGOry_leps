@@ -23,12 +23,13 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 	db := conn(ctx, r.db)
 
 	var (
-		l          domain.Listing
-		categoryID *int32
-		catName    string
-		catPath    string
-		photosJSON []byte
-		daysJSON   []byte
+		l                domain.Listing
+		categoryID       *int32
+		catName          string
+		catPath          string
+		photosJSON       []byte
+		daysJSON         []byte
+		priceHistoryJSON []byte
 	)
 	err := db.QueryRowContext(ctx, getListingQuery, id, viewerID).Scan(
 		&l.ViewsCount, &daysJSON, &l.Activity.Favorites, &l.Activity.Contacts, &l.Activity.Carts,
@@ -37,7 +38,7 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 		&l.City, &l.Address, &l.HasDelivery, &l.Status, &l.CloseReason, &l.RejectionReason,
 		&l.PublishedAt, &l.CreatedAt, &l.UpdatedAt,
 		&l.Seller.Rating, &l.Seller.ReviewsCount,
-		&l.InCart, &photosJSON,
+		&l.InCart, &photosJSON, &priceHistoryJSON,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.Listing{}, domain.ErrListingNotFound
@@ -56,19 +57,26 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 	if err := json.Unmarshal(photosJSON, &l.Photos); err != nil {
 		return domain.Listing{}, fmt.Errorf("decode listing photos: %w", err)
 	}
-
+	if err := json.Unmarshal(priceHistoryJSON, &l.PriceHistory); err != nil {
+		return domain.Listing{}, fmt.Errorf("decode listing price history: %w", err)
+	}
 	return l, nil
 }
 
-func (r *ListingRepository) RecordView(ctx context.Context, id, viewerID int32) (int64, error) {
+// RecordView засчитывает первый просмотр: вошедшего — по user_id, гостя — по ID браузера.
+func (r *ListingRepository) RecordView(ctx context.Context, id int32, viewer domain.Viewer) (int64, error) {
 	db := conn(ctx, r.db)
-	_, err := db.ExecContext(ctx, `INSERT INTO views (ad_id, user_id, is_first) VALUES ($1, $2, true)
-		ON CONFLICT (ad_id, user_id) WHERE is_first DO NOTHING`, id, viewerID)
+	var err error
+	if viewer.UserID != 0 {
+		_, err = db.ExecContext(ctx, recordUserViewQuery, id, viewer.UserID)
+	} else {
+		_, err = db.ExecContext(ctx, recordGuestViewQuery, id, viewer.VisitorID)
+	}
 	if err != nil {
 		return 0, err
 	}
 	var total int64
-	err = db.QueryRowContext(ctx, `SELECT COUNT(*) FROM views WHERE ad_id = $1 AND is_first`, id).Scan(&total)
+	err = db.QueryRowContext(ctx, countListingViewsQuery, id).Scan(&total)
 	return total, err
 }
 

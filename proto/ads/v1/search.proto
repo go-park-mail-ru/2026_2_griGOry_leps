@@ -22,6 +22,7 @@ message SearchRequest {
   optional bool has_delivery = 8;
   string sort = 9;
   string cursor = 10;
+  repeated int32 category_ids = 11;
 }
 
 message SearchPage {

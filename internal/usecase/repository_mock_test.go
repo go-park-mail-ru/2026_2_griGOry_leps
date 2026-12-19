@@ -18,6 +18,59 @@ import (
 	gomock "go.uber.org/mock/gomock"
 )
 
+// MockCardEventRepository is a mock of CardEventRepository interface.
+type MockCardEventRepository struct {
+	ctrl     *gomock.Controller
+	recorder *MockCardEventRepositoryMockRecorder
+	isgomock struct{}
+}
+
+// MockCardEventRepositoryMockRecorder is the mock recorder for MockCardEventRepository.
+type MockCardEventRepositoryMockRecorder struct {
+	mock *MockCardEventRepository
+}
+
+// NewMockCardEventRepository creates a new mock instance.
+func NewMockCardEventRepository(ctrl *gomock.Controller) *MockCardEventRepository {
+	mock := &MockCardEventRepository{ctrl: ctrl}
+	mock.recorder = &MockCardEventRepositoryMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockCardEventRepository) EXPECT() *MockCardEventRepositoryMockRecorder {
+	return m.recorder
+}
+
+// DeleteOlderThan mocks base method.
+func (m *MockCardEventRepository) DeleteOlderThan(ctx context.Context, before time.Time) (int64, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "DeleteOlderThan", ctx, before)
+	ret0, _ := ret[0].(int64)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// DeleteOlderThan indicates an expected call of DeleteOlderThan.
+func (mr *MockCardEventRepositoryMockRecorder) DeleteOlderThan(ctx, before any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteOlderThan", reflect.TypeOf((*MockCardEventRepository)(nil).DeleteOlderThan), ctx, before)
+}
+
+// Insert mocks base method.
+func (m *MockCardEventRepository) Insert(ctx context.Context, batch domain.CardEventBatch) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Insert", ctx, batch)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// Insert indicates an expected call of Insert.
+func (mr *MockCardEventRepositoryMockRecorder) Insert(ctx, batch any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Insert", reflect.TypeOf((*MockCardEventRepository)(nil).Insert), ctx, batch)
+}
+
 // MockOnlineConfAdminRepository is a mock of OnlineConfAdminRepository interface.
 type MockOnlineConfAdminRepository struct {
 	ctrl     *gomock.Controller
@@ -1414,18 +1467,18 @@ func (mr *MockListingRepositoryMockRecorder) ListCategories(ctx any) *gomock.Cal
 }
 
 // RecordView mocks base method.
-func (m *MockListingRepository) RecordView(ctx context.Context, id, viewerID int32) (int64, error) {
+func (m *MockListingRepository) RecordView(ctx context.Context, id int32, viewer domain.Viewer) (int64, error) {
 	m.ctrl.T.Helper()
-	ret := m.ctrl.Call(m, "RecordView", ctx, id, viewerID)
+	ret := m.ctrl.Call(m, "RecordView", ctx, id, viewer)
 	ret0, _ := ret[0].(int64)
 	ret1, _ := ret[1].(error)
 	return ret0, ret1
 }
 
 // RecordView indicates an expected call of RecordView.
-func (mr *MockListingRepositoryMockRecorder) RecordView(ctx, id, viewerID any) *gomock.Call {
+func (mr *MockListingRepositoryMockRecorder) RecordView(ctx, id, viewer any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
-	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordView", reflect.TypeOf((*MockListingRepository)(nil).RecordView), ctx, id, viewerID)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "RecordView", reflect.TypeOf((*MockListingRepository)(nil).RecordView), ctx, id, viewer)
 }
 
 // SetPhotos mocks base method.

@@ -93,10 +93,12 @@ func newJourneyAds(t *testing.T, db *sql.DB, favorites usecase.FavoritesReposito
 	router := delivery.NewAdsRouter("", "",
 		delivery.NewSessionMiddleware(checker),
 		delivery.NewAdHandler(ads),
-		delivery.NewListingHandler(listing),
+		delivery.NewListingHandler(listing, false),
 		journeyCSRF(),
 		nil, nil, nil, nil, nil,
 		delivery.NewFavoritesHandler(usecase.NewFavoritesUsecase(favorites)),
+		delivery.NewChatHandler(usecase.NewChatUsecase(NewChatRepository(db), emptyDirectory{}, NewTransactor(db))),
+		delivery.NewCardEventHandler(usecase.NewCardEventUsecase(NewCardEventRepository(db))),
 	)
 	server := httptest.NewServer(router)
 	t.Cleanup(server.Close)
@@ -219,7 +221,20 @@ func TestUserJourneySearchViewFavorites(t *testing.T) {
 
 	t.Run("гость", func(t *testing.T) {
 		before := views(j.get(listing, ""))
-		require.EqualValues(t, before, views(j.get(listing+"?view=true", "")), "просмотр гостя не считается")
+		opened := j.get(listing+"?view=true", "")
+		require.EqualValues(t, before+1, views(opened), "просмотр гостя считается")
+		var visitor *http.Cookie
+		for _, c := range opened.Result().Cookies() {
+			if c.Name == "visitor_id" {
+				visitor = c
+			}
+		}
+		require.NotNil(t, visitor, "gateway передаёт гостю cookie с ID браузера")
+		req := httptest.NewRequest(http.MethodGet, listing+"?view=true", nil)
+		req.AddCookie(visitor)
+		again := httptest.NewRecorder()
+		j.gateway.ServeHTTP(again, req)
+		require.EqualValues(t, before+1, views(journeyResponse{again}), "повторный просмотр из того же браузера не считается")
 		require.Equal(t, http.StatusOK, j.get("/api/search?q=велосипед", "").Code)
 		require.Equal(t, http.StatusOK, j.get("/api/listings", "").Code)
 

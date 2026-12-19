@@ -32,6 +32,7 @@ func (uc *AdUsecase) List(ctx context.Context, p domain.ListAdsParams) (domain.A
 	f := domain.AdFilter{
 		Query:       strings.TrimSpace(p.Query),
 		CategoryID:  p.CategoryID,
+		CategoryIDs: p.CategoryIDs,
 		City:        strings.TrimSpace(p.City),
 		HasDelivery: p.HasDelivery,
 		Sort:        p.Sort,

@@ -76,7 +76,7 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 		total int
 	)
 	err := readOnly(ctx, r.pool, func(tx *sql.Tx) error {
-		args := []any{f.Query, f.CategoryID, f.City, f.PriceMin, f.PriceMax, f.HasDelivery}
+		args := []any{f.Query, f.CategoryID, f.City, f.PriceMin, f.PriceMax, f.HasDelivery, f.CategoryIDs}
 		if err := tx.QueryRowContext(ctx, countAdsQuery, args...).Scan(&total); err != nil {
 			return fmt.Errorf("count ads: %w", err)
 		}

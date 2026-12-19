@@ -41,7 +41,7 @@ func TestListing_UnverifiedCanOnlyKeepDrafts(t *testing.T) {
 	title := "Диван"
 	stub.EXPECT().Create(gomock.Any(), int32(1), domain.ListingFields{Title: &title}, false).Return(testListing(), nil)
 	stub.EXPECT().Update(gomock.Any(), int32(1), int32(7), domain.ListingFields{Title: &title}, (*bool)(nil)).Return(testListing(), nil)
-	h := NewListingHandler(stub)
+	h := NewListingHandler(stub, false)
 
 	rec := httptest.NewRecorder()
 	h.Create(rec, unverifiedListingRequest(http.MethodPost, `{"title":"Диван"}`))
@@ -67,7 +67,7 @@ func TestListing_UpdateDistinguishesNullAndMissing(t *testing.T) {
 	stub.EXPECT().Update(gomock.Any(), int32(1), int32(7), domain.ListingFields{Title: &title, Address: domain.Optional[string]{Set: true, Null: true}, Price: domain.Optional[string]{Set: true, Value: "100"}}, &publish).Return(testListing(), nil)
 	rec := httptest.NewRecorder()
 
-	NewListingHandler(stub).Update(rec, listingRequestFor(http.MethodPatch,
+	NewListingHandler(stub, false).Update(rec, listingRequestFor(http.MethodPatch,
 		`{"title":"Новое","address":null,"price":"100","publish":true}`))
 
 	require.Equal(t, http.StatusOK, rec.Code)
@@ -80,7 +80,7 @@ func TestListing_CreatePublishesByDefault(t *testing.T) {
 	photos := []int32{1, 2}
 	stub.EXPECT().Create(gomock.Any(), int32(1), domain.ListingFields{Title: &title, PhotoIDs: &photos}, true).Return(testListing(), nil)
 	stub.EXPECT().Create(gomock.Any(), int32(1), domain.ListingFields{Title: &title}, false).Return(testListing(), nil)
-	h := NewListingHandler(stub)
+	h := NewListingHandler(stub, false)
 
 	rec := httptest.NewRecorder()
 	h.Create(rec, listingRequestFor(http.MethodPost, `{"title":"Диван","photo_ids":[1,2]}`))
@@ -96,7 +96,7 @@ func TestListing_ResponseShape(t *testing.T) {
 	rec := httptest.NewRecorder()
 	mock := NewMockListingUsecase(gomock.NewController(t))
 	mock.EXPECT().Get(gomock.Any(), int32(7), int32(1)).Return(testListing(), nil)
-	NewListingHandler(mock).Get(rec, listingRequestFor(http.MethodGet, ""))
+	NewListingHandler(mock, false).Get(rec, listingRequestFor(http.MethodGet, ""))
 
 	require.Equal(t, http.StatusOK, rec.Code)
 	var body map[string]any
@@ -132,7 +132,7 @@ func TestListing_ErrorStatuses(t *testing.T) {
 			rec := httptest.NewRecorder()
 			mock := NewMockListingUsecase(gomock.NewController(t))
 			mock.EXPECT().Update(gomock.Any(), int32(1), int32(7), domain.ListingFields{}, (*bool)(nil)).Return(domain.Listing{}, tc.err)
-			NewListingHandler(mock).Update(rec, listingRequestFor(http.MethodPatch, `{}`))
+			NewListingHandler(mock, false).Update(rec, listingRequestFor(http.MethodPatch, `{}`))
 
 			require.Equal(t, tc.status, rec.Code)
 			var body map[string]string
@@ -147,7 +147,7 @@ func TestListing_CloseAndDelete(t *testing.T) {
 	stub := NewMockListingUsecase(gomock.NewController(t))
 	stub.EXPECT().Close(gomock.Any(), int32(1), int32(7), "sold_elsewhere").Return(testListing(), nil)
 	stub.EXPECT().Delete(gomock.Any(), int32(1), int32(7)).Return(nil)
-	h := NewListingHandler(stub)
+	h := NewListingHandler(stub, false)
 
 	rec := httptest.NewRecorder()
 	h.Close(rec, listingRequestFor(http.MethodPost, `{"reason":"sold_elsewhere"}`))
@@ -163,7 +163,7 @@ func TestListing_CloseAndDelete(t *testing.T) {
 }
 
 func TestListing_BadBodyAndID(t *testing.T) {
-	h := NewListingHandler(NewMockListingUsecase(gomock.NewController(t)))
+	h := NewListingHandler(NewMockListingUsecase(gomock.NewController(t)), false)
 
 	rec := httptest.NewRecorder()
 	h.Update(rec, listingRequestFor(http.MethodPatch, `{"price":15000}`))
@@ -183,7 +183,7 @@ func TestListing_GetWorksForGuestsAndUsers(t *testing.T) {
 	auth := NewMockAuthUsecase(gomock.NewController(t))
 	auth.EXPECT().Me(gomock.Any(), "s").Return(domain.User{ID: 1}, nil)
 	router := mux.NewRouter()
-	router.Handle("/api/listings/{listing_id}", NewSessionMiddleware(auth).OptionalAuth(http.HandlerFunc(NewListingHandler(stub).Get)))
+	router.Handle("/api/listings/{listing_id}", NewSessionMiddleware(auth).OptionalAuth(http.HandlerFunc(NewListingHandler(stub, false).Get)))
 
 	rec := httptest.NewRecorder()
 	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/listings/7", nil))
@@ -199,7 +199,7 @@ func TestListing_GetWorksForGuestsAndUsers(t *testing.T) {
 	expiredAuth.EXPECT().Me(gomock.Any(), "s").Return(domain.User{}, domain.ErrSessionExpired)
 	guest := mux.NewRouter()
 	guest.Handle("/api/listings/{listing_id}", NewSessionMiddleware(expiredAuth).
-		OptionalAuth(http.HandlerFunc(NewListingHandler(stub).Get)))
+		OptionalAuth(http.HandlerFunc(NewListingHandler(stub, false).Get)))
 	rec = httptest.NewRecorder()
 	guest.ServeHTTP(rec, req)
 	require.Equal(t, http.StatusOK, rec.Code)
@@ -212,7 +212,7 @@ func TestListing_AuthOutageDoesNotHideOwnerListing(t *testing.T) {
 	listings := NewMockListingUsecase(gomock.NewController(t))
 	router := mux.NewRouter()
 	router.Handle("/api/listings/{listing_id}", NewSessionMiddleware(auth).
-		OptionalAuth(http.HandlerFunc(NewListingHandler(listings).Get)))
+		OptionalAuth(http.HandlerFunc(NewListingHandler(listings, false).Get)))
 
 	req := httptest.NewRequest(http.MethodGet, "/api/listings/7", nil)
 	req.AddCookie(&http.Cookie{Name: sessionCookieName, Value: "s"})
@@ -227,7 +227,7 @@ func TestListingHandler_CategoriesAlwaysHasChildrenArray(t *testing.T) {
 	rec := httptest.NewRecorder()
 	mock := NewMockListingUsecase(gomock.NewController(t))
 	mock.EXPECT().Categories(gomock.Any()).Return([]domain.CategoryNode{{ID: 1, Name: "Спорт", Slug: "sport", DeliveryAllowed: true, Children: []domain.CategoryNode{{ID: 2, Name: "Велосипеды", Slug: "bikes"}}}}, nil)
-	NewListingHandler(mock).Categories(rec, httptest.NewRequest(http.MethodGet, "/api/categories", nil))
+	NewListingHandler(mock, false).Categories(rec, httptest.NewRequest(http.MethodGet, "/api/categories", nil))
 
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.JSONEq(t, `[{"id":1,"name":"Спорт","slug":"sport","delivery_allowed":true,

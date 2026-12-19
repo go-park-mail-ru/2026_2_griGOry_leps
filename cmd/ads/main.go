@@ -77,24 +77,28 @@ func run(cfg *config.Config) error {
 	cartUsecase := usecase.NewCartUsecase(cartRepo, checker, tx, prices)
 	orderUsecase := usecase.NewOrderUsecase(cartRepo, repository.NewOrderRepository(pool), addressRepo, checker, tx, prices)
 	adHandler := delivery.NewAdHandler(adUsecase)
-	listingHandler := delivery.NewListingHandler(listingUsecase)
+	listingHandler := delivery.NewListingHandler(listingUsecase, cfg.CookieSecure)
 	addressHandler := delivery.NewAddressHandler(addressUsecase)
 	sellerHandler := delivery.NewSellerHandler(sellerUsecase)
 	cartHandler := delivery.NewCartHandler(cartUsecase)
 	favoritesRepo := repository.NewFavoritesRepository(pool)
 	favoritesUsecase := usecase.NewFavoritesUsecase(favoritesRepo)
 	favoritesHandler := delivery.NewFavoritesHandler(favoritesUsecase)
+	chatHandler := delivery.NewChatHandler(usecase.NewChatUsecase(repository.NewChatRepository(pool), checker, tx))
 	orderHandler := delivery.NewOrderHandler(orderUsecase, cfg.PublicURL, cfg.FrontendOrigin)
 	csrfHandler := delivery.NewCSRFHandler(csrf.New([]byte(cfg.CSRFSecret), 24*time.Hour), cfg.CookieSecure)
+	cardEventUsecase := usecase.NewCardEventUsecase(repository.NewCardEventRepository(pool))
 	maintenanceCtx, stopMaintenance := context.WithCancel(context.Background())
-	listingDone, orderDone := make(chan struct{}), make(chan struct{})
+	listingDone, orderDone, cardEventDone := make(chan struct{}), make(chan struct{}), make(chan struct{})
 	go func() { defer close(listingDone); runListingMaintenance(maintenanceCtx, listingUsecase) }()
 	go func() { defer close(orderDone); runOrderMaintenance(maintenanceCtx, orderUsecase) }()
-	defer func() { stopMaintenance(); <-listingDone; <-orderDone }()
+	go func() { defer close(cardEventDone); runCardEventMaintenance(maintenanceCtx, cardEventUsecase) }()
+	defer func() { stopMaintenance(); <-listingDone; <-orderDone; <-cardEventDone }()
 	router := delivery.NewAdsRouter(
 		cfg.FrontendOrigin, cfg.UploadDir, session, adHandler, listingHandler,
 		csrfHandler, cartHandler, addressHandler, sellerHandler,
-		orderHandler, delivery.NewModerationHandler(moderation), favoritesHandler,
+		orderHandler, delivery.NewModerationHandler(moderation), favoritesHandler, chatHandler,
+		delivery.NewCardEventHandler(cardEventUsecase),
 	)
 	listener, err := net.Listen("tcp", httpserver.Env("ADS_GRPC_ADDR", "127.0.0.1:9092"))
 	if err != nil {
@@ -138,8 +142,9 @@ func run(cfg *config.Config) error {
 }
 
 const (
-	listingMaintenanceInterval = time.Minute
-	orderMaintenanceInterval   = 5 * time.Second
+	listingMaintenanceInterval   = time.Minute
+	orderMaintenanceInterval     = 5 * time.Second
+	cardEventMaintenanceInterval = 24 * time.Hour
 )
 
 func runListingMaintenance(ctx context.Context, listings *usecase.ListingUsecase) {
@@ -170,6 +175,23 @@ func runOrderMaintenance(ctx context.Context, orders *usecase.OrderUsecase) {
 			if err := orders.RunMaintenance(ctx); err != nil {
 				slog.ErrorContext(ctx, "order maintenance", "err", err)
 			}
+		}
+	}
+}
+
+func runCardEventMaintenance(ctx context.Context, events *usecase.CardEventUsecase) {
+	ticker := time.NewTicker(cardEventMaintenanceInterval)
+	defer ticker.Stop()
+
+	now := time.Now()
+	for {
+		if err := events.RunMaintenance(ctx, now); err != nil && ctx.Err() == nil {
+			slog.ErrorContext(ctx, "card event maintenance", "err", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case now = <-ticker.C:
 		}
 	}
 }

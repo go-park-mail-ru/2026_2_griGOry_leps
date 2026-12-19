@@ -90,6 +90,27 @@ func parseAdListParams(rawQuery string) (domain.ListAdsParams, error) {
 		return domain.ListAdsParams{}, errors.New("invalid category_id")
 	}
 	params.CategoryID = int32(categoryID)
+	if q.Has("category_ids") {
+		if q.Has("category_id") {
+			return domain.ListAdsParams{}, errors.New("use either category_id or category_ids")
+		}
+
+		seen := make(map[int32]bool)
+		for _, raw := range q["category_ids"] {
+			for _, part := range strings.Split(raw, ",") {
+				n, err := strconv.ParseInt(strings.TrimSpace(part), 10, 32)
+				if err != nil || n <= 0 {
+					return domain.ListAdsParams{}, errors.New("invalid category_ids")
+				}
+
+				id := int32(n)
+				if !seen[id] {
+					params.CategoryIDs = append(params.CategoryIDs, id)
+					seen[id] = true
+				}
+			}
+		}
+	}
 
 	if params.Limit, err = intParam(q, "limit", 1); err != nil {
 		return domain.ListAdsParams{}, err

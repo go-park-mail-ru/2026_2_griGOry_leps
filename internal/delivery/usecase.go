@@ -36,6 +36,10 @@ type EmailVerificationUsecase interface {
 	CancelEmailChange(ctx context.Context, userID int32) error
 }
 
+type CardEventUsecase interface {
+	Record(ctx context.Context, batch domain.CardEventBatch) error
+}
+
 type AdUsecase interface {
 	List(ctx context.Context, p domain.ListAdsParams) (domain.AdPage, error)
 	ListMine(ctx context.Context, f domain.MyAdFilter) (domain.MyAdPage, error)
@@ -61,7 +65,7 @@ type CityUsecase interface {
 }
 
 type ListingUsecase interface {
-	View(ctx context.Context, id, viewerID int32) (domain.Listing, error)
+	View(ctx context.Context, id int32, viewer domain.Viewer) (domain.Listing, error)
 	Get(ctx context.Context, id, viewerID int32) (domain.Listing, error)
 	Create(ctx context.Context, userID int32, f domain.ListingFields, publish bool) (domain.Listing, error)
 	Update(ctx context.Context, userID, id int32, f domain.ListingFields, publish *bool) (domain.Listing, error)

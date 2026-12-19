@@ -33,6 +33,7 @@ type Ad struct {
 type AdFilter struct {
 	Query       string
 	CategoryID  int32
+	CategoryIDs []int32
 	City        string
 	PriceMin    *int64
 	PriceMax    *int64
@@ -71,6 +72,7 @@ type MyAdPage struct {
 type ListAdsParams struct {
 	Query       string
 	CategoryID  int32
+	CategoryIDs []int32
 	City        string
 	PriceMin    string
 	PriceMax    string

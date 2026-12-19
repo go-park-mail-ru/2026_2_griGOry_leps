@@ -24,6 +24,8 @@ type testRouter struct {
 	ads    *MockAdUsecase
 	seller *MockSellerUsecase
 	city   *MockCityUsecase
+
+	cardEvents *MockCardEventUsecase
 }
 
 func newTestRouter(t *testing.T) *testRouter { return newTestRouterWithUploads(t, "") }
@@ -31,19 +33,22 @@ func newTestRouter(t *testing.T) *testRouter { return newTestRouterWithUploads(t
 func newTestRouterWithUploads(t *testing.T, dir string) *testRouter {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	r := &testRouter{auth: NewMockAuthUsecase(ctrl), ads: NewMockAdUsecase(ctrl), seller: NewMockSellerUsecase(ctrl), city: NewMockCityUsecase(ctrl)}
+	r := &testRouter{auth: NewMockAuthUsecase(ctrl), ads: NewMockAdUsecase(ctrl), seller: NewMockSellerUsecase(ctrl), city: NewMockCityUsecase(ctrl),
+		cardEvents: NewMockCardEventUsecase(ctrl)}
 	authRouter := NewAuthRouter("http://front.test", dir, NewAuthHandler(r.auth, false), newCSRFHandler(),
 		NewProfileHandler(NewMockProfileUsecase(ctrl)), NewPasswordResetHandler(NewMockPasswordResetUsecase(ctrl)),
 		NewEmailVerificationHandler(NewMockEmailVerificationUsecase(ctrl)), NewCityHandler(r.city))
 	adsRouter := NewAdsRouter(
 		"http://front.test", dir, NewSessionMiddleware(r.auth), NewAdHandler(r.ads),
-		NewListingHandler(NewMockListingUsecase(ctrl)), newCSRFHandler(),
+		NewListingHandler(NewMockListingUsecase(ctrl), false), newCSRFHandler(),
 		NewCartHandler(NewMockCartUsecase(ctrl)),
 		NewAddressHandler(NewMockAddressUsecase(ctrl)),
 		NewSellerHandler(r.seller),
 		NewOrderHandler(NewMockOrderUsecase(ctrl), "http://api.test", "http://front.test"),
 		NewModerationHandler(nil),
 		NewFavoritesHandler(NewMockFavoritesUsecase(ctrl)),
+		NewChatHandler(nil),
+		NewCardEventHandler(r.cardEvents),
 	)
 	searchRouter := NewSearchRouter("http://front.test", nil, NewSessionMiddleware(r.auth), onlineconf.NewSearchCache(""))
 	r.Handler = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
