@@ -12,6 +12,8 @@ const (
 )
 
 type Ad struct {
+	FeedAt          time.Time
+	Promoted        bool
 	FeedScore       int64
 	ViewsCount      int64
 	ID              int32
@@ -32,21 +34,23 @@ type Ad struct {
 }
 
 type AdFilter struct {
-	Viewer      Viewer
-	FeedAt      *time.Time
-	CursorScore int64
-	Query       string
-	CategoryID  int32
-	CategoryIDs []int32
-	City        string
-	PriceMin    *int64
-	PriceMax    *int64
-	HasDelivery *bool
-	Sort        string
-	Limit       int
-	Offset      int
-	CursorTime  *time.Time
-	CursorID    int32
+	Personalized   bool
+	CursorPromoted bool
+	Viewer         Viewer
+	FeedAt         *time.Time
+	CursorScore    int64
+	Query          string
+	CategoryID     int32
+	CategoryIDs    []int32
+	City           string
+	PriceMin       *int64
+	PriceMax       *int64
+	HasDelivery    *bool
+	Sort           string
+	Limit          int
+	Offset         int
+	CursorTime     *time.Time
+	CursorID       int32
 }
 
 type AdPage struct {

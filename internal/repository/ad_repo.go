@@ -77,7 +77,7 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 		total int
 	)
 	err := readOnly(ctx, r.pool, func(tx *sql.Tx) error {
-		if f.FeedAt != nil {
+		if f.Personalized {
 			const countFeedQuery = "SELECT count(*), CURRENT_TIMESTAMP FROM ad WHERE status='active'"
 
 			var dbNow time.Time
@@ -95,14 +95,14 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 			rows, err := tx.QueryContext(ctx, listFeedQuery,
 				viewerKey(f.Viewer), *f.FeedAt,
 				f.CursorTime, f.CursorID, f.CursorScore,
-				f.Limit, f.Offset)
+				f.Limit, f.Offset, f.CursorPromoted)
 
 			if err != nil {
 				return fmt.Errorf("list feed: %w", err)
 			}
 
 			ads, err = scanAdsWithFields(rows, func(ad *domain.Ad) []any {
-				return append(adCardFields(ad), &ad.FeedScore)
+				return append(adCardFields(ad), &ad.FeedScore, &ad.Promoted)
 			})
 
 			return err
@@ -117,15 +117,11 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 			return fmt.Errorf("count ads: %w", err)
 		}
 
-		rows, err := tx.QueryContext(ctx, listAdsQuery,
-			append(args, f.CursorTime, f.CursorID,
-				f.Sort, f.Limit, f.Offset)...)
-
+		rows, err := tx.QueryContext(ctx, listAdsQuery, append(args, f.CursorTime, f.CursorID, f.Sort, f.Limit, f.Offset, f.FeedAt, f.CursorPromoted)...)
 		if err != nil {
 			return fmt.Errorf("list ads: %w", err)
 		}
-
-		ads, err = scanAds(rows)
+		ads, err = scanAdsWithFields(rows, func(ad *domain.Ad) []any { return append(adCardFields(ad), &ad.FeedAt, &ad.Promoted) })
 		return err
 	})
 	if err != nil {

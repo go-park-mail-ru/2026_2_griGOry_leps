@@ -127,7 +127,7 @@ CSRF-токен, полученный у auth через gateway, проверя
 с помощью `next_cursor`. Устаревшая история удаляется автоматически.
 
 Перед запуском необходимо применить миграцию
-`migrations/ads/7_feed_interest.sql` в базе сервиса ads.
+`migrations/ads/9_feed_interest.sql` в базе сервиса ads.
 
 ### Настройки поиска из OnlineConf
 

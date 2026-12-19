@@ -56,6 +56,11 @@ const listFeedQuery = `
   GROUP BY target.category_id
  ), ranked AS (
   SELECT a.id, COALESCE(a.published_at,a.created_at) AS published,
+    EXISTS (
+      SELECT 1 FROM listing_promotion lp
+      WHERE lp.ad_id=a.id AND lp.paid_at <= $2 AND lp.expires_at > $2
+        AND (lp.cancelled_at IS NULL OR lp.cancelled_at > $2)
+    ) AS promoted,
     (5 * COALESCE((
        SELECT sum(t.weight)
        FROM terms t
@@ -72,12 +77,12 @@ const listFeedQuery = `
  ), page AS (
   SELECT * FROM ranked
   WHERE $3::timestamptz IS NULL
-     OR (score,published,id) < ($5::bigint,$3,$4::integer)
-  ORDER BY score DESC,published DESC,id DESC
+     OR (promoted,score,published,id) < ($8::boolean,$5::bigint,$3,$4::integer)
+  ORDER BY promoted DESC,score DESC,published DESC,id DESC
   LIMIT $6 OFFSET $7
  )
- SELECT ` + adCardColumns + `, p.score
+ SELECT ` + adCardColumns + `, p.score, p.promoted
  FROM page p JOIN ad a ON a.id=p.id
  ` + adMainImageJoin + `
- ORDER BY p.score DESC,p.published DESC,p.id DESC
+ ORDER BY p.promoted DESC,p.score DESC,p.published DESC,p.id DESC
 `

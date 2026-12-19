@@ -134,6 +134,7 @@ type ListingActivity struct {
 }
 
 type Listing struct {
+	PromotedUntil   *time.Time
 	Activity        ListingActivity
 	ViewsByDay      []DailyViews
 	ViewsCount      int64

@@ -22,6 +22,10 @@ const getListingQuery = `
                SELECT count(*) FROM cart_item ci JOIN cart ct ON ct.id = ci.cart_id
                WHERE ci.ad_id = a.id AND ct.user_id <> a.user_id
            ) ELSE 0 END,
+           CASE WHEN a.user_id = $2 THEN (
+               SELECT max(expires_at) FROM listing_promotion
+               WHERE ad_id = a.id AND cancelled_at IS NULL AND expires_at > statement_timestamp()
+           ) END,
            a.id, a.user_id, a.category_id, COALESCE(c.name, ''), COALESCE(cp.path, ''),
            a.title, COALESCE(a.description, ''), a.price, a.is_free, a.is_negotiable, a.condition,
            COALESCE(a.city, ''), a.address, a.has_delivery, a.status, a.close_reason, a.rejection_reason,

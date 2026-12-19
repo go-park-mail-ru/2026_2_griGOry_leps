@@ -102,6 +102,7 @@ func run(cfg *config.Config) error {
 		csrfHandler, cartHandler, addressHandler, sellerHandler,
 		orderHandler, delivery.NewModerationHandler(moderation), favoritesHandler, chatHandler,
 		delivery.NewCardEventHandler(cardEventUsecase),
+		usecase.NewPromotionUsecase(listingRepo, tx),
 	)
 	listener, err := net.Listen("tcp", httpserver.Env("ADS_GRPC_ADDR", "127.0.0.1:9092"))
 	if err != nil {
