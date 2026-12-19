@@ -158,4 +158,10 @@ type Listing struct {
 	PublishedAt     *time.Time
 	CreatedAt       time.Time
 	UpdatedAt       time.Time
+	PriceHistory    []ListingPricePoint
+}
+
+type ListingPricePoint struct {
+	Price     int64     `json:"price"`
+	ChangedAt time.Time `json:"changed_at"`
 }

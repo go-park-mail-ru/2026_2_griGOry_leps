@@ -23,12 +23,13 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 	db := conn(ctx, r.db)
 
 	var (
-		l          domain.Listing
-		categoryID *int32
-		catName    string
-		catPath    string
-		photosJSON []byte
-		daysJSON   []byte
+		l                domain.Listing
+		categoryID       *int32
+		catName          string
+		catPath          string
+		photosJSON       []byte
+		daysJSON         []byte
+		priceHistoryJSON []byte
 	)
 	err := db.QueryRowContext(ctx, getListingQuery, id, viewerID).Scan(
 		&l.ViewsCount, &daysJSON, &l.Activity.Favorites, &l.Activity.Contacts, &l.Activity.Carts,
@@ -37,7 +38,7 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 		&l.City, &l.Address, &l.HasDelivery, &l.Status, &l.CloseReason, &l.RejectionReason,
 		&l.PublishedAt, &l.CreatedAt, &l.UpdatedAt,
 		&l.Seller.Rating, &l.Seller.ReviewsCount,
-		&l.InCart, &photosJSON,
+		&l.InCart, &photosJSON, &priceHistoryJSON,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.Listing{}, domain.ErrListingNotFound
@@ -56,7 +57,9 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 	if err := json.Unmarshal(photosJSON, &l.Photos); err != nil {
 		return domain.Listing{}, fmt.Errorf("decode listing photos: %w", err)
 	}
-
+	if err := json.Unmarshal(priceHistoryJSON, &l.PriceHistory); err != nil {
+		return domain.Listing{}, fmt.Errorf("decode listing price history: %w", err)
+	}
 	return l, nil
 }
 

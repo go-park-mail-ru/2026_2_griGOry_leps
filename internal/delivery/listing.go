@@ -97,31 +97,37 @@ type sellerShortResponse struct {
 }
 
 type listingResponse struct {
-	Activity        *domain.ListingActivity    `json:"activity,omitempty"`
-	ViewsByDay      []domain.DailyViews        `json:"views_by_day"`
-	ViewsCount      int64                      `json:"views_count"`
-	ID              int32                      `json:"id"`
-	Title           string                     `json:"title"`
-	Category        *listingCategoryResponse   `json:"category"`
-	Description     string                     `json:"description"`
-	Photos          []listingPhotoResponse     `json:"photos"`
-	Price           *string                    `json:"price"`
-	IsFree          bool                       `json:"is_free"`
-	IsNegotiable    bool                       `json:"is_negotiable"`
-	Condition       *string                    `json:"condition"`
-	City            string                     `json:"city"`
-	Address         *string                    `json:"address"`
-	HasDelivery     bool                       `json:"has_delivery"`
-	Attributes      []listingAttributeResponse `json:"attributes"`
-	Status          string                     `json:"status"`
-	RejectionReason *string                    `json:"rejection_reason,omitempty"`
-	CloseReason     *string                    `json:"close_reason"`
-	Seller          sellerShortResponse        `json:"seller"`
-	IsOwner         bool                       `json:"is_owner"`
-	InCart          bool                       `json:"in_cart"`
-	PublishedAt     *time.Time                 `json:"published_at"`
-	CreatedAt       time.Time                  `json:"created_at"`
-	UpdatedAt       time.Time                  `json:"updated_at"`
+	Activity        *domain.ListingActivity     `json:"activity,omitempty"`
+	ViewsByDay      []domain.DailyViews         `json:"views_by_day"`
+	ViewsCount      int64                       `json:"views_count"`
+	ID              int32                       `json:"id"`
+	Title           string                      `json:"title"`
+	Category        *listingCategoryResponse    `json:"category"`
+	Description     string                      `json:"description"`
+	Photos          []listingPhotoResponse      `json:"photos"`
+	Price           *string                     `json:"price"`
+	IsFree          bool                        `json:"is_free"`
+	IsNegotiable    bool                        `json:"is_negotiable"`
+	Condition       *string                     `json:"condition"`
+	City            string                      `json:"city"`
+	Address         *string                     `json:"address"`
+	HasDelivery     bool                        `json:"has_delivery"`
+	Attributes      []listingAttributeResponse  `json:"attributes"`
+	Status          string                      `json:"status"`
+	RejectionReason *string                     `json:"rejection_reason,omitempty"`
+	CloseReason     *string                     `json:"close_reason"`
+	Seller          sellerShortResponse         `json:"seller"`
+	IsOwner         bool                        `json:"is_owner"`
+	InCart          bool                        `json:"in_cart"`
+	PublishedAt     *time.Time                  `json:"published_at"`
+	CreatedAt       time.Time                   `json:"created_at"`
+	UpdatedAt       time.Time                   `json:"updated_at"`
+	PriceHistory    []listingPricePointResponse `json:"price_history"`
+}
+
+type listingPricePointResponse struct {
+	Price     string    `json:"price"`
+	ChangedAt time.Time `json:"changed_at"`
 }
 
 func formatPrice(kopecks int64) string {
@@ -170,6 +176,14 @@ func newListingResponse(l domain.Listing) listingResponse {
 		price := formatPrice(*l.Price)
 		resp.Price = &price
 	}
+	resp.PriceHistory = make([]listingPricePointResponse, 0, len(l.PriceHistory))
+	for _, point := range l.PriceHistory {
+		resp.PriceHistory = append(resp.PriceHistory, listingPricePointResponse{
+			Price:     formatPrice(point.Price),
+			ChangedAt: point.ChangedAt,
+		})
+	}
+
 	return resp
 }
 

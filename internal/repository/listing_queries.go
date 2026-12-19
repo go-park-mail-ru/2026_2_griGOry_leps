@@ -37,6 +37,38 @@ const getListingQuery = `
                SELECT jsonb_agg(jsonb_build_object('ID', image_id, 'URL', url) ORDER BY position, image_id)
                FROM ad_image
                WHERE ad_id = a.id
+           ), '[]'::jsonb),
+           COALESCE((
+               WITH prices AS (
+                   SELECT prh_id, price, changed_at,
+                          lead(changed_at, 1, 'infinity') OVER (ORDER BY changed_at, prh_id) AS until_at
+                   FROM price_history WHERE ad_id = a.id
+               ), statuses AS (
+                   SELECT status, changed_at,
+                          lead(changed_at, 1, 'infinity') OVER (ORDER BY changed_at, stat_id) AS until_at
+                   FROM ad_status_event WHERE ad_id = a.id AND a.user_id <> $2
+               ), visible AS (
+                   SELECT prh_id, price, changed_at FROM prices WHERE a.user_id = $2
+                   UNION ALL
+                   -- Show each price when it first became visible, even if set in a draft.
+                   SELECT p.prh_id, p.price, min(greatest(p.changed_at, s.changed_at))
+                   FROM prices p JOIN statuses s
+                     ON greatest(p.changed_at, s.changed_at) < least(p.until_at, s.until_at)
+                   WHERE s.status = 'active'
+                   GROUP BY p.prh_id, p.price
+               ), history AS (
+                   SELECT *, lag(price) OVER (ORDER BY changed_at, prh_id) AS previous_price
+                   FROM visible
+               )
+               SELECT jsonb_agg(
+                   jsonb_build_object(
+                       'price', h.price,
+                       'changed_at', h.changed_at
+                   )
+                   ORDER BY h.changed_at, h.prh_id
+               )
+               FROM history h
+               WHERE a.user_id = $2 OR h.price IS DISTINCT FROM h.previous_price
            ), '[]'::jsonb)
     FROM ad a
     LEFT JOIN category c ON c.category_id = a.category_id
