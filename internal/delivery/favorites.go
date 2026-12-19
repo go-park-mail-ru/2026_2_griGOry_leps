@@ -24,14 +24,15 @@ func (h *FavoritesHandler) List(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	items := make([]map[string]any, 0, len(ads))
+	items := make([]favoriteCardJSON, 0, len(ads))
 	for _, ad := range ads {
-		card := adResponse(ad)
-		card["status"] = ad.Status
-		items = append(items, card)
+		items = append(items, favoriteCardJSON{
+			adCardJSON: adResponse(ad),
+			Status:     ad.Status,
+		})
 	}
 
-	writeJSON(ctx, w, http.StatusOK, map[string]any{"items": items})
+	writeJSON(ctx, w, http.StatusOK, favoritesJSON{Items: items})
 }
 
 func (h *FavoritesHandler) Add(w http.ResponseWriter, r *http.Request) {

@@ -1,7 +1,6 @@
 package delivery
 
 import (
-	"encoding/json"
 	"errors"
 	"log/slog"
 	"math"
@@ -21,6 +20,7 @@ func NewSellerHandler(sellers SellerUsecase) *SellerHandler {
 	return &SellerHandler{sellers: sellers}
 }
 
+//easyjson:json
 type sellerProfileResponse struct {
 	sellerShortResponse
 	Location            string `json:"location"`
@@ -39,23 +39,24 @@ func newSellerProfileResponse(s domain.SellerProfile) sellerProfileResponse {
 	}
 }
 
-func reviewResponse(rv domain.Review) map[string]any {
+func reviewResponse(rv domain.Review) reviewJSON {
 	photos := rv.Photos
 	if photos == nil {
 		photos = []string{}
 	}
-	return map[string]any{
-		"id": rv.ID,
-		"author": map[string]any{
-			"id":         rv.Author.ID,
-			"first_name": rv.Author.FirstName,
-			"avatar_url": optionalAvatarURL(rv.Author.Avatar),
+
+	return reviewJSON{
+		ID: rv.ID,
+		Author: reviewAuthorJSON{
+			ID:        rv.Author.ID,
+			FirstName: rv.Author.FirstName,
+			AvatarURL: optionalAvatarURL(rv.Author.Avatar),
 		},
-		"rating":        rv.Rating,
-		"text":          rv.Text,
-		"listing_title": nullable(rv.ListingTitle),
-		"photos":        photos,
-		"created_at":    rv.CreatedAt,
+		Rating:       rv.Rating,
+		Text:         rv.Text,
+		ListingTitle: nullable(rv.ListingTitle),
+		Photos:       photos,
+		CreatedAt:    rv.CreatedAt,
 	}
 }
 
@@ -128,13 +129,22 @@ func (h *SellerHandler) Listings(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	categories := make([]map[string]any, 0, len(page.Categories))
+	categories := make([]sellerCategoryJSON, 0, len(page.Categories))
 	for _, c := range page.Categories {
-		categories = append(categories, map[string]any{"id": c.ID, "name": c.Name, "count": c.Count})
+		categories = append(categories, sellerCategoryJSON{
+			ID:    c.ID,
+			Name:  c.Name,
+			Count: c.Count,
+		})
 	}
-	resp := adPageResponse(page.AdPage, adResponse)
-	resp["categories"] = categories
-	writeJSON(r.Context(), w, http.StatusOK, resp)
+
+	writeJSON(r.Context(), w, http.StatusOK, sellerAdsJSON{
+		Items:      adCards(page.Items),
+		Total:      page.Total,
+		Limit:      page.Limit,
+		Offset:     page.Offset,
+		Categories: categories,
+	})
 }
 
 func (h *SellerHandler) Reviews(w http.ResponseWriter, r *http.Request) {
@@ -168,7 +178,7 @@ func (h *SellerHandler) Reviews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	items := make([]map[string]any, 0, len(page.Items))
+	items := make([]reviewJSON, 0, len(page.Items))
 	for _, rv := range page.Items {
 		items = append(items, reviewResponse(rv))
 	}
@@ -177,16 +187,17 @@ func (h *SellerHandler) Reviews(w http.ResponseWriter, r *http.Request) {
 		distribution[strconv.Itoa(stars)] = page.Distribution[stars]
 	}
 
-	writeJSON(r.Context(), w, http.StatusOK, map[string]any{
-		"items":        items,
-		"total":        page.Total,
-		"limit":        page.Limit,
-		"offset":       page.Offset,
-		"rating":       page.Rating,
-		"distribution": distribution,
+	writeJSON(r.Context(), w, http.StatusOK, reviewsJSON{
+		Items:        items,
+		Total:        page.Total,
+		Limit:        page.Limit,
+		Offset:       page.Offset,
+		Rating:       page.Rating,
+		Distribution: distribution,
 	})
 }
 
+//easyjson:json
 type reportSellerRequest struct {
 	Reason  string `json:"reason"`
 	Comment string `json:"comment"`
@@ -200,7 +211,7 @@ func (h *SellerHandler) Report(w http.ResponseWriter, r *http.Request) {
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 	var req reportSellerRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}

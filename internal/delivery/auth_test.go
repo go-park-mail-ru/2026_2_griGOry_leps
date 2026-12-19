@@ -36,6 +36,15 @@ func TestAuth_Register_BadJSON(t *testing.T) {
 	require.Equal(t, http.StatusBadRequest, rec.Code)
 }
 
+func TestAuth_Register_RejectsInvalidUTF8(t *testing.T) {
+	h := NewAuthHandler(NewMockAuthUsecase(gomock.NewController(t)), false)
+	body := `{"first_name":"` + "\xff" + `"}`
+	rec := httptest.NewRecorder()
+	h.Register(rec, httptest.NewRequest(http.MethodPost, "/register", strings.NewReader(body)))
+	require.Equal(t, http.StatusBadRequest, rec.Code)
+	require.JSONEq(t, `{"error":"invalid request body"}`, rec.Body.String())
+}
+
 func TestAuth_Register_Success(t *testing.T) {
 	mock := NewMockAuthUsecase(gomock.NewController(t))
 	mock.EXPECT().Register(gomock.Any(), "a@b.ru", "Secret123", "Иван", "+79001234567").Return(domain.User{ID: 1, FirstName: "Иван", Email: "a@b.ru"}, testSession(), nil)

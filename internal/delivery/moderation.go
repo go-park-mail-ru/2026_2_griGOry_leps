@@ -2,9 +2,7 @@ package delivery
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
-	"io"
 	"net/http"
 	"time"
 
@@ -67,7 +65,7 @@ func (h *ModerationHandler) List(w http.ResponseWriter, r *http.Request) {
 		items = append(items, resp)
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(r.Context(), w, http.StatusOK, map[string]any{"items": items, "next_cursor": nullable(page.NextCursor)})
+	writeJSON(r.Context(), w, http.StatusOK, moderationListJSON{Items: items, NextCursor: nullable(page.NextCursor)})
 }
 
 func (h *ModerationHandler) Get(w http.ResponseWriter, r *http.Request) {
@@ -85,11 +83,11 @@ func (h *ModerationHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Cache-Control", "no-store")
-	writeJSON(r.Context(), w, http.StatusOK, struct {
-		Listing     listingResponse `json:"listing"`
-		Revision    int64           `json:"revision"`
-		RequestedAt time.Time       `json:"requested_at"`
-	}{newListingResponse(item.Listing), item.Revision, item.RequestedAt})
+	writeJSON(r.Context(), w, http.StatusOK, moderationDetailJSON{
+		Listing:     newListingResponse(item.Listing),
+		Revision:    item.Revision,
+		RequestedAt: item.RequestedAt,
+	})
 }
 
 func (h *ModerationHandler) Decide(approve bool) http.HandlerFunc {
@@ -102,14 +100,9 @@ func (h *ModerationHandler) Decide(approve bool) http.HandlerFunc {
 			writeModerationError(w, r, domain.ErrListingNotFound)
 			return
 		}
-		var input struct {
-			Revision int64  `json:"revision"`
-			Reason   string `json:"reason"`
-		}
+		var input moderationDecision
 		r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
-		decoder := json.NewDecoder(r.Body)
-		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&input); err != nil || decoder.Decode(new(any)) != io.EOF {
+		if err := readSingleJSON(r.Body, &input); err != nil {
 			writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 			return
 		}

@@ -42,6 +42,15 @@ func TestCartHandler_RejectsTrailingData(t *testing.T) {
 	}
 }
 
+func TestCartHandler_RejectsInvalidUTF8(t *testing.T) {
+	h := NewCartHandler(NewMockCartUsecase(gomock.NewController(t)))
+	body := `{"listing_id":1,"extra":"` + "\xc3" + `"}`
+	rec := httptest.NewRecorder()
+	h.Add(rec, httptest.NewRequest(http.MethodPost, "/api/cart/items", strings.NewReader(body)))
+	require.Equal(t, http.StatusBadRequest, rec.Code)
+	require.JSONEq(t, `{"error":"invalid request body"}`, rec.Body.String())
+}
+
 func TestCartItem_DeletedHasOnlyReason(t *testing.T) {
 	item := newCartItem(domain.CartEntry{ListingID: 5, Title: "x", Status: domain.ListingDeleted})
 	body, err := json.Marshal(item)

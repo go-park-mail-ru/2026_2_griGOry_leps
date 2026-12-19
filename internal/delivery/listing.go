@@ -1,7 +1,6 @@
 package delivery
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -58,6 +57,7 @@ func (req listingRequest) fields() domain.ListingFields {
 	}
 }
 
+//easyjson:json
 type closeListingRequest struct {
 	Reason string `json:"reason"`
 }
@@ -75,6 +75,7 @@ type listingPhotoResponse struct {
 	IsMain   bool   `json:"is_main"`
 }
 
+//easyjson:json
 type uploadedPhotoResponse struct {
 	ID       int32  `json:"id"`
 	URL      string `json:"url"`
@@ -96,6 +97,7 @@ type sellerShortResponse struct {
 	CreatedAt    time.Time `json:"created_at"`
 }
 
+//easyjson:json
 type listingResponse struct {
 	Activity        *domain.ListingActivity     `json:"activity,omitempty"`
 	ViewsByDay      []domain.DailyViews         `json:"views_by_day"`
@@ -231,7 +233,7 @@ func (h *ListingHandler) Categories(w http.ResponseWriter, r *http.Request) {
 		writeError(r.Context(), w, http.StatusInternalServerError, "internal error")
 		return
 	}
-	writeJSON(r.Context(), w, http.StatusOK, newCategoryNodes(nodes))
+	writeJSON(r.Context(), w, http.StatusOK, categoryListJSON(newCategoryNodes(nodes)))
 }
 
 func (h *ListingHandler) Get(w http.ResponseWriter, r *http.Request) {
@@ -324,7 +326,7 @@ func (h *ListingHandler) Close(w http.ResponseWriter, r *http.Request) {
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 	var req closeListingRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return
 	}
@@ -370,7 +372,7 @@ func decodeListingRequest(w http.ResponseWriter, r *http.Request) (listingReques
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req listingRequest
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+	if err := readJSON(r.Body, &req); err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return listingRequest{}, false
 	}
@@ -402,8 +404,10 @@ func writeListingError(w http.ResponseWriter, r *http.Request, op string, err er
 	case errors.Is(err, domain.ErrForbidden):
 		writeError(ctx, w, http.StatusForbidden, err.Error())
 	case errors.As(err, &orderErr):
-		writeJSON(ctx, w, http.StatusConflict, map[string]any{
-			"error": err.Error(), "order_id": orderErr.OrderID, "order_number": orderErr.OrderNumber,
+		writeJSON(ctx, w, http.StatusConflict, orderConflictJSON{
+			Error:       err.Error(),
+			OrderID:     orderErr.OrderID,
+			OrderNumber: orderErr.OrderNumber,
 		})
 	case errors.Is(err, domain.ErrListingSold),
 		errors.Is(err, domain.ErrListingNotDraft),

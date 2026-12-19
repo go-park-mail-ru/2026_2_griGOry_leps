@@ -21,7 +21,7 @@ func (h *CityHandler) Search(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	resp := make([]cityResponse, 0, len(cities))
+	resp := make(cityListJSON, 0, len(cities))
 	for _, c := range cities {
 		resp = append(resp, cityResponse{ID: c.ID, Name: c.Name})
 	}

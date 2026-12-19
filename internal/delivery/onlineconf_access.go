@@ -38,5 +38,5 @@ func (h *OnlineConfAccessHandler) RequireAdmin(next http.Handler) http.Handler {
 }
 
 func (h *OnlineConfAccessHandler) Me(w http.ResponseWriter, r *http.Request) {
-	writeJSON(r.Context(), w, http.StatusOK, map[string]int32{"user_id": userIDFromContext(r.Context())})
+	writeJSON(r.Context(), w, http.StatusOK, userIDJSON{UserID: userIDFromContext(r.Context())})
 }
