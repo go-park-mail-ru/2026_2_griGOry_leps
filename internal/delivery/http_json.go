@@ -13,6 +13,11 @@ import (
 type stringResponse map[string]string
 
 //easyjson:json
+type suggestionsResponse struct {
+	Items []string `json:"items"`
+}
+
+//easyjson:json
 type authUserJSON struct {
 	ID            int32  `json:"id"`
 	Email         string `json:"email"`
@@ -197,4 +202,50 @@ type onlineconfErrorDetail struct {
 //easyjson:json
 type onlineconfErrorJSON struct {
 	Error onlineconfErrorDetail `json:"error"`
+}
+
+//easyjson:json
+type autoReplyRequest struct {
+	Enabled *bool   `json:"enabled"`
+	Text    *string `json:"text"`
+}
+
+//easyjson:json
+type chatSendRequest struct {
+	Text string `json:"text"`
+}
+
+//easyjson:json
+type chatReadRequest struct {
+	Through int32 `json:"through_message_id"`
+}
+
+//easyjson:json
+type autoReplyResponse domain.SellerAutoReply
+
+//easyjson:json
+type chatSentResponse domain.ChatSent
+
+//easyjson:json
+type chatPageResponse struct {
+	Items      []chatResponse `json:"items"`
+	NextBefore int32          `json:"next_before"`
+}
+
+//easyjson:json
+type chatHistoryResponse struct {
+	Chat    chatResponse         `json:"chat"`
+	Items   []domain.ChatMessage `json:"items"`
+	HasMore bool                 `json:"has_more"`
+}
+
+type chatListingResponse struct {
+	domain.ChatListing
+	Price *string `json:"price"`
+}
+
+//easyjson:json
+type chatResponse struct {
+	domain.Chat
+	Listing chatListingResponse `json:"listing"`
 }

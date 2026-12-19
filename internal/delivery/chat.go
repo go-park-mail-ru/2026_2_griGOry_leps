@@ -8,6 +8,7 @@ import (
 	"strconv"
 
 	"github.com/gorilla/mux"
+	"github.com/mailru/easyjson"
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 )
@@ -29,15 +30,12 @@ func NewChatHandler(chats chatUsecase) *ChatHandler { return &ChatHandler{chats:
 func (h *ChatHandler) AutoReply(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	reply, err := h.chats.AutoReply(ctx, userIDFromContext(ctx))
-	writeChat(w, r, reply, err)
+	writeChat(w, r, autoReplyResponse(reply), err)
 }
 
 func (h *ChatHandler) SaveAutoReply(w http.ResponseWriter, r *http.Request) {
 	r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
-	var input struct {
-		Enabled *bool   `json:"enabled"`
-		Text    *string `json:"text"`
-	}
+	var input autoReplyRequest
 	if !decodeJSONBody(w, r, &input) {
 		return
 	}
@@ -49,7 +47,7 @@ func (h *ChatHandler) SaveAutoReply(w http.ResponseWriter, r *http.Request) {
 	reply, err := h.chats.SaveAutoReply(ctx, userIDFromContext(ctx), domain.SellerAutoReply{
 		Enabled: *input.Enabled, Text: *input.Text,
 	})
-	writeChat(w, r, reply, err)
+	writeChat(w, r, autoReplyResponse(reply), err)
 }
 
 func (h *ChatHandler) List(w http.ResponseWriter, r *http.Request) {
@@ -63,10 +61,7 @@ func (h *ChatHandler) List(w http.ResponseWriter, r *http.Request) {
 	for _, chat := range page.Items {
 		items = append(items, presentChat(chat))
 	}
-	writeChat(w, r, struct {
-		Items      []chatResponse `json:"items"`
-		NextBefore int32          `json:"next_before"`
-	}{items, page.NextBefore}, err)
+	writeChat(w, r, chatPageResponse{Items: items, NextBefore: page.NextBefore}, err)
 }
 
 func (h *ChatHandler) ByListing(w http.ResponseWriter, r *http.Request) {
@@ -91,10 +86,9 @@ func (h *ChatHandler) History(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx := r.Context()
 	history, err := h.chats.History(ctx, userIDFromContext(ctx), id, before, after)
-	writeChat(w, r, struct {
-		domain.ChatHistory
-		Chat chatResponse `json:"chat"`
-	}{history, presentChat(history.Chat)}, err)
+	writeChat(w, r, chatHistoryResponse{
+		Chat: presentChat(history.Chat), Items: history.Items, HasMore: history.HasMore,
+	}, err)
 }
 
 func (h *ChatHandler) Send(first bool) http.HandlerFunc {
@@ -108,15 +102,13 @@ func (h *ChatHandler) Send(first bool) http.HandlerFunc {
 			return
 		}
 		r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
-		var input struct {
-			Text string `json:"text"`
-		}
+		var input chatSendRequest
 		if !decodeJSONBody(w, r, &input) {
 			return
 		}
 		ctx := r.Context()
 		result, err := h.chats.Send(ctx, userIDFromContext(ctx), id, first, r.Header.Get(idempotencyHeader), input.Text)
-		writeChat(w, r, result, err)
+		writeChat(w, r, chatSentResponse(result), err)
 	}
 }
 
@@ -126,9 +118,7 @@ func (h *ChatHandler) MarkRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	r.Body = http.MaxBytesReader(w, r.Body, 1024)
-	var input struct {
-		Through int32 `json:"through_message_id"`
-	}
+	var input chatReadRequest
 	if !decodeJSONBody(w, r, &input) {
 		return
 	}
@@ -172,16 +162,6 @@ func privateChat(next http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-type chatListingResponse struct {
-	domain.ChatListing
-	Price *string `json:"price"`
-}
-
-type chatResponse struct {
-	domain.Chat
-	Listing chatListingResponse `json:"listing"`
-}
-
 func presentChat(chat domain.Chat) chatResponse {
 	listing := chatListingResponse{ChatListing: chat.Listing}
 	if chat.Listing.Price != nil {
@@ -190,7 +170,7 @@ func presentChat(chat domain.Chat) chatResponse {
 	return chatResponse{Chat: chat, Listing: listing}
 }
 
-func writeChat(w http.ResponseWriter, r *http.Request, value any, err error) {
+func writeChat(w http.ResponseWriter, r *http.Request, value easyjson.Marshaler, err error) {
 	ctx := r.Context()
 	switch {
 	case err == nil:

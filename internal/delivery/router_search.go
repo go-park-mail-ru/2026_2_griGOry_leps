@@ -185,6 +185,6 @@ func suggestTitles(titles TitleSuggester) http.HandlerFunc {
 			items = append(items, result...)
 		}
 
-		writeJSON(r.Context(), w, http.StatusOK, map[string][]string{"items": items})
+		writeJSON(r.Context(), w, http.StatusOK, suggestionsResponse{Items: items})
 	}
 }
