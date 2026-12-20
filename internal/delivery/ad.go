@@ -72,7 +72,13 @@ func (h *AdHandler) List(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	writeJSON(r.Context(), w, http.StatusOK, publicAdPageResponse(page))
+	response := publicAdPageResponse(page)
+	if viewerID := userIDFromContext(r.Context()); viewerID != 0 {
+		for i, ad := range page.Items {
+			response.Items[i].Promoted = ad.Promoted && ad.UserID == viewerID
+		}
+	}
+	writeJSON(r.Context(), w, http.StatusOK, response)
 }
 
 func parseAdListParams(rawQuery string) (domain.ListAdsParams, error) {

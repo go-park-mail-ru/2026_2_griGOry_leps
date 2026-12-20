@@ -21,6 +21,7 @@ func NewAdsRouter(
 	favoritesHandler *FavoritesHandler,
 	chatHandler *ChatHandler,
 	cardEventHandler *CardEventHandler,
+	promotions PromotionUsecase,
 ) http.Handler {
 	r := newAPIRouter()
 	r.Use(csrfHandler.Middleware)
@@ -72,6 +73,11 @@ func NewAdsRouter(
 	r.Handle(listingPath, auth(listingHandler.Update)).Methods(http.MethodPatch)
 	r.Handle(listingPath, auth(listingHandler.Delete)).Methods(http.MethodDelete)
 	r.Handle(listingPath+"/close", auth(listingHandler.Close)).Methods(http.MethodPost)
+
+	r.HandleFunc("/api/listings/promotion/plans", promotionPlans).Methods(http.MethodGet)
+	const promotionPath = listingPath + "/promotion/payments"
+	r.Handle(promotionPath, auth(promotionPayment(promotions))).Methods(http.MethodPost)
+	r.Handle(promotionPath+"/{payment_id:[0-9]+}/confirm", auth(promotionPayment(promotions))).Methods(http.MethodPost)
 
 	chatAuth := func(h http.HandlerFunc) http.Handler {
 		return privateChat(session.RequireAuth(h).ServeHTTP)

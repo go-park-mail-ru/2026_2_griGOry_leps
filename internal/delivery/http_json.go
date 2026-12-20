@@ -13,6 +13,12 @@ import (
 type stringResponse map[string]string
 
 //easyjson:json
+type promotionPaymentResponse domain.PromotionPayment
+
+//easyjson:json
+type promotionPlansResponse []domain.PromotionPlan
+
+//easyjson:json
 type suggestionsResponse struct {
 	Items []string `json:"items"`
 }
@@ -71,6 +77,7 @@ type cityListJSON []cityResponse
 type categoryListJSON []categoryNodeResponse
 
 type adCardJSON struct {
+	Promoted    bool      `json:"promoted,omitempty"`
 	ID          int32     `json:"id"`
 	Title       string    `json:"title"`
 	Price       *string   `json:"price"`

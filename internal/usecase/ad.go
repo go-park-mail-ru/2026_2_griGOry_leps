@@ -82,12 +82,17 @@ func (uc *AdUsecase) List(ctx context.Context, p domain.ListAdsParams) (domain.A
 	if f.Sort == domain.AdSortNewest && len(items) == f.Limit {
 		last := items[len(items)-1]
 		page.NextCursor = encodeAdCursor(last.CreatedAt, last.ID)
-		if f.FeedAt != nil {
+		if last.Promoted {
+			page.NextCursor = "p:" + page.NextCursor
+		}
+		if f.Personalized {
 			page.NextCursor = fmt.Sprintf("f.%d.%d.%s",
 				f.FeedAt.UnixMicro(),
 				last.FeedScore,
 				page.NextCursor,
 			)
+		} else if !last.FeedAt.IsZero() {
+			page.NextCursor += "." + strconv.FormatInt(last.FeedAt.UnixMicro(), 10)
 		}
 	}
 	return page, nil
@@ -108,6 +113,7 @@ func applyAdCursor(f *domain.AdFilter, p domain.ListAdsParams) error {
 
 	if cursor == "" {
 		if home {
+			f.Personalized = true
 			f.FeedAt = new(time.Time)
 		}
 		return nil
@@ -133,7 +139,18 @@ func applyAdCursor(f *domain.AdFilter, p domain.ListAdsParams) error {
 		}
 
 		at := time.UnixMicro(micros).UTC()
+		f.Personalized = true
 		f.FeedAt, f.CursorScore, cursor = &at, score, parts[3]
+	} else if position, snapshot, ok := strings.Cut(cursor, "."); ok {
+		micros, err := strconv.ParseInt(snapshot, 10, 64)
+		if err != nil || micros <= 0 {
+			return domain.ErrInvalidCursor
+		}
+		at := time.UnixMicro(micros).UTC()
+		f.FeedAt, cursor = &at, position
+	}
+	if f.FeedAt != nil {
+		cursor, f.CursorPromoted = strings.CutPrefix(cursor, "p:")
 	}
 
 	cursorTime, cursorID, err := parseAdCursor(cursor)

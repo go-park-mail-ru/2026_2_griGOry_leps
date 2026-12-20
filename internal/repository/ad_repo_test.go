@@ -235,15 +235,25 @@ func adMockRows(ads ...domain.Ad) *sqlmock.Rows {
 }
 
 func cardMockRows(withViews bool, ads ...domain.Ad) *sqlmock.Rows {
+	return mockCards(withViews, false, ads...)
+}
+
+func mockCards(withViews, feed bool, ads ...domain.Ad) *sqlmock.Rows {
 	columns := []string{"id", "user", "category", "title", "description", "price", "city", "delivery", "free", "image", "status", "reason", "created", "updated", "rejection_reason"}
 	if withViews {
 		columns = append(columns, "views_count")
+	}
+	if feed {
+		columns = append(columns, "feed_at", "promoted")
 	}
 	rows := sqlmock.NewRows(columns)
 	for _, ad := range ads {
 		values := []driver.Value{ad.ID, ad.UserID, ad.CategoryID, ad.Title, ad.Description, ad.Price, ad.City, ad.HasDelivery, ad.IsFree, ad.ImageURL, ad.Status, ad.CloseReason, ad.CreatedAt, ad.UpdatedAt, ad.RejectionReason}
 		if withViews {
 			values = append(values, ad.ViewsCount)
+		}
+		if feed {
+			values = append(values, ad.FeedAt, ad.Promoted)
 		}
 		rows.AddRow(values...)
 	}
@@ -258,6 +268,6 @@ func expectAdList(mock sqlmock.Sqlmock, f domain.AdFilter, total int, ads ...dom
 	args := []driver.Value{f.Query, f.CategoryID, f.City, f.PriceMin, f.PriceMax, f.HasDelivery, f.CategoryIDs}
 	mock.ExpectBegin()
 	mock.ExpectQuery(countAdsQuery).WithArgs(args...).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(total))
-	mock.ExpectQuery(listAdsQuery).WithArgs(append(args, f.CursorTime, f.CursorID, sort, f.Limit, f.Offset)...).WillReturnRows(adMockRows(ads...)).RowsWillBeClosed()
+	mock.ExpectQuery(listAdsQuery).WithArgs(append(args, f.CursorTime, f.CursorID, sort, f.Limit, f.Offset, f.FeedAt, f.CursorPromoted)...).WillReturnRows(mockCards(false, true, ads...)).RowsWillBeClosed()
 	mock.ExpectCommit()
 }

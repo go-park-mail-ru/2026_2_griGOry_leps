@@ -99,6 +99,7 @@ type sellerShortResponse struct {
 
 //easyjson:json
 type listingResponse struct {
+	PromotedUntil   *time.Time                  `json:"promoted_until,omitempty"`
 	Activity        *domain.ListingActivity     `json:"activity,omitempty"`
 	ViewsByDay      []domain.DailyViews         `json:"views_by_day"`
 	ViewsCount      int64                       `json:"views_count"`
@@ -163,6 +164,7 @@ func newListingResponse(l domain.Listing) listingResponse {
 
 	if l.IsOwner {
 		resp.Activity = &l.Activity
+		resp.PromotedUntil = l.PromotedUntil
 	}
 	resp.ViewsByDay = l.ViewsByDay
 	if resp.ViewsByDay == nil {

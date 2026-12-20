@@ -37,11 +37,19 @@ const adFilter = `
 const countAdsQuery = categoryBranch + `SELECT count(*) FROM ad a` + adFilter
 
 const listAdsQuery = categoryBranch + `
- SELECT ` + adCardColumns + `
- FROM ad a
+, promoted AS (
+ SELECT DISTINCT ad_id FROM listing_promotion
+ WHERE $10::text='newest'
+ AND paid_at <= COALESCE($13::timestamptz,now())
+ AND expires_at > COALESCE($13::timestamptz,now())
+ AND (cancelled_at IS NULL OR cancelled_at > COALESCE($13::timestamptz,now()))
+ )
+ SELECT ` + adCardColumns + `, COALESCE($13::timestamptz,now()), p.ad_id IS NOT NULL
+ FROM ad a LEFT JOIN promoted p ON p.ad_id=a.id
 ` + adMainImageJoin + adFilter + `
- AND ($8::timestamptz IS NULL OR (COALESCE(a.published_at,a.created_at),a.id) < ($8::timestamptz,$9::integer))
- ORDER BY
+ AND ($8::timestamptz IS NULL OR (p.ad_id IS NOT NULL,COALESCE(a.published_at,a.created_at),a.id)
+      < ($14::boolean,$8::timestamptz,$9::integer))
+ ORDER BY (p.ad_id IS NOT NULL) DESC,
  CASE WHEN $10::text='price_asc' THEN a.price END ASC,
  CASE WHEN $10::text='price_desc' THEN a.price END DESC,
  CASE WHEN $10::text='newest' THEN COALESCE(a.published_at,a.created_at) END DESC,
