@@ -2,8 +2,11 @@ package usecase
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
+	"encoding/binary"
 	"errors"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/draw"
@@ -16,6 +19,99 @@ import (
 
 	"github.com/go-park-mail-ru/2026_2_griGOry_leps/internal/domain"
 )
+
+func TestListingPhotoKeepsSmallerJPEGWithoutTransforms(t *testing.T) {
+	source := image.NewRGBA(image.Rect(0, 0, 128, 96))
+	for y := range 96 {
+		for x := range 128 {
+			source.SetRGBA(x, y, color.RGBA{R: uint8(x*97 + y*83), G: uint8(x*53 + y*71), B: uint8(x*11 + y*127), A: 255})
+		}
+	}
+	input, err := encodeListingPhoto(source, ".jpg", 20)
+	require.NoError(t, err)
+	decoded, err := jpeg.Decode(bytes.NewReader(input))
+	require.NoError(t, err)
+	reencoded, err := encodeListingPhoto(decoded, ".jpg", listingPhotoQuality)
+	require.NoError(t, err)
+	require.Greater(t, len(reencoded), len(input))
+
+	files, err := prepareListingPhoto(input)
+	require.NoError(t, err)
+	require.Equal(t, input, files.full)
+	require.Empty(t, files.thumbnail)
+}
+
+func TestListingPhotoPreservesSplitJPEGProfile(t *testing.T) {
+	const profileID = "ICC_PROFILE\x00"
+
+	input := listingPhotoJPEG(t)
+	profile := testRGBProfile()
+	makeSegment := func(sequence byte, data []byte) []byte {
+		segment := []byte{0xff, 0xe2}
+		segment = binary.BigEndian.AppendUint16(segment, uint16(2+len(profileID)+2+len(data)))
+		segment = append(segment, profileID...)
+		segment = append(segment, sequence, 2)
+		return append(segment, data...)
+	}
+	first := makeSegment(1, profile[:128])
+	second := makeSegment(2, profile[128:])
+	input = bytes.Join([][]byte{input[:2], first, second, input[2:]}, nil)
+	files, err := prepareListingPhoto(input)
+	require.NoError(t, err)
+
+	for _, file := range []struct {
+		data []byte
+		size image.Rectangle
+	}{
+		{files.full, image.Rect(0, 0, 1920, 1200)},
+		{files.thumbnail, image.Rect(0, 0, 640, 400)},
+	} {
+		decoded, err := jpeg.Decode(bytes.NewReader(file.data))
+		require.NoError(t, err)
+		require.Equal(t, file.size, decoded.Bounds())
+		require.True(t, bytes.Contains(file.data, first))
+		require.True(t, bytes.Contains(file.data, second))
+	}
+}
+
+func TestListingPhotoPreservesPNGProfile(t *testing.T) {
+	source := image.NewNRGBA(image.Rect(0, 0, 2000, 800))
+	draw.Draw(source, source.Bounds(), image.NewUniform(color.NRGBA{G: 200, A: 180}), image.Point{}, draw.Src)
+	input, err := encodeListingPhoto(source, ".png", listingPhotoQuality)
+	require.NoError(t, err)
+
+	var data bytes.Buffer
+	data.WriteString("Test RGB profile\x00\x00")
+	compressed := zlib.NewWriter(&data)
+	_, err = compressed.Write(testRGBProfile())
+	require.NoError(t, err)
+	require.NoError(t, compressed.Close())
+	var chunk []byte
+	chunk = binary.BigEndian.AppendUint32(chunk, uint32(data.Len()))
+	chunk = append(chunk, "iCCP"...)
+	chunk = append(chunk, data.Bytes()...)
+	chunk = binary.BigEndian.AppendUint32(chunk, crc32.ChecksumIEEE(chunk[4:]))
+	input = bytes.Join([][]byte{input[:pngHeaderEnd], chunk, input[pngHeaderEnd:]}, nil)
+	files, err := prepareListingPhoto(input)
+	require.NoError(t, err)
+
+	for _, file := range [][]byte{files.full, files.thumbnail} {
+		decoded, format, err := image.Decode(bytes.NewReader(file))
+		require.NoError(t, err)
+		require.Equal(t, "png", format)
+		require.True(t, bytes.Contains(file, chunk))
+		require.Equal(t, color.NRGBA{G: 200, A: 180}, color.NRGBAModel.Convert(decoded.At(1, 1)))
+	}
+}
+
+func testRGBProfile() []byte {
+	// Minimal profile header and empty tag table for testing embedded metadata.
+	profile := make([]byte, 132)
+	binary.BigEndian.PutUint32(profile, uint32(len(profile)))
+	copy(profile[16:20], "RGB ")
+	copy(profile[36:40], "acsp")
+	return profile
+}
 
 func TestListingPhotoRotatesAndResizesPhoneJPEG(t *testing.T) {
 	input := listingPhotoJPEG(t)

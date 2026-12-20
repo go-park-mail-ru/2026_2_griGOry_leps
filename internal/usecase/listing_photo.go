@@ -36,6 +36,11 @@ func prepareListingPhoto(data []byte) (listingPhotoFiles, error) {
 	if err != nil {
 		return listingPhotoFiles{}, domain.ErrInvalidImage
 	}
+	files := listingPhotoFiles{extension: ext, full: data}
+	colorMetadata, canReencode := readListingPhotoColor(data, ext, img)
+	if !canReencode {
+		return files, nil
+	}
 
 	format := imagemeta.JPEG
 	if ext == ".png" {
@@ -55,15 +60,18 @@ func prepareListingPhoto(data []byte) (listingPhotoFiles, error) {
 			return nil
 		},
 	})
+	bounds := img.Bounds()
+	transformed := max(bounds.Dx(), bounds.Dy()) > listingPhotoMaxSide || (orientation >= 2 && orientation <= 8)
 	img = orientListingPhoto(fitListingPhoto(img, listingPhotoMaxSide), orientation)
-	files := listingPhotoFiles{extension: ext}
-	if meta.ImageConfig.FrameCount > 1 {
-		// Keep animated PNGs intact; the preview uses the decoded still image.
-		files.full = data
-	} else {
-		files.full, err = encodeListingPhoto(img, ext, listingPhotoQuality)
+	// Keep animated PNGs intact; the preview uses the decoded still image.
+	if meta.ImageConfig.FrameCount <= 1 {
+		full, err := encodeListingPhoto(img, ext, listingPhotoQuality)
 		if err != nil {
 			return listingPhotoFiles{}, fmt.Errorf("encode listing photo: %w", err)
+		}
+		full = colorMetadata.apply(full)
+		if transformed || len(full) < len(data) {
+			files.full = full
 		}
 	}
 
@@ -72,6 +80,7 @@ func prepareListingPhoto(data []byte) (listingPhotoFiles, error) {
 		if err != nil {
 			return listingPhotoFiles{}, fmt.Errorf("encode listing thumbnail: %w", err)
 		}
+		preview = colorMetadata.apply(preview)
 		if len(preview) < len(files.full) {
 			files.thumbnail = preview
 		}
@@ -89,7 +98,7 @@ func fitListingPhoto(src image.Image, maxSide int) image.Image {
 	scale := float64(maxSide) / float64(longest)
 	width = max(1, int(float64(width)*scale+0.5))
 	height = max(1, int(float64(height)*scale+0.5))
-	dst := image.NewNRGBA(image.Rect(0, 0, width, height))
+	dst := newPhotoCanvas(src, image.Rect(0, 0, width, height))
 	draw.ApproxBiLinear.Scale(dst, dst.Bounds(), src, bounds, draw.Src, nil)
 	return dst
 }
@@ -120,7 +129,7 @@ func orientListingPhoto(src image.Image, orientation uint16) image.Image {
 	if orientation >= 5 {
 		width, height = height, width
 	}
-	dst := image.NewNRGBA(image.Rect(0, 0, width, height))
+	dst := newPhotoCanvas(src, image.Rect(0, 0, width, height))
 	draw.NearestNeighbor.Transform(dst, transform, src, bounds, draw.Src, nil)
 	return dst
 }
@@ -133,4 +142,17 @@ func encodeListingPhoto(img image.Image, ext string, quality int) ([]byte, error
 	}
 	err := jpeg.Encode(&out, img, &jpeg.Options{Quality: quality})
 	return out.Bytes(), err
+}
+
+func newPhotoCanvas(src image.Image, bounds image.Rectangle) draw.Image {
+	switch src.(type) {
+	case *image.Gray:
+		return image.NewGray(bounds)
+	case *image.Gray16:
+		return image.NewGray16(bounds)
+	case *image.NRGBA64, *image.RGBA64:
+		return image.NewNRGBA64(bounds)
+	default:
+		return image.NewNRGBA(bounds)
+	}
 }
