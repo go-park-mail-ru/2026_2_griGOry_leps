@@ -45,4 +45,6 @@ message SearchCard {
   bool has_delivery = 7;
   int32 category_id = 8;
   int64 published_unix_micros = 9;
+  optional double latitude = 10;
+  optional double longitude = 11;
 }

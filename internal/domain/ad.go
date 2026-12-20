@@ -12,6 +12,7 @@ const (
 )
 
 type Ad struct {
+	Location        Coordinates
 	FeedAt          time.Time
 	Promoted        bool
 	FeedScore       int64

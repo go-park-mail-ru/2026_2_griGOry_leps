@@ -77,16 +77,17 @@ type cityListJSON []cityResponse
 type categoryListJSON []categoryNodeResponse
 
 type adCardJSON struct {
-	Promoted    bool      `json:"promoted,omitempty"`
-	ID          int32     `json:"id"`
-	Title       string    `json:"title"`
-	Price       *string   `json:"price"`
-	IsFree      bool      `json:"is_free"`
-	ImageURL    *string   `json:"image_url"`
-	City        string    `json:"city"`
-	HasDelivery bool      `json:"has_delivery"`
-	CategoryID  int32     `json:"category_id"`
-	CreatedAt   time.Time `json:"created_at"`
+	MapPoint    *mapPointJSON `json:"map_point,omitempty"`
+	Promoted    bool          `json:"promoted,omitempty"`
+	ID          int32         `json:"id"`
+	Title       string        `json:"title"`
+	Price       *string       `json:"price"`
+	IsFree      bool          `json:"is_free"`
+	ImageURL    *string       `json:"image_url"`
+	City        string        `json:"city"`
+	HasDelivery bool          `json:"has_delivery"`
+	CategoryID  int32         `json:"category_id"`
+	CreatedAt   time.Time     `json:"created_at"`
 }
 
 type myAdCardJSON struct {

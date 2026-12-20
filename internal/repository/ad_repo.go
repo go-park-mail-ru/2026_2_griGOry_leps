@@ -102,7 +102,7 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 			}
 
 			ads, err = scanAdsWithFields(rows, func(ad *domain.Ad) []any {
-				return append(adCardFields(ad), &ad.FeedScore, &ad.Promoted)
+				return append(adCardFields(ad), &ad.FeedScore, &ad.Promoted, &ad.Location.Lat, &ad.Location.Lon)
 			})
 
 			return err
@@ -121,7 +121,9 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 		if err != nil {
 			return fmt.Errorf("list ads: %w", err)
 		}
-		ads, err = scanAdsWithFields(rows, func(ad *domain.Ad) []any { return append(adCardFields(ad), &ad.FeedAt, &ad.Promoted) })
+		ads, err = scanAdsWithFields(rows, func(ad *domain.Ad) []any {
+			return append(adCardFields(ad), &ad.FeedAt, &ad.Promoted, &ad.Location.Lat, &ad.Location.Lon)
+		})
 		return err
 	})
 	if err != nil {

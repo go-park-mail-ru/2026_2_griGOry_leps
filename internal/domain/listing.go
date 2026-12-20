@@ -32,6 +32,7 @@ var (
 	ErrTooManyPhotos      = errors.New("at most 10 photos are allowed")
 	ErrDescriptionTooLong = errors.New("description must be at most 3000 characters")
 	ErrInvalidCondition   = errors.New("invalid condition")
+	ErrInvalidLocation    = errors.New("invalid location")
 	ErrAddressRequired    = errors.New("address is required")
 	ErrAddressTooLong     = errors.New("address must be at most 255 characters")
 )
@@ -51,6 +52,16 @@ func (o *Optional[T]) UnmarshalJSON(data []byte) error {
 	return json.Unmarshal(data, &o.Value)
 }
 
+type Coordinates struct {
+	Lat *float64 `json:"lat"`
+	Lon *float64 `json:"lon"`
+}
+
+func (p Coordinates) Valid() bool {
+	return p.Lat != nil && p.Lon != nil &&
+		*p.Lat >= -90 && *p.Lat <= 90 && *p.Lon >= -180 && *p.Lon <= 180
+}
+
 type ListingFields struct {
 	CategoryID   Optional[int32]
 	Title        *string
@@ -61,6 +72,7 @@ type ListingFields struct {
 	IsNegotiable *bool
 	Condition    Optional[string]
 	Address      Optional[string]
+	Location     Optional[Coordinates]
 	HasDelivery  *bool
 }
 
@@ -76,6 +88,7 @@ type ListingState struct {
 	IsNegotiable bool
 	Condition    *string
 	Address      *string
+	Location     Coordinates
 	HasDelivery  bool
 	City         string
 }
@@ -149,6 +162,7 @@ type Listing struct {
 	Condition       *string
 	City            string
 	Address         *string
+	Location        Coordinates
 	HasDelivery     bool
 	Status          string
 	RejectionReason *string

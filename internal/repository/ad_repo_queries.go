@@ -44,7 +44,7 @@ const listAdsQuery = categoryBranch + `
  AND expires_at > COALESCE($13::timestamptz,now())
  AND (cancelled_at IS NULL OR cancelled_at > COALESCE($13::timestamptz,now()))
  )
- SELECT ` + adCardColumns + `, COALESCE($13::timestamptz,now()), p.ad_id IS NOT NULL
+ SELECT ` + adCardColumns + `, COALESCE($13::timestamptz,now()), p.ad_id IS NOT NULL, a.latitude, a.longitude
  FROM ad a LEFT JOIN promoted p ON p.ad_id=a.id
 ` + adMainImageJoin + adFilter + `
  AND ($8::timestamptz IS NULL OR (p.ad_id IS NOT NULL,COALESCE(a.published_at,a.created_at),a.id)

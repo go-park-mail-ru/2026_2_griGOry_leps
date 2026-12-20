@@ -28,7 +28,7 @@ const getListingQuery = `
            ) END,
            a.id, a.user_id, a.category_id, COALESCE(c.name, ''), COALESCE(cp.path, ''),
            a.title, COALESCE(a.description, ''), a.price, a.is_free, a.is_negotiable, a.condition,
-           COALESCE(a.city, ''), a.address, a.has_delivery, a.status, a.close_reason, a.rejection_reason,
+           COALESCE(a.city, ''), a.address, a.latitude, a.longitude, a.has_delivery, a.status, a.close_reason, a.rejection_reason,
            a.published_at, a.created_at, a.updated_at,
            COALESCE(r.rating, 0), COALESCE(r.reviews_count, 0),
            EXISTS (
@@ -106,7 +106,7 @@ const listingPhotosQuery = `
 
 const getListingStateForUpdateQuery = `
     SELECT user_id, status, category_id, title, COALESCE(description, ''), price,
-           is_free, is_negotiable, condition, address, has_delivery
+           is_free, is_negotiable, condition, address, has_delivery, latitude, longitude
     FROM ad
     WHERE id = $1
     FOR UPDATE
@@ -114,8 +114,8 @@ const getListingStateForUpdateQuery = `
 
 const createListingQuery = `
     INSERT INTO ad (user_id, status, category_id, title, description, price,
-                    is_free, is_negotiable, condition, address, has_delivery, city)
-    VALUES ($1, $2, $3, $4, NULLIF($5, ''), $6, $7, $8, $9, $10, $11, NULLIF($12, ''))
+                    is_free, is_negotiable, condition, address, has_delivery, city, latitude, longitude)
+    VALUES ($1, $2, $3, $4, NULLIF($5, ''), $6, $7, $8, $9, $10, $11, NULLIF($12, ''), $13, $14)
     RETURNING id
 `
 
@@ -123,6 +123,7 @@ const updateListingQuery = `
     UPDATE ad
     SET status = $2, category_id = $3, title = $4, description = NULLIF($5, ''), price = $6,
         is_free = $7, is_negotiable = $8, condition = $9, address = $10, has_delivery = $11,
+        latitude = $12, longitude = $13,
         published_at = CASE WHEN status = 'closed' THEN NULL ELSE published_at END
     WHERE id = $1
 `

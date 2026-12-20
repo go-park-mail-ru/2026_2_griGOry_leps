@@ -35,7 +35,7 @@ func (r *ListingRepository) Get(ctx context.Context, id, viewerID int32) (domain
 		&l.ViewsCount, &daysJSON, &l.Activity.Favorites, &l.Activity.Contacts, &l.Activity.Carts,
 		&l.PromotedUntil, &l.ID, &l.Seller.ID, &categoryID, &catName, &catPath,
 		&l.Title, &l.Description, &l.Price, &l.IsFree, &l.IsNegotiable, &l.Condition,
-		&l.City, &l.Address, &l.HasDelivery, &l.Status, &l.CloseReason, &l.RejectionReason,
+		&l.City, &l.Address, &l.Location.Lat, &l.Location.Lon, &l.HasDelivery, &l.Status, &l.CloseReason, &l.RejectionReason,
 		&l.PublishedAt, &l.CreatedAt, &l.UpdatedAt,
 		&l.Seller.Rating, &l.Seller.ReviewsCount,
 		&l.InCart, &photosJSON, &priceHistoryJSON,
@@ -92,7 +92,7 @@ func (r *ListingRepository) GetStateForUpdate(ctx context.Context, id int32) (do
 	var s domain.ListingState
 	err := db.QueryRowContext(ctx, getListingStateForUpdateQuery, id).Scan(
 		&s.UserID, &s.Status, &s.CategoryID, &s.Title, &s.Description, &s.Price,
-		&s.IsFree, &s.IsNegotiable, &s.Condition, &s.Address, &s.HasDelivery,
+		&s.IsFree, &s.IsNegotiable, &s.Condition, &s.Address, &s.HasDelivery, &s.Location.Lat, &s.Location.Lon,
 	)
 	if errors.Is(err, sql.ErrNoRows) {
 		return domain.ListingState{}, domain.ErrListingNotFound
@@ -121,7 +121,7 @@ func (r *ListingRepository) Create(ctx context.Context, s domain.ListingState) (
 	var id int32
 	err := conn(ctx, r.db).QueryRowContext(ctx, createListingQuery,
 		s.UserID, s.Status, s.CategoryID, s.Title, s.Description, s.Price,
-		s.IsFree, s.IsNegotiable, s.Condition, s.Address, s.HasDelivery, s.City,
+		s.IsFree, s.IsNegotiable, s.Condition, s.Address, s.HasDelivery, s.City, s.Location.Lat, s.Location.Lon,
 	).Scan(&id)
 	if err != nil {
 		return 0, fmt.Errorf("create listing: %w", err)
@@ -132,7 +132,7 @@ func (r *ListingRepository) Create(ctx context.Context, s domain.ListingState) (
 func (r *ListingRepository) Update(ctx context.Context, id int32, s domain.ListingState) error {
 	_, err := conn(ctx, r.db).ExecContext(ctx, updateListingQuery, id,
 		s.Status, s.CategoryID, s.Title, s.Description, s.Price,
-		s.IsFree, s.IsNegotiable, s.Condition, s.Address, s.HasDelivery,
+		s.IsFree, s.IsNegotiable, s.Condition, s.Address, s.HasDelivery, s.Location.Lat, s.Location.Lon,
 	)
 	if err != nil {
 		return fmt.Errorf("update listing: %w", err)

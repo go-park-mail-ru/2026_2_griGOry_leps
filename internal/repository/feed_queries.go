@@ -81,7 +81,7 @@ const listFeedQuery = `
   ORDER BY promoted DESC,score DESC,published DESC,id DESC
   LIMIT $6 OFFSET $7
  )
- SELECT ` + adCardColumns + `, p.score, p.promoted
+ SELECT ` + adCardColumns + `, p.score, p.promoted, a.latitude, a.longitude
  FROM page p JOIN ad a ON a.id=p.id
  ` + adMainImageJoin + `
  ORDER BY p.promoted DESC,p.score DESC,p.published DESC,p.id DESC
