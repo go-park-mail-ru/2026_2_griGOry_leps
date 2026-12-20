@@ -174,7 +174,7 @@ func newListingResponse(l domain.Listing) listingResponse {
 		resp.Category = &listingCategoryResponse{ID: l.Category.ID, Name: l.Category.Name, Path: l.Category.Path}
 	}
 	for i, p := range l.Photos {
-		resp.Photos = append(resp.Photos, listingPhotoResponse{ID: p.ID, URL: p.URL, ThumbURL: p.URL, IsMain: i == 0})
+		resp.Photos = append(resp.Photos, listingPhotoResponse{ID: p.ID, URL: p.URL, ThumbURL: domain.ListingPhotoThumbnailURL(p.URL), IsMain: i == 0})
 	}
 	if l.Price != nil {
 		price := formatPrice(*l.Price)
@@ -359,7 +359,7 @@ func (h *ListingHandler) UploadPhoto(w http.ResponseWriter, r *http.Request) {
 	photo, err := h.listings.UploadPhoto(r.Context(), userIDFromContext(r.Context()), data)
 	switch {
 	case err == nil:
-		writeJSON(r.Context(), w, http.StatusCreated, uploadedPhotoResponse{ID: photo.ID, URL: photo.URL, ThumbURL: photo.URL})
+		writeJSON(r.Context(), w, http.StatusCreated, uploadedPhotoResponse{ID: photo.ID, URL: photo.URL, ThumbURL: domain.ListingPhotoThumbnailURL(photo.URL)})
 	case errors.Is(err, domain.ErrUnsupportedImage):
 		writeError(r.Context(), w, http.StatusUnsupportedMediaType, err.Error())
 	case errors.Is(err, domain.ErrInvalidImage), errors.Is(err, domain.ErrImageTooLarge):

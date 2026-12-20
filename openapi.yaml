@@ -1240,7 +1240,12 @@ paths:
       operationId: uploadListingPhoto
       summary: Загрузить фото объявления
       description: |
-        Одно фото за запрос, до отправки формы. Фото, не привязанное к объявлению
+        Одно фото за запрос, до отправки формы. При обработке статичного фото учитываются
+        ориентация и цветовой профиль, длинная сторона уменьшается до 1920 px.
+        Если размеры и ориентация уже подходят, сохраняется более лёгкий вариант.
+        Фото с цветовой моделью, которую нельзя сохранить при перекодировании,
+        остаются в исходном виде. Если отдельное превью до 640 px легче,
+        оно возвращается в `thumb_url`. Фото, не привязанное к объявлению
         в течение 24 часов, сервер удаляет. Привязать можно только свои фото.
       security:
         - sessionCookie: []
@@ -3069,7 +3074,7 @@ components:
           type: string
           format: uri-reference
           nullable: true
-          description: Главное фото; null, если фото нет.
+          description: Превью главного фото, если оно создано, иначе само фото. null, если фото нет.
         city: { type: string, example: Москва }
         has_delivery: { type: boolean }
         category_id: { type: integer }
@@ -3185,7 +3190,7 @@ components:
       properties:
         id: { type: integer, example: 501 }
         url: { type: string, format: uri-reference }
-        thumb_url: { type: string, format: uri-reference }
+        thumb_url: { type: string, format: uri-reference, description: Превью для карточки и галереи. Совпадает с url для фото без отдельного превью. }
 
     ListingPhoto:
       allOf:

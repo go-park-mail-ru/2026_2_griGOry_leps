@@ -34,7 +34,7 @@ func adResponse(ad domain.Ad) adCardJSON {
 		ID:          ad.ID,
 		Title:       ad.Title,
 		IsFree:      ad.IsFree,
-		ImageURL:    nullable(ad.ImageURL),
+		ImageURL:    nullable(domain.ListingPhotoThumbnailURL(ad.ImageURL)),
 		City:        ad.City,
 		HasDelivery: ad.HasDelivery,
 		CategoryID:  ad.CategoryID,
