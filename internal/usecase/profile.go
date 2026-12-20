@@ -281,6 +281,17 @@ func (uc *ProfileUsecase) removeAvatar(ctx context.Context, name string) {
 }
 
 func imageExt(data []byte) (string, error) {
+	ext, err := uploadImageExtension(data)
+	if err != nil {
+		return "", err
+	}
+	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+		return "", domain.ErrInvalidImage
+	}
+	return ext, nil
+}
+
+func uploadImageExtension(data []byte) (string, error) {
 	cfg, format, err := image.DecodeConfig(bytes.NewReader(data))
 	switch {
 	case errors.Is(err, image.ErrFormat):
@@ -291,11 +302,11 @@ func imageExt(data []byte) (string, error) {
 		return "", domain.ErrUnsupportedImage
 	}
 
-	if cfg.Width*cfg.Height > maxAvatarPixels {
-		return "", domain.ErrImageTooLarge
-	}
-	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
+	if cfg.Width <= 0 || cfg.Height <= 0 {
 		return "", domain.ErrInvalidImage
+	}
+	if cfg.Width > maxAvatarPixels/cfg.Height {
+		return "", domain.ErrImageTooLarge
 	}
 
 	if format == "png" {

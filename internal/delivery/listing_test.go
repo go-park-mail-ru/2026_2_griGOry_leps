@@ -95,7 +95,11 @@ func TestListing_CreatePublishesByDefault(t *testing.T) {
 func TestListing_ResponseShape(t *testing.T) {
 	rec := httptest.NewRecorder()
 	mock := NewMockListingUsecase(gomock.NewController(t))
-	mock.EXPECT().Get(gomock.Any(), int32(7), int32(1)).Return(testListing(), nil)
+	listing := testListing()
+	const fullURL = "/uploads/listings/0123456789abcdef0123456789abcdef-full.jpg"
+	const thumbURL = "/uploads/listings/0123456789abcdef0123456789abcdef-thumb.jpg"
+	listing.Photos[0].URL = fullURL
+	mock.EXPECT().Get(gomock.Any(), int32(7), int32(1)).Return(listing, nil)
 	NewListingHandler(mock, false).Get(rec, listingRequestFor(http.MethodGet, ""))
 
 	require.Equal(t, http.StatusOK, rec.Code)
@@ -108,7 +112,11 @@ func TestListing_ResponseShape(t *testing.T) {
 
 	photos := body["photos"].([]any)
 	require.Equal(t, true, photos[0].(map[string]any)["is_main"])
+	require.Equal(t, fullURL, photos[0].(map[string]any)["url"])
+	require.Equal(t, thumbURL, photos[0].(map[string]any)["thumb_url"])
 	require.Equal(t, false, photos[1].(map[string]any)["is_main"])
+	require.Equal(t, listing.Photos[1].URL, photos[1].(map[string]any)["thumb_url"])
+	require.Equal(t, thumbURL, *adResponse(domain.Ad{ImageURL: fullURL}).ImageURL)
 	require.Equal(t, "/uploads/avatars/x.png", body["seller"].(map[string]any)["avatar_url"])
 }
 

@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	ListingPhotoURLPrefix = "/uploads/listings/"
+	ListingPhotoURLPrefix = domain.ListingPhotoURLPrefix
 
 	maxTitleLength       = 80
 	maxDescriptionLength = 3000
@@ -263,25 +263,33 @@ func (uc *ListingUsecase) checkNoActiveOrder(ctx context.Context, id int32) erro
 }
 
 func (uc *ListingUsecase) UploadPhoto(ctx context.Context, userID int32, data []byte) (domain.ListingPhoto, error) {
-	ext, err := imageExt(data)
+	files, err := prepareListingPhoto(data)
 	if err != nil {
 		return domain.ListingPhoto{}, err
 	}
-
 	token, err := generateToken()
 	if err != nil {
 		return domain.ListingPhoto{}, err
 	}
-	name := token[:32] + ext
-
-	if err := uc.photos.Save(ctx, name, data); err != nil {
+	name := token[:32] + files.extension
+	if len(files.thumbnail) != 0 {
+		name = token[:32] + "-full" + files.extension
+	}
+	url := ListingPhotoURLPrefix + name
+	if err := uc.photos.Save(ctx, name, files.full); err != nil {
+		uc.removePhotos(context.WithoutCancel(ctx), []string{url})
 		return domain.ListingPhoto{}, err
 	}
-
-	url := ListingPhotoURLPrefix + name
+	if len(files.thumbnail) != 0 {
+		thumbnail := strings.TrimPrefix(domain.ListingPhotoThumbnailURL(url), ListingPhotoURLPrefix)
+		if err := uc.photos.Save(ctx, thumbnail, files.thumbnail); err != nil {
+			uc.removePhotos(context.WithoutCancel(ctx), []string{url})
+			return domain.ListingPhoto{}, err
+		}
+	}
 	id, err := uc.listings.CreatePhoto(ctx, userID, url)
 	if err != nil {
-		uc.removePhotos(ctx, []string{url})
+		uc.removePhotos(context.WithoutCancel(ctx), []string{url})
 		return domain.ListingPhoto{}, err
 	}
 	return domain.ListingPhoto{ID: id, URL: url}, nil
@@ -451,6 +459,12 @@ func (uc *ListingUsecase) removePhotos(ctx context.Context, urls []string) {
 		}
 		if err := uc.photos.Delete(ctx, name); err != nil {
 			slog.WarnContext(ctx, "delete listing photo", "file", name, "err", err)
+		}
+		if thumb := domain.ListingPhotoThumbnailURL(url); thumb != url {
+			thumbName := strings.TrimPrefix(thumb, ListingPhotoURLPrefix)
+			if err := uc.photos.Delete(ctx, thumbName); err != nil {
+				slog.WarnContext(ctx, "delete listing thumbnail", "file", thumbName, "err", err)
+			}
 		}
 	}
 }
