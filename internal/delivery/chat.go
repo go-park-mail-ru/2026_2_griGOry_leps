@@ -163,6 +163,9 @@ func privateChat(next http.HandlerFunc) http.HandlerFunc {
 }
 
 func presentChat(chat domain.Chat) chatResponse {
+	if chat.Peer.AvatarURL != "" {
+		chat.Peer.AvatarURL = avatarURL(chat.Peer.AvatarURL)
+	}
 	listing := chatListingResponse{ChatListing: chat.Listing}
 	if chat.Listing.Price != nil {
 		listing.Price = priceString(*chat.Listing.Price)

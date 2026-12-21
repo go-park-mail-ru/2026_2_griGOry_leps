@@ -15,7 +15,8 @@ import (
 
 type chatJSONStub struct {
 	chatUsecase
-	price *int64
+	price  *int64
+	avatar string
 }
 
 func (s chatJSONStub) SaveAutoReply(_ context.Context, _ int32, reply domain.SellerAutoReply) (domain.SellerAutoReply, error) {
@@ -24,7 +25,7 @@ func (s chatJSONStub) SaveAutoReply(_ context.Context, _ int32, reply domain.Sel
 
 func (s chatJSONStub) History(context.Context, int32, int32, int32, int32) (domain.ChatHistory, error) {
 	return domain.ChatHistory{
-		Chat:    domain.Chat{ID: 7, Listing: domain.ChatListing{Price: s.price}},
+		Chat:    domain.Chat{ID: 7, Peer: domain.ChatUser{AvatarURL: s.avatar}, Listing: domain.ChatListing{Price: s.price}},
 		Items:   []domain.ChatMessage{},
 		HasMore: true,
 	}, nil
@@ -75,4 +76,13 @@ func TestChatHistoryJSON(t *testing.T) {
 			"items":[], "has_more":true
 		}`, w.Body.String())
 	}
+}
+
+func TestChatHistoryReturnsAvatarPath(t *testing.T) {
+	h := NewChatHandler(chatJSONStub{avatar: "peer.png"})
+	r := mux.SetURLVars(httptest.NewRequest(http.MethodGet, "/", nil), map[string]string{"chat_id": "7"})
+	w := httptest.NewRecorder()
+	h.History(w, r)
+	require.Equal(t, http.StatusOK, w.Code)
+	require.Contains(t, w.Body.String(), `"avatar_url":"/uploads/avatars/peer.png"`)
 }

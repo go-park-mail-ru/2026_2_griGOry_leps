@@ -2727,7 +2727,7 @@ components:
           properties:
             id: { type: integer, format: int32 }
             first_name: { type: string }
-            avatar_url: { type: string }
+            avatar_url: { type: string, description: Путь /uploads/avatars/… или пустая строка. }
         listing:
           type: object
           required: [id, title, status, price, image_url, is_free]
