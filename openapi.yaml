@@ -322,6 +322,7 @@ paths:
                 invalidEmail: { value: { error: invalid email, field: email } }
                 missingFirstName: { value: { error: first name is required, field: first_name } }
                 invalidFirstName: { value: { error: 'first name must be 2-50 characters: latin or cyrillic letters, digits, spaces, -, _ and .', field: first_name } }
+                profaneFirstName: { value: { error: first name contains profanity, field: first_name } }
                 invalidPhone: { value: { error: invalid phone number, field: phone } }
                 weakPassword: { value: { error: 'password must be at least 8 characters and contain uppercase, lowercase letters and a digit', field: password } }
                 passwordTooLong: { value: { error: password is too long, field: password } }
@@ -700,6 +701,7 @@ paths:
                 badBody: { value: { error: invalid request body } }
                 missingFirstName: { value: { error: first name is required, field: first_name } }
                 invalidFirstName: { value: { error: 'first name must be 2-50 characters: latin or cyrillic letters, digits, spaces, -, _ and .', field: first_name } }
+                profaneFirstName: { value: { error: first name contains profanity, field: first_name } }
                 invalidPhone: { value: { error: invalid phone number, field: phone } }
                 invalidEmail: { value: { error: invalid email, field: email } }
                 invalidCity: { value: { error: invalid city_id, field: city_id } }

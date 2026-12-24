@@ -9,6 +9,7 @@ var (
 	ErrInvalidCursor     = errors.New("invalid cursor")
 	ErrInvalidEmail      = errors.New("invalid email")
 	ErrMissingFirstName  = errors.New("first name is required")
+	ErrProfaneFirstName  = errors.New("first name contains profanity")                                                             //nolint:staticcheck
 	ErrInvalidFirstName  = errors.New("first name must be 2-50 characters: latin or cyrillic letters, digits, spaces, -, _ and .") //nolint:staticcheck
 	ErrInvalidPhone      = errors.New("invalid phone number")
 	ErrWeakPassword      = errors.New("password must be at least 8 characters and contain uppercase, lowercase letters and a digit")

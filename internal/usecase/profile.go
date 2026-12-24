@@ -142,7 +142,7 @@ func (uc *ProfileUsecase) checkEmailFree(ctx context.Context, userID int32, emai
 func normalizeProfileUpdate(upd *domain.ProfileUpdate) error {
 	if upd.FirstName != nil {
 		name := normalizeFirstName(*upd.FirstName)
-		if err := checkFirstName(name); err != nil {
+		if err := checkPublicFirstName(name); err != nil {
 			return err
 		}
 		upd.FirstName = &name
