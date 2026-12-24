@@ -82,6 +82,7 @@ func TestSearchOnlineConfRefreshesSettingsAndSearchTogether(t *testing.T) {
 		return rec
 	}
 
+	const mapURL = "/api/search/map?min_lat=55&max_lat=56&min_lon=37&max_lon=38"
 	rec := get("/api/search/settings", "buyer")
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
@@ -93,8 +94,11 @@ func TestSearchOnlineConfRefreshesSettingsAndSearchTogether(t *testing.T) {
 		rec = get("/api/search?sort=price_asc&user_id=21", session)
 		require.Equal(t, http.StatusForbidden, rec.Code)
 		require.JSONEq(t, `{"error":"price sorting disabled"}`, rec.Body.String())
+		require.Equal(t, http.StatusForbidden, get(mapURL+"&sort=price_asc", session).Code)
 	}
+	require.Equal(t, http.StatusBadRequest, get(mapURL+"&q=abcd", "buyer").Code)
 	require.Nil(t, ads.lastRequest.Load())
+	require.Equal(t, http.StatusOK, get(mapURL+"&sort=price_asc", "buyer").Code)
 
 	rec = get("/api/search?sort=price_asc&q="+url.QueryEscape(" Я🙂я "), "buyer")
 	require.Equal(t, http.StatusOK, rec.Code)

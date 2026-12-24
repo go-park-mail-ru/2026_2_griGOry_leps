@@ -113,6 +113,11 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 			f.PriceMin, f.PriceMax, f.HasDelivery, f.CategoryIDs,
 		}
 
+		if b := f.Bounds; b != nil {
+			args = append(args, b.MinLat, b.MaxLat, b.MinLon, b.MaxLon)
+		} else {
+			args = append(args, nil, nil, nil, nil)
+		}
 		if err := tx.QueryRowContext(ctx, countAdsQuery, args...).Scan(&total); err != nil {
 			return fmt.Errorf("count ads: %w", err)
 		}
@@ -130,7 +135,9 @@ func (r *AdRepository) List(ctx context.Context, f domain.AdFilter) ([]domain.Ad
 		return nil, 0, err
 	}
 
-	r.recordSearch(ctx, f, ads)
+	if f.Bounds == nil {
+		r.recordSearch(ctx, f, ads)
+	}
 	return ads, total, nil
 }
 

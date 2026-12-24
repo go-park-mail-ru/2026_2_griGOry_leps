@@ -35,6 +35,7 @@ type Ad struct {
 }
 
 type AdFilter struct {
+	Bounds         *MapBounds
 	Personalized   bool
 	CursorPromoted bool
 	Viewer         Viewer
@@ -79,6 +80,7 @@ type MyAdPage struct {
 }
 
 type ListAdsParams struct {
+	Bounds      *MapBounds
 	Viewer      Viewer
 	Query       string
 	CategoryID  int32

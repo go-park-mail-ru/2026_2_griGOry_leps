@@ -30,6 +30,7 @@ func NewAdUsecase(ads AdRepository) *AdUsecase {
 
 func (uc *AdUsecase) List(ctx context.Context, p domain.ListAdsParams) (domain.AdPage, error) {
 	f := domain.AdFilter{
+		Bounds:      p.Bounds,
 		Viewer:      p.Viewer,
 		Query:       strings.TrimSpace(p.Query),
 		CategoryID:  p.CategoryID,
@@ -99,7 +100,7 @@ func (uc *AdUsecase) List(ctx context.Context, p domain.ListAdsParams) (domain.A
 }
 
 func applyAdCursor(f *domain.AdFilter, p domain.ListAdsParams) error {
-	home := p.Viewer != (domain.Viewer{}) &&
+	home := p.Bounds == nil && p.Viewer != (domain.Viewer{}) &&
 		p.Sort == "" &&
 		f.Query == "" &&
 		f.City == "" &&

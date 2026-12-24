@@ -1472,6 +1472,12 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 			} else {
 				out.Source = string(in.String())
 			}
+		case "approximate":
+			if in.IsNull() {
+				in.Skip()
+			} else {
+				out.Approximate = bool(in.Bool())
+			}
 		default:
 			in.SkipRecursive()
 		}
@@ -1500,6 +1506,11 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		const prefix string = ",\"source\":"
 		out.RawString(prefix)
 		out.String(string(in.Source))
+	}
+	{
+		const prefix string = ",\"approximate\":"
+		out.RawString(prefix)
+		out.Bool(bool(in.Approximate))
 	}
 	out.RawByte('}')
 }
@@ -6189,6 +6200,12 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				in.Delim(']')
 			}
+		case "location_approximate":
+			if in.IsNull() {
+				in.Skip()
+			} else {
+				out.LocationApproximate = bool(in.Bool())
+			}
 		default:
 			in.SkipRecursive()
 		}
@@ -6421,6 +6438,11 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 			}
 			out.RawByte(']')
 		}
+	}
+	if in.LocationApproximate {
+		const prefix string = ",\"location_approximate\":"
+		out.RawString(prefix)
+		out.Bool(bool(in.LocationApproximate))
 	}
 	out.RawByte('}')
 }

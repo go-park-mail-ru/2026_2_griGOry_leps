@@ -40,7 +40,7 @@ func TestPublishedSearch(t *testing.T) {
 			(1, 'Камера D', '',           'closed',     500, '2026-03-01', 1003, 'Москва', false),
 			(1, 'Камера E', '',           'moderation', 100, NULL,         1004, 'Москва', true),
 			(1, 'Камера F', '',           'rejected',   100, NULL,         1001, 'Москва', true);
-		UPDATE ad SET latitude=55.83, longitude=37.42 WHERE title='Камера A';
+		UPDATE ad SET latitude=55.83234, longitude=37.41876 WHERE title LIKE 'Камера %';
 		INSERT INTO ad_image (ad_id, user_id, url)
 		SELECT id, user_id, '/camera.jpg' FROM ad WHERE title='Камера A';
 	`)
@@ -141,14 +141,14 @@ func TestPublishedSearch(t *testing.T) {
 	require.Positive(t, card.ID)
 	require.Equal(t, "/camera.jpg", card.ImageURL)
 	require.Equal(t, "1.00", card.Price)
-	require.JSONEq(t, `{"lat":55.83,"lon":37.42,"source":"listing"}`, string(card.Point))
+	require.JSONEq(t, `{"lat":55.83,"lon":37.42,"source":"listing","approximate":true}`, string(card.Point))
 
 	cityPage := httptest.NewRecorder()
 	router.ServeHTTP(cityPage, httptest.NewRequest(http.MethodGet, "/api/search?category_id=1002", nil))
 	require.Equal(t, http.StatusOK, cityPage.Code)
 	require.NoError(t, json.Unmarshal(cityPage.Body.Bytes(), &result))
 	require.Len(t, result.Items, 1)
-	require.JSONEq(t, `{"lat":55.7558,"lon":37.6173,"source":"city"}`, string(result.Items[0].Point))
+	require.JSONEq(t, `{"lat":55.7558,"lon":37.6173,"source":"city","approximate":true}`, string(result.Items[0].Point))
 
 	for _, query := range []string{"q=%ZZ", "q=%FF", "city=%00", "limit=-1", "has_delivery=maybe", "price_min=3&price_max=1", "sort=unknown", "cursor=invalid"} {
 		t.Run("invalid/"+query, func(t *testing.T) {
@@ -186,6 +186,54 @@ func TestPublishedSearch(t *testing.T) {
 		var count int
 		require.NoError(t, db.QueryRowContext(t.Context(), "SELECT count(*) FROM views").Scan(&count))
 		require.Zero(t, count)
+	})
+
+	t.Run("карта фильтрует до пагинации и не раскрывает точные координаты", func(t *testing.T) {
+		const area = "min_lat=55.83&max_lat=55.84&min_lon=37.42&max_lon=37.43"
+		const world = "min_lat=-90&max_lat=90&min_lon=-180&max_lon=180"
+		var before int
+		require.NoError(t, db.QueryRow("SELECT count(*) FROM feed_interest").Scan(&before))
+		check := func(query string, total int, titles ...string) {
+			t.Helper()
+			req := httptest.NewRequest(http.MethodGet, "/api/search/map?"+query, nil)
+			req.AddCookie(&http.Cookie{Name: "session_id", Value: buyerSession})
+			w := httptest.NewRecorder()
+			gw.ServeHTTP(w, req)
+			require.Equal(t, http.StatusOK, w.Code, w.Body.String())
+			var page struct {
+				Items []struct {
+					Title string
+					Point json.RawMessage `json:"map_point"`
+				}
+				Total int
+			}
+			require.NoError(t, json.Unmarshal(w.Body.Bytes(), &page))
+			require.Equal(t, total, page.Total)
+			require.NotNil(t, page.Items)
+			require.Len(t, page.Items, len(titles))
+			for i, title := range titles {
+				require.Equal(t, title, page.Items[i].Title)
+				require.JSONEq(t, `{"lat":55.83,"lon":37.42,"source":"listing","approximate":true}`, string(page.Items[i].Point))
+			}
+			require.NotContains(t, w.Body.String(), "55.83234")
+			require.NotContains(t, w.Body.String(), "37.41876")
+		}
+		check(world, 1, "Камера A")
+		check(area+"&q=камера&category_id=1001&city=Москва&price_min=1&price_max=1&has_delivery=true", 1, "Камера A")
+		check(area+"&q=книга", 0)
+		check(area+"&has_delivery=false", 0)
+		check(area+"&price_min=2", 0)
+		check(area+"&category_ids=1002,1004", 0)
+		check("min_lat=55.832&max_lat=55.833&min_lon=37.418&max_lon=37.419", 0)
+		check("min_lat=50&max_lat=51&min_lon=37&max_lon=38", 0)
+		_, err := db.Exec("UPDATE ad SET latitude=55.831, longitude=37.421 WHERE title='Комплект'")
+		require.NoError(t, err)
+		check(area+"&q=камера&sort=price_asc&limit=1", 2, "Камера A")
+		check(area+"&q=камера&sort=price_asc&limit=1&offset=1", 2, "Комплект")
+		check(area+"&q=камера&sort=price_desc", 2, "Комплект", "Камера A")
+		var after int
+		require.NoError(t, db.QueryRow("SELECT count(*) FROM feed_interest").Scan(&after))
+		require.Equal(t, before, after)
 	})
 
 	t.Run("без сервиса ads поиск возвращает 503", func(t *testing.T) {

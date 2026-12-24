@@ -963,7 +963,7 @@ paths:
       summary: Поиск опубликованных объявлений
       description: |
         Ищет подстроку в названии или описании без учёта регистра.
-        Список и карта используют одни и те же items с теми же фильтрами и пагинацией.
+        Для объявлений в видимой области карты используйте GET /search/map.
         Для метки берите map_point. Если source равен city, это примерный центр города.
         Если точки нет, карточка остаётся в списке и учитывается в total.
         Мини-карточка использует title, image_url, price, is_free и id для перехода к объявлению.
@@ -1039,6 +1039,67 @@ paths:
         '503': { description: Сервис ads или auth недоступен }
         '504': { description: Истекло время ожидания ответа от ads или auth }
 
+
+  /search/map:
+    get:
+      tags: [Лента]
+      operationId: searchMapListings
+      summary: Активные объявления в видимой области карты
+      description: |
+        Все четыре границы обязательны, каждая передаётся один раз.
+        Минимумы строго меньше максимумов. Проверка включает границы
+        и выполняется по округлённым координатам самовывоза до пагинации.
+        Объявления без точки доступны в обычном поиске.
+        В каждом элементе есть map_point с source=listing и approximate=true.
+        При смене области сбросьте offset и cursor.
+        Запросы карты не добавляются в историю интересов.
+      security:
+        - {}
+        - sessionCookie: []
+      parameters:
+        - name: min_lat
+          in: query
+          required: true
+          schema: { type: number, format: double, minimum: -90, maximum: 90, example: 55.6 }
+        - name: max_lat
+          in: query
+          required: true
+          schema: { type: number, format: double, minimum: -90, maximum: 90, example: 55.9 }
+        - name: min_lon
+          in: query
+          required: true
+          schema: { type: number, format: double, minimum: -180, maximum: 180, example: 37.3 }
+        - name: max_lon
+          in: query
+          required: true
+          schema: { type: number, format: double, minimum: -180, maximum: 180, example: 37.9 }
+        - { name: q, in: query, schema: { type: string } }
+        - { name: category_id, in: query, schema: { type: integer, minimum: 1 } }
+        - $ref: '#/components/parameters/CategoryIDs'
+        - { name: city, in: query, schema: { type: string } }
+        - { name: price_min, in: query, schema: { $ref: '#/components/schemas/PriceFilter' } }
+        - { name: price_max, in: query, schema: { $ref: '#/components/schemas/PriceFilter' } }
+        - { name: has_delivery, in: query, schema: { type: boolean } }
+        - $ref: '#/components/parameters/Sort'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Offset'
+        - { name: cursor, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Страница объявлений с общим количеством совпадений внутри области
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdPage' }
+        '400':
+          description: Некорректные границы, фильтры или параметры пагинации
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403': { description: Сортировка по цене выключена }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '502': { description: Не удалось выполнить поиск }
+        '503': { description: Сервис ads или auth недоступен }
+        '504': { description: Истекло время ожидания }
 
   /search/suggestions:
     get:
@@ -1217,7 +1278,7 @@ paths:
         | `price` | да, кроме `is_free` = true | ≥ 0 |
         | `condition` | да | одно из значений `Condition` |
         | `address` | да | непустая строка |
-        | `location` | нет | публичная точка с широтой lat и долготой lon |
+        | `location` | нет | точка самовывоза с широтой lat и долготой lon |
         | `description` | нет | до 3000 символов |
         | `is_negotiable`, `is_free`, `has_delivery` | нет | по умолчанию false |
       security:
@@ -3062,7 +3123,7 @@ components:
     ListingLocation:
       type: object
       nullable: true
-      description: Публичная точка, указанная продавцом. Координаты в градусах WGS 84.
+      description: Точка самовывоза в градусах WGS 84. Владельцу возвращаются исходные координаты, остальным пользователям округлённые.
       required: [lat, lon]
       properties:
         lat: { type: number, format: double, minimum: -90, maximum: 90, example: 55.805 }
@@ -3071,14 +3132,15 @@ components:
     SearchMapPoint:
       type: object
       description: Точка на карте в результатах поиска. Отсутствует, если нет координат и неизвестен центр города.
-      required: [lat, lon, source]
+      required: [lat, lon, source, approximate]
       properties:
+        approximate: { type: boolean, example: true, description: Метка показывает приблизительное местоположение. }
         lat: { type: number, format: double, minimum: -90, maximum: 90, example: 55.7558 }
         lon: { type: number, format: double, minimum: -180, maximum: 180, example: 37.6173 }
         source:
           type: string
           enum: [listing, city]
-          description: listing — точка продавца, city — примерный центр города.
+          description: listing — координаты самовывоза с округлением до 0.01 градуса, city — примерный центр города в обычном поиске.
           example: city
 
     AdCard:
@@ -3318,6 +3380,10 @@ components:
         city: { type: string, example: Москва, description: Из профиля автора на момент создания. }
         address: { type: string, nullable: true, example: 'Москва, м. Сокол' }
         location: { $ref: '#/components/schemas/ListingLocation' }
+        location_approximate:
+          type: boolean
+          default: false
+          description: При значении true координаты округлены, точный адрес скрыт и поле address равно null.
         has_delivery:
           type: boolean
           description: «Готов отправить через доставку». Только в категориях с `delivery_allowed`, иначе 400.

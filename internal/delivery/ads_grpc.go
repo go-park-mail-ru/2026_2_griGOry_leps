@@ -55,7 +55,16 @@ func (s *AdsGRPCServer) SearchPublished(
 		return nil, status.Error(codes.InvalidArgument, "invalid viewer")
 	}
 
+	var bounds *domain.MapBounds
+	if b := req.Bounds; b != nil {
+		bounds = &domain.MapBounds{MinLat: b.MinLat, MaxLat: b.MaxLat, MinLon: b.MinLon, MaxLon: b.MaxLon}
+		if !bounds.Valid() {
+			return nil, status.Error(codes.InvalidArgument, "invalid map bounds")
+		}
+	}
+
 	page, err := s.ads.List(ctx, domain.ListAdsParams{
+		Bounds: bounds,
 		Viewer: domain.Viewer{
 			UserID:    req.UserId,
 			VisitorID: req.VisitorId,
