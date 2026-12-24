@@ -29,17 +29,18 @@ func NewListingHandler(listings ListingUsecase, cookieSecure bool) *ListingHandl
 }
 
 type listingRequest struct {
-	CategoryID   domain.Optional[int32]  `json:"category_id"`
-	Title        *string                 `json:"title"`
-	PhotoIDs     *[]int32                `json:"photo_ids"`
-	Description  *string                 `json:"description"`
-	Price        domain.Optional[string] `json:"price"`
-	IsFree       *bool                   `json:"is_free"`
-	IsNegotiable *bool                   `json:"is_negotiable"`
-	Condition    domain.Optional[string] `json:"condition"`
-	Address      domain.Optional[string] `json:"address"`
-	HasDelivery  *bool                   `json:"has_delivery"`
-	Publish      *bool                   `json:"publish"`
+	CategoryID   domain.Optional[int32]              `json:"category_id"`
+	Title        *string                             `json:"title"`
+	PhotoIDs     *[]int32                            `json:"photo_ids"`
+	Description  *string                             `json:"description"`
+	Price        domain.Optional[string]             `json:"price"`
+	IsFree       *bool                               `json:"is_free"`
+	IsNegotiable *bool                               `json:"is_negotiable"`
+	Condition    domain.Optional[string]             `json:"condition"`
+	Address      domain.Optional[string]             `json:"address"`
+	Location     domain.Optional[domain.Coordinates] `json:"location"`
+	HasDelivery  *bool                               `json:"has_delivery"`
+	Publish      *bool                               `json:"publish"`
 }
 
 func (req listingRequest) fields() domain.ListingFields {
@@ -53,6 +54,7 @@ func (req listingRequest) fields() domain.ListingFields {
 		IsNegotiable: req.IsNegotiable,
 		Condition:    req.Condition,
 		Address:      req.Address,
+		Location:     req.Location,
 		HasDelivery:  req.HasDelivery,
 	}
 }
@@ -114,6 +116,7 @@ type listingResponse struct {
 	Condition       *string                     `json:"condition"`
 	City            string                      `json:"city"`
 	Address         *string                     `json:"address"`
+	Location        *domain.Coordinates         `json:"location,omitempty"`
 	HasDelivery     bool                        `json:"has_delivery"`
 	Attributes      []listingAttributeResponse  `json:"attributes"`
 	Status          string                      `json:"status"`
@@ -162,6 +165,9 @@ func newListingResponse(l domain.Listing) listingResponse {
 		UpdatedAt:       l.UpdatedAt,
 	}
 
+	if l.Location.Valid() {
+		resp.Location = &l.Location
+	}
 	if l.IsOwner {
 		resp.Activity = &l.Activity
 		resp.PromotedUntil = l.PromotedUntil
@@ -437,6 +443,8 @@ func listingErrorField(err error) string {
 		return "price"
 	case errors.Is(err, domain.ErrInvalidCondition):
 		return "condition"
+	case errors.Is(err, domain.ErrInvalidLocation):
+		return "location"
 	case errors.Is(err, domain.ErrAddressRequired),
 		errors.Is(err, domain.ErrAddressTooLong):
 		return "address"

@@ -40,6 +40,9 @@ func TestPublishedSearch(t *testing.T) {
 			(1, 'Камера D', '',           'closed',     500, '2026-03-01', 1003, 'Москва', false),
 			(1, 'Камера E', '',           'moderation', 100, NULL,         1004, 'Москва', true),
 			(1, 'Камера F', '',           'rejected',   100, NULL,         1001, 'Москва', true);
+		UPDATE ad SET latitude=55.83, longitude=37.42 WHERE title='Камера A';
+		INSERT INTO ad_image (ad_id, user_id, url)
+		SELECT id, user_id, '/camera.jpg' FROM ad WHERE title='Камера A';
 	`)
 	require.NoError(t, err)
 
@@ -117,12 +120,35 @@ func TestPublishedSearch(t *testing.T) {
 	}
 	require.NoError(t, json.Unmarshal(firstPage.Body.Bytes(), &first))
 	require.NotEmpty(t, first.NextCursor)
+	require.NotContains(t, firstPage.Body.String(), `"map_point"`)
 	secondPage := httptest.NewRecorder()
 	path := "/api/search?q=камера&category_id=1001&limit=1&cursor=" + url.QueryEscape(first.NextCursor)
 	router.ServeHTTP(secondPage, httptest.NewRequest(http.MethodGet, path, nil))
 	require.Equal(t, http.StatusOK, secondPage.Code, secondPage.Body.String())
 	require.Contains(t, secondPage.Body.String(), "Камера A")
 	require.NotContains(t, secondPage.Body.String(), "Комплект")
+	var result struct {
+		Items []struct {
+			ID       int32           `json:"id"`
+			ImageURL string          `json:"image_url"`
+			Price    string          `json:"price"`
+			Point    json.RawMessage `json:"map_point"`
+		}
+	}
+	require.NoError(t, json.Unmarshal(secondPage.Body.Bytes(), &result))
+	require.Len(t, result.Items, 1)
+	card := result.Items[0]
+	require.Positive(t, card.ID)
+	require.Equal(t, "/camera.jpg", card.ImageURL)
+	require.Equal(t, "1.00", card.Price)
+	require.JSONEq(t, `{"lat":55.83,"lon":37.42,"source":"listing"}`, string(card.Point))
+
+	cityPage := httptest.NewRecorder()
+	router.ServeHTTP(cityPage, httptest.NewRequest(http.MethodGet, "/api/search?category_id=1002", nil))
+	require.Equal(t, http.StatusOK, cityPage.Code)
+	require.NoError(t, json.Unmarshal(cityPage.Body.Bytes(), &result))
+	require.Len(t, result.Items, 1)
+	require.JSONEq(t, `{"lat":55.7558,"lon":37.6173,"source":"city"}`, string(result.Items[0].Point))
 
 	for _, query := range []string{"q=%ZZ", "q=%FF", "city=%00", "limit=-1", "has_delivery=maybe", "price_min=3&price_max=1", "sort=unknown", "cursor=invalid"} {
 		t.Run("invalid/"+query, func(t *testing.T) {

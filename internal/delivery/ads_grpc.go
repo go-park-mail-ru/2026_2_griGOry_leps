@@ -102,6 +102,8 @@ func (s *AdsGRPCServer) SearchPublished(
 			HasDelivery:         ad.HasDelivery,
 			CategoryId:          ad.CategoryID,
 			PublishedUnixMicros: ad.CreatedAt.UnixMicro(),
+			Latitude:            ad.Location.Lat,
+			Longitude:           ad.Location.Lon,
 		})
 	}
 

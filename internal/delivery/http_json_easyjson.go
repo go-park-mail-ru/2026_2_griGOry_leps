@@ -1262,6 +1262,16 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		key := in.UnsafeFieldName(false)
 		in.WantColon()
 		switch foldJSONField(key) {
+		case "map_point":
+			if in.IsNull() {
+				in.Skip()
+				out.MapPoint = nil
+			} else {
+				if out.MapPoint == nil {
+					out.MapPoint = new(mapPointJSON)
+				}
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(in, out.MapPoint)
+			}
 		case "promoted":
 			if in.IsNull() {
 				in.Skip()
@@ -1354,10 +1364,20 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	out.RawByte('{')
 	first := true
 	_ = first
-	if in.Promoted {
-		const prefix string = ",\"promoted\":"
+	if in.MapPoint != nil {
+		const prefix string = ",\"map_point\":"
 		first = false
 		out.RawString(prefix[1:])
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(out, *in.MapPoint)
+	}
+	if in.Promoted {
+		const prefix string = ",\"promoted\":"
+		if first {
+			first = false
+			out.RawString(prefix[1:])
+		} else {
+			out.RawString(prefix)
+		}
 		out.Bool(bool(in.Promoted))
 	}
 	{
@@ -1420,7 +1440,70 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(in *jlexer.Lexer, out *searchSettingsJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(in *jlexer.Lexer, out *mapPointJSON) {
+	isTopLevel := in.IsStart()
+	if in.IsNull() {
+		if isTopLevel {
+			in.Consumed()
+		}
+		in.Skip()
+		return
+	}
+	in.Delim('{')
+	for !in.IsDelim('}') {
+		key := in.UnsafeFieldName(false)
+		in.WantColon()
+		switch foldJSONField(key) {
+		case "lat":
+			if in.IsNull() {
+				in.Skip()
+			} else {
+				out.Lat = float64(in.Float64())
+			}
+		case "lon":
+			if in.IsNull() {
+				in.Skip()
+			} else {
+				out.Lon = float64(in.Float64())
+			}
+		case "source":
+			if in.IsNull() {
+				in.Skip()
+			} else {
+				out.Source = string(in.String())
+			}
+		default:
+			in.SkipRecursive()
+		}
+		in.WantComma()
+	}
+	in.Delim('}')
+	if isTopLevel {
+		in.Consumed()
+	}
+}
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(out *jwriter.Writer, in mapPointJSON) {
+	out.RawByte('{')
+	first := true
+	_ = first
+	{
+		const prefix string = ",\"lat\":"
+		out.RawString(prefix[1:])
+		out.Float64(float64(in.Lat))
+	}
+	{
+		const prefix string = ",\"lon\":"
+		out.RawString(prefix)
+		out.Float64(float64(in.Lon))
+	}
+	{
+		const prefix string = ",\"source\":"
+		out.RawString(prefix)
+		out.String(string(in.Source))
+	}
+	out.RawByte('}')
+}
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(in *jlexer.Lexer, out *searchSettingsJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -1470,7 +1553,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(out *jwriter.Writer, in searchSettingsJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(out *jwriter.Writer, in searchSettingsJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -1499,27 +1582,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v searchSettingsJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v searchSettingsJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *searchSettingsJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *searchSettingsJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(in *jlexer.Lexer, out *reviewsJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(in *jlexer.Lexer, out *reviewsJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -1550,7 +1633,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v15 reviewJSON
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(in, &v15)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(in, &v15)
 					out.Items = append(out.Items, v15)
 					in.WantComma()
 				}
@@ -1610,7 +1693,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(out *jwriter.Writer, in reviewsJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(out *jwriter.Writer, in reviewsJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -1625,7 +1708,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v17 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(out, v18)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(out, v18)
 			}
 			out.RawByte(']')
 		}
@@ -1677,27 +1760,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v reviewsJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v reviewsJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *reviewsJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *reviewsJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery14(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(in *jlexer.Lexer, out *reviewJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(in *jlexer.Lexer, out *reviewJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -1718,7 +1801,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				out.ID = int32(in.Int32())
 			}
 		case "author":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(in, &out.Author)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(in, &out.Author)
 		case "rating":
 			if in.IsNull() {
 				in.Skip()
@@ -1790,7 +1873,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery15(out *jwriter.Writer, in reviewJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(out *jwriter.Writer, in reviewJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -1802,7 +1885,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	{
 		const prefix string = ",\"author\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(out, in.Author)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(out, in.Author)
 	}
 	{
 		const prefix string = ",\"rating\":"
@@ -1846,7 +1929,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(in *jlexer.Lexer, out *reviewAuthorJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(in *jlexer.Lexer, out *reviewAuthorJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -1896,7 +1979,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery16(out *jwriter.Writer, in reviewAuthorJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(out *jwriter.Writer, in reviewAuthorJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -1921,7 +2004,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(in *jlexer.Lexer, out *resetPasswordRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(in *jlexer.Lexer, out *resetPasswordRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -1957,7 +2040,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(out *jwriter.Writer, in resetPasswordRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(out *jwriter.Writer, in resetPasswordRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -1977,27 +2060,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v resetPasswordRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v resetPasswordRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *resetPasswordRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *resetPasswordRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery17(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(in *jlexer.Lexer, out *reportSellerRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(in *jlexer.Lexer, out *reportSellerRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2033,7 +2116,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(out *jwriter.Writer, in reportSellerRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(out *jwriter.Writer, in reportSellerRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2053,27 +2136,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v reportSellerRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v reportSellerRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *reportSellerRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *reportSellerRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery18(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(in *jlexer.Lexer, out *registerRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(in *jlexer.Lexer, out *registerRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2121,7 +2204,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(out *jwriter.Writer, in registerRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(out *jwriter.Writer, in registerRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2151,27 +2234,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v registerRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v registerRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *registerRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *registerRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery19(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(in *jlexer.Lexer, out *quoteResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(in *jlexer.Lexer, out *quoteResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2202,7 +2285,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v23 orderItemResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(in, &v23)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(in, &v23)
 					out.Items = append(out.Items, v23)
 					in.WantComma()
 				}
@@ -2231,7 +2314,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v24 quoteSellerResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(in, &v24)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(in, &v24)
 					out.Sellers = append(out.Sellers, v24)
 					in.WantComma()
 				}
@@ -2254,16 +2337,16 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v25 quoteAddressResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(in, &v25)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(in, &v25)
 					out.Addresses = append(out.Addresses, v25)
 					in.WantComma()
 				}
 				in.Delim(']')
 			}
 		case "delivery_slots":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(in, &out.DeliverySlots)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(in, &out.DeliverySlots)
 		case "recipient":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(in, &out.Recipient)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(in, &out.Recipient)
 		case "payment_methods":
 			if in.IsNull() {
 				in.Skip()
@@ -2281,7 +2364,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v26 paymentMethodResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(in, &v26)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(in, &v26)
 					out.PaymentMethods = append(out.PaymentMethods, v26)
 					in.WantComma()
 				}
@@ -2297,7 +2380,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(out *jwriter.Writer, in quoteResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(out *jwriter.Writer, in quoteResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2312,7 +2395,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v27 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(out, v28)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(out, v28)
 			}
 			out.RawByte(']')
 		}
@@ -2333,7 +2416,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v29 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(out, v30)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(out, v30)
 			}
 			out.RawByte(']')
 		}
@@ -2349,7 +2432,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v31 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(out, v32)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(out, v32)
 			}
 			out.RawByte(']')
 		}
@@ -2357,12 +2440,12 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	{
 		const prefix string = ",\"delivery_slots\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(out, in.DeliverySlots)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(out, in.DeliverySlots)
 	}
 	{
 		const prefix string = ",\"recipient\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(out, in.Recipient)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(out, in.Recipient)
 	}
 	{
 		const prefix string = ",\"payment_methods\":"
@@ -2375,7 +2458,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v33 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(out, v34)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(out, v34)
 			}
 			out.RawByte(']')
 		}
@@ -2386,27 +2469,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v quoteResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v quoteResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *quoteResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *quoteResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery20(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(in *jlexer.Lexer, out *paymentMethodResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(in *jlexer.Lexer, out *paymentMethodResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2436,7 +2519,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(out *jwriter.Writer, in paymentMethodResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(out *jwriter.Writer, in paymentMethodResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2447,7 +2530,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(in *jlexer.Lexer, out *recipientJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(in *jlexer.Lexer, out *recipientJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2483,7 +2566,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(out *jwriter.Writer, in recipientJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(out *jwriter.Writer, in recipientJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2499,7 +2582,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(in *jlexer.Lexer, out *deliverySlotsResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(in *jlexer.Lexer, out *deliverySlotsResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2577,7 +2660,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(out *jwriter.Writer, in deliverySlotsResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(out *jwriter.Writer, in deliverySlotsResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2615,7 +2698,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(in *jlexer.Lexer, out *quoteAddressResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(in *jlexer.Lexer, out *quoteAddressResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2663,7 +2746,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(out *jwriter.Writer, in quoteAddressResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery24(out *jwriter.Writer, in quoteAddressResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2689,7 +2772,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(in *jlexer.Lexer, out *quoteSellerResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(in *jlexer.Lexer, out *quoteSellerResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2738,7 +2821,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v41 deliveryOptionResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(in, &v41)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(in, &v41)
 					out.DeliveryMethods = append(out.DeliveryMethods, v41)
 					in.WantComma()
 				}
@@ -2754,7 +2837,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(out *jwriter.Writer, in quoteSellerResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery23(out *jwriter.Writer, in quoteSellerResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2784,14 +2867,14 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v42 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(out, v43)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(out, v43)
 			}
 			out.RawByte(']')
 		}
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(in *jlexer.Lexer, out *deliveryOptionResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(in *jlexer.Lexer, out *deliveryOptionResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2839,7 +2922,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery27(out *jwriter.Writer, in deliveryOptionResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(out *jwriter.Writer, in deliveryOptionResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2865,7 +2948,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(in *jlexer.Lexer, out *orderItemResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(in *jlexer.Lexer, out *orderItemResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -2935,7 +3018,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(out *jwriter.Writer, in orderItemResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(out *jwriter.Writer, in orderItemResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -2974,7 +3057,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(in *jlexer.Lexer, out *publicAdsJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(in *jlexer.Lexer, out *publicAdsJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -3045,7 +3128,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(out *jwriter.Writer, in publicAdsJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(out *jwriter.Writer, in publicAdsJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -3091,27 +3174,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v publicAdsJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v publicAdsJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *publicAdsJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *publicAdsJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery28(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(in *jlexer.Lexer, out *promotionPlansResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(in *jlexer.Lexer, out *promotionPlansResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		in.Skip()
@@ -3139,7 +3222,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(out *jwriter.Writer, in promotionPlansResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(out *jwriter.Writer, in promotionPlansResponse) {
 	if in == nil && (out.Flags&jwriter.NilSliceAsEmpty) == 0 {
 		out.RawString("null")
 	} else {
@@ -3157,25 +3240,25 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v promotionPlansResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v promotionPlansResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *promotionPlansResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *promotionPlansResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery29(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(l, v)
 }
 func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain(in *jlexer.Lexer, out *domain.PromotionPlan) {
 	isTopLevel := in.IsStart()
@@ -3229,7 +3312,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain(o
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(in *jlexer.Lexer, out *promotionPaymentResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(in *jlexer.Lexer, out *promotionPaymentResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -3309,7 +3392,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(out *jwriter.Writer, in promotionPaymentResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(out *jwriter.Writer, in promotionPaymentResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -3357,27 +3440,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v promotionPaymentResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v promotionPaymentResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *promotionPaymentResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *promotionPaymentResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery30(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(in *jlexer.Lexer, out *profileResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(in *jlexer.Lexer, out *profileResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -3455,7 +3538,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if out.City == nil {
 					out.City = new(cityResponse)
 				}
-				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(in, out.City)
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(in, out.City)
 			}
 		case "about":
 			if in.IsNull() {
@@ -3507,7 +3590,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(out *jwriter.Writer, in profileResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(out *jwriter.Writer, in profileResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -3561,7 +3644,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		if in.City == nil {
 			out.RawString("null")
 		} else {
-			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(out, *in.City)
+			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(out, *in.City)
 		}
 	}
 	{
@@ -3599,27 +3682,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v profileResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v profileResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *profileResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *profileResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery31(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(in *jlexer.Lexer, out *cityResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(in *jlexer.Lexer, out *cityResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -3655,7 +3738,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(out *jwriter.Writer, in cityResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(out *jwriter.Writer, in cityResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -3671,7 +3754,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(in *jlexer.Lexer, out *payOrderRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(in *jlexer.Lexer, out *payOrderRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -3701,7 +3784,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(out *jwriter.Writer, in payOrderRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(out *jwriter.Writer, in payOrderRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -3716,27 +3799,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v payOrderRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v payOrderRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *payOrderRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *payOrderRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(in *jlexer.Lexer, out *orderResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(in *jlexer.Lexer, out *orderResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -3801,18 +3884,18 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v50 orderItemResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(in, &v50)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(in, &v50)
 					out.Items = append(out.Items, v50)
 					in.WantComma()
 				}
 				in.Delim(']')
 			}
 		case "totals":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(in, &out.Totals)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(in, &out.Totals)
 		case "delivery":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(in, &out.Delivery)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(in, &out.Delivery)
 		case "payment":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(in, &out.Payment)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(in, &out.Payment)
 		case "created_at":
 			if in.IsNull() {
 				in.Skip()
@@ -3831,7 +3914,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(out *jwriter.Writer, in orderResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(out *jwriter.Writer, in orderResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -3870,7 +3953,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v51 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery21(out, v52)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery22(out, v52)
 			}
 			out.RawByte(']')
 		}
@@ -3878,17 +3961,17 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	{
 		const prefix string = ",\"totals\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(out, in.Totals)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(out, in.Totals)
 	}
 	{
 		const prefix string = ",\"delivery\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(out, in.Delivery)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(out, in.Delivery)
 	}
 	{
 		const prefix string = ",\"payment\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(out, in.Payment)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(out, in.Payment)
 	}
 	{
 		const prefix string = ",\"created_at\":"
@@ -3901,27 +3984,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v orderResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v orderResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *orderResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *orderResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery34(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(in *jlexer.Lexer, out *orderPaymentResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(in *jlexer.Lexer, out *orderPaymentResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -3971,7 +4054,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(out *jwriter.Writer, in orderPaymentResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(out *jwriter.Writer, in orderPaymentResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -3996,7 +4079,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(in *jlexer.Lexer, out *orderDeliveryResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(in *jlexer.Lexer, out *orderDeliveryResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4027,7 +4110,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v53 sellerDeliveryJSON
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(in, &v53)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(in, &v53)
 					out.BySeller = append(out.BySeller, v53)
 					in.WantComma()
 				}
@@ -4055,7 +4138,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if out.Address == nil {
 					out.Address = new(newAddressJSON)
 				}
-				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(in, out.Address)
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(in, out.Address)
 			}
 		case "date":
 			if in.IsNull() {
@@ -4115,7 +4198,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(out *jwriter.Writer, in orderDeliveryResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery37(out *jwriter.Writer, in orderDeliveryResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -4130,7 +4213,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v54 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(out, v55)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(out, v55)
 			}
 			out.RawByte(']')
 		}
@@ -4150,7 +4233,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		if in.Address == nil {
 			out.RawString("null")
 		} else {
-			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(out, *in.Address)
+			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(out, *in.Address)
 		}
 	}
 	{
@@ -4187,7 +4270,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(in *jlexer.Lexer, out *newAddressJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(in *jlexer.Lexer, out *newAddressJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4217,7 +4300,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(out *jwriter.Writer, in newAddressJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(out *jwriter.Writer, in newAddressJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -4228,7 +4311,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(in *jlexer.Lexer, out *sellerDeliveryJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(in *jlexer.Lexer, out *sellerDeliveryJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4264,7 +4347,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(out *jwriter.Writer, in sellerDeliveryJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(out *jwriter.Writer, in sellerDeliveryJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -4280,7 +4363,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(in *jlexer.Lexer, out *orderTotalsResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(in *jlexer.Lexer, out *orderTotalsResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4322,7 +4405,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery35(out *jwriter.Writer, in orderTotalsResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery36(out *jwriter.Writer, in orderTotalsResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -4343,7 +4426,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(in *jlexer.Lexer, out *orderConflictJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(in *jlexer.Lexer, out *orderConflictJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4385,7 +4468,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(out *jwriter.Writer, in orderConflictJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(out *jwriter.Writer, in orderConflictJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -4410,27 +4493,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v orderConflictJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v orderConflictJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *orderConflictJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *orderConflictJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(in *jlexer.Lexer, out *onlineconfHistoryJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(in *jlexer.Lexer, out *onlineconfHistoryJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		in.Skip()
@@ -4458,7 +4541,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(out *jwriter.Writer, in onlineconfHistoryJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(out *jwriter.Writer, in onlineconfHistoryJSON) {
 	if in == nil && (out.Flags&jwriter.NilSliceAsEmpty) == 0 {
 		out.RawString("null")
 	} else {
@@ -4476,25 +4559,25 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v onlineconfHistoryJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v onlineconfHistoryJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *onlineconfHistoryJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *onlineconfHistoryJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery41(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(l, v)
 }
 func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain1(in *jlexer.Lexer, out *domain.OnlineconfChange) {
 	isTopLevel := in.IsStart()
@@ -4696,7 +4779,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain2(
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(in *jlexer.Lexer, out *onlineconfErrorJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(in *jlexer.Lexer, out *onlineconfErrorJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4711,7 +4794,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.WantColon()
 		switch foldJSONField(key) {
 		case "error":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(in, &out.Error)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(in, &out.Error)
 		default:
 			in.SkipRecursive()
 		}
@@ -4722,14 +4805,14 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(out *jwriter.Writer, in onlineconfErrorJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(out *jwriter.Writer, in onlineconfErrorJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
 	{
 		const prefix string = ",\"error\":"
 		out.RawString(prefix[1:])
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(out, in.Error)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(out, in.Error)
 	}
 	out.RawByte('}')
 }
@@ -4737,27 +4820,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v onlineconfErrorJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v onlineconfErrorJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *onlineconfErrorJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *onlineconfErrorJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery42(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(in *jlexer.Lexer, out *onlineconfErrorDetail) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(in *jlexer.Lexer, out *onlineconfErrorDetail) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4793,7 +4876,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery43(out *jwriter.Writer, in onlineconfErrorDetail) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(out *jwriter.Writer, in onlineconfErrorDetail) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -4809,7 +4892,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(in *jlexer.Lexer, out *onlineconfEntryJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(in *jlexer.Lexer, out *onlineconfEntryJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -4865,7 +4948,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(out *jwriter.Writer, in onlineconfEntryJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(out *jwriter.Writer, in onlineconfEntryJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -4900,27 +4983,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v onlineconfEntryJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v onlineconfEntryJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *onlineconfEntryJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *onlineconfEntryJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery44(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(in *jlexer.Lexer, out *onlineconfEntriesJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(in *jlexer.Lexer, out *onlineconfEntriesJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		in.Skip()
@@ -4948,7 +5031,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(out *jwriter.Writer, in onlineconfEntriesJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(out *jwriter.Writer, in onlineconfEntriesJSON) {
 	if in == nil && (out.Flags&jwriter.NilSliceAsEmpty) == 0 {
 		out.RawString("null")
 	} else {
@@ -4966,27 +5049,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v onlineconfEntriesJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v onlineconfEntriesJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *onlineconfEntriesJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *onlineconfEntriesJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery45(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(in *jlexer.Lexer, out *myAdsJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(in *jlexer.Lexer, out *myAdsJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -5017,7 +5100,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v62 myAdCardJSON
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(in, &v62)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(in, &v62)
 					out.Items = append(out.Items, v62)
 					in.WantComma()
 				}
@@ -5071,7 +5154,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(out *jwriter.Writer, in myAdsJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(out *jwriter.Writer, in myAdsJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -5086,7 +5169,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v64 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(out, v65)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(out, v65)
 			}
 			out.RawByte(']')
 		}
@@ -5133,27 +5216,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v myAdsJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v myAdsJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *myAdsJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *myAdsJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery46(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(in *jlexer.Lexer, out *myAdCardJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(in *jlexer.Lexer, out *myAdCardJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -5214,6 +5297,16 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				in.Skip()
 			} else {
 				out.ViewsCount = int64(in.Int64())
+			}
+		case "map_point":
+			if in.IsNull() {
+				in.Skip()
+				out.MapPoint = nil
+			} else {
+				if out.MapPoint == nil {
+					out.MapPoint = new(mapPointJSON)
+				}
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(in, out.MapPoint)
 			}
 		case "promoted":
 			if in.IsNull() {
@@ -5303,7 +5396,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery47(out *jwriter.Writer, in myAdCardJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(out *jwriter.Writer, in myAdCardJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -5339,6 +5432,11 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		const prefix string = ",\"views_count\":"
 		out.RawString(prefix)
 		out.Int64(int64(in.ViewsCount))
+	}
+	if in.MapPoint != nil {
+		const prefix string = ",\"map_point\":"
+		out.RawString(prefix)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(out, *in.MapPoint)
 	}
 	if in.Promoted {
 		const prefix string = ",\"promoted\":"
@@ -5400,7 +5498,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(in *jlexer.Lexer, out *moderationListJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(in *jlexer.Lexer, out *moderationListJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -5431,7 +5529,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v67 moderationRequestResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(in, &v67)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(in, &v67)
 					out.Items = append(out.Items, v67)
 					in.WantComma()
 				}
@@ -5461,7 +5559,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(out *jwriter.Writer, in moderationListJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(out *jwriter.Writer, in moderationListJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -5476,7 +5574,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v68 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(out, v69)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(out, v69)
 			}
 			out.RawByte(']')
 		}
@@ -5496,27 +5594,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v moderationListJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v moderationListJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *moderationListJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *moderationListJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery48(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(in *jlexer.Lexer, out *moderationRequestResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(in *jlexer.Lexer, out *moderationRequestResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -5574,7 +5672,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery49(out *jwriter.Writer, in moderationRequestResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(out *jwriter.Writer, in moderationRequestResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -5604,7 +5702,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(in *jlexer.Lexer, out *moderationDetailJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(in *jlexer.Lexer, out *moderationDetailJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -5648,7 +5746,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(out *jwriter.Writer, in moderationDetailJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(out *jwriter.Writer, in moderationDetailJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -5673,27 +5771,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v moderationDetailJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v moderationDetailJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *moderationDetailJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *moderationDetailJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery50(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(in *jlexer.Lexer, out *loginRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(in *jlexer.Lexer, out *loginRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -5729,7 +5827,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(out *jwriter.Writer, in loginRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(out *jwriter.Writer, in loginRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -5749,27 +5847,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v loginRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v loginRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *loginRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *loginRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery51(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(in *jlexer.Lexer, out *listingResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(in *jlexer.Lexer, out *listingResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -5858,7 +5956,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if out.Category == nil {
 					out.Category = new(listingCategoryResponse)
 				}
-				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(in, out.Category)
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(in, out.Category)
 			}
 		case "description":
 			if in.IsNull() {
@@ -5883,7 +5981,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v71 listingPhotoResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(in, &v71)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(in, &v71)
 					out.Photos = append(out.Photos, v71)
 					in.WantComma()
 				}
@@ -5949,6 +6047,16 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 					*out.Address = string(in.String())
 				}
 			}
+		case "location":
+			if in.IsNull() {
+				in.Skip()
+				out.Location = nil
+			} else {
+				if out.Location == nil {
+					out.Location = new(domain.Coordinates)
+				}
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(in, out.Location)
+			}
 		case "has_delivery":
 			if in.IsNull() {
 				in.Skip()
@@ -5972,7 +6080,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v72 listingAttributeResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(in, &v72)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(in, &v72)
 					out.Attributes = append(out.Attributes, v72)
 					in.WantComma()
 				}
@@ -6013,7 +6121,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 			}
 		case "seller":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(in, &out.Seller)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(in, &out.Seller)
 		case "is_owner":
 			if in.IsNull() {
 				in.Skip()
@@ -6075,7 +6183,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v73 listingPricePointResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(in, &v73)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(in, &v73)
 					out.PriceHistory = append(out.PriceHistory, v73)
 					in.WantComma()
 				}
@@ -6091,7 +6199,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(out *jwriter.Writer, in listingResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(out *jwriter.Writer, in listingResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6153,7 +6261,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		if in.Category == nil {
 			out.RawString("null")
 		} else {
-			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(out, *in.Category)
+			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(out, *in.Category)
 		}
 	}
 	{
@@ -6172,7 +6280,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v76 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(out, v77)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(out, v77)
 			}
 			out.RawByte(']')
 		}
@@ -6219,6 +6327,11 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 			out.String(string(*in.Address))
 		}
 	}
+	if in.Location != nil {
+		const prefix string = ",\"location\":"
+		out.RawString(prefix)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(out, *in.Location)
+	}
 	{
 		const prefix string = ",\"has_delivery\":"
 		out.RawString(prefix)
@@ -6235,7 +6348,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v78 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(out, v79)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(out, v79)
 			}
 			out.RawByte(']')
 		}
@@ -6262,7 +6375,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	{
 		const prefix string = ",\"seller\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(out, in.Seller)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(out, in.Seller)
 	}
 	{
 		const prefix string = ",\"is_owner\":"
@@ -6304,7 +6417,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v80 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(out, v81)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(out, v81)
 			}
 			out.RawByte(']')
 		}
@@ -6315,27 +6428,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v listingResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v listingResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *listingResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *listingResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery52(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(in *jlexer.Lexer, out *listingPricePointResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(in *jlexer.Lexer, out *listingPricePointResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -6373,7 +6486,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(out *jwriter.Writer, in listingPricePointResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(out *jwriter.Writer, in listingPricePointResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6389,7 +6502,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(in *jlexer.Lexer, out *sellerShortResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(in *jlexer.Lexer, out *sellerShortResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -6459,7 +6572,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(out *jwriter.Writer, in sellerShortResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery57(out *jwriter.Writer, in sellerShortResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6499,7 +6612,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(in *jlexer.Lexer, out *listingAttributeResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(in *jlexer.Lexer, out *listingAttributeResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -6541,7 +6654,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(out *jwriter.Writer, in listingAttributeResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery56(out *jwriter.Writer, in listingAttributeResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6562,7 +6675,83 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(in *jlexer.Lexer, out *listingPhotoResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(in *jlexer.Lexer, out *domain.Coordinates) {
+	isTopLevel := in.IsStart()
+	if in.IsNull() {
+		if isTopLevel {
+			in.Consumed()
+		}
+		in.Skip()
+		return
+	}
+	in.Delim('{')
+	for !in.IsDelim('}') {
+		key := in.UnsafeFieldName(false)
+		in.WantColon()
+		switch foldJSONField(key) {
+		case "lat":
+			if in.IsNull() {
+				in.Skip()
+				out.Lat = nil
+			} else {
+				if out.Lat == nil {
+					out.Lat = new(float64)
+				}
+				if in.IsNull() {
+					in.Skip()
+				} else {
+					*out.Lat = float64(in.Float64())
+				}
+			}
+		case "lon":
+			if in.IsNull() {
+				in.Skip()
+				out.Lon = nil
+			} else {
+				if out.Lon == nil {
+					out.Lon = new(float64)
+				}
+				if in.IsNull() {
+					in.Skip()
+				} else {
+					*out.Lon = float64(in.Float64())
+				}
+			}
+		default:
+			in.SkipRecursive()
+		}
+		in.WantComma()
+	}
+	in.Delim('}')
+	if isTopLevel {
+		in.Consumed()
+	}
+}
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(out *jwriter.Writer, in domain.Coordinates) {
+	out.RawByte('{')
+	first := true
+	_ = first
+	{
+		const prefix string = ",\"lat\":"
+		out.RawString(prefix[1:])
+		if in.Lat == nil {
+			out.RawString("null")
+		} else {
+			out.Float64(float64(*in.Lat))
+		}
+	}
+	{
+		const prefix string = ",\"lon\":"
+		out.RawString(prefix)
+		if in.Lon == nil {
+			out.RawString("null")
+		} else {
+			out.Float64(float64(*in.Lon))
+		}
+	}
+	out.RawByte('}')
+}
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(in *jlexer.Lexer, out *listingPhotoResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -6610,7 +6799,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(out *jwriter.Writer, in listingPhotoResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery55(out *jwriter.Writer, in listingPhotoResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6636,7 +6825,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(in *jlexer.Lexer, out *listingCategoryResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(in *jlexer.Lexer, out *listingCategoryResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -6678,7 +6867,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery53(out *jwriter.Writer, in listingCategoryResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery54(out *jwriter.Writer, in listingCategoryResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6814,7 +7003,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain3(
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(in *jlexer.Lexer, out *listingIDsRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(in *jlexer.Lexer, out *listingIDsRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -6865,7 +7054,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(out *jwriter.Writer, in listingIDsRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(out *jwriter.Writer, in listingIDsRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6891,27 +7080,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v listingIDsRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v listingIDsRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *listingIDsRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *listingIDsRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery58(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(in *jlexer.Lexer, out *forgotPasswordRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(in *jlexer.Lexer, out *forgotPasswordRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -6941,7 +7130,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(out *jwriter.Writer, in forgotPasswordRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(out *jwriter.Writer, in forgotPasswordRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -6956,27 +7145,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v forgotPasswordRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v forgotPasswordRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *forgotPasswordRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *forgotPasswordRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery59(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(in *jlexer.Lexer, out *flagJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(in *jlexer.Lexer, out *flagJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7006,7 +7195,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(out *jwriter.Writer, in flagJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(out *jwriter.Writer, in flagJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7021,27 +7210,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v flagJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v flagJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *flagJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *flagJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery60(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(in *jlexer.Lexer, out *favoritesJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(in *jlexer.Lexer, out *favoritesJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7072,7 +7261,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v85 favoriteCardJSON
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(in, &v85)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(in, &v85)
 					out.Items = append(out.Items, v85)
 					in.WantComma()
 				}
@@ -7088,7 +7277,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(out *jwriter.Writer, in favoritesJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(out *jwriter.Writer, in favoritesJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7103,7 +7292,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v86 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(out, v87)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(out, v87)
 			}
 			out.RawByte(']')
 		}
@@ -7114,27 +7303,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v favoritesJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v favoritesJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *favoritesJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *favoritesJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery61(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(in *jlexer.Lexer, out *favoriteCardJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(in *jlexer.Lexer, out *favoriteCardJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7153,6 +7342,16 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				in.Skip()
 			} else {
 				out.Status = string(in.String())
+			}
+		case "map_point":
+			if in.IsNull() {
+				in.Skip()
+				out.MapPoint = nil
+			} else {
+				if out.MapPoint == nil {
+					out.MapPoint = new(mapPointJSON)
+				}
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(in, out.MapPoint)
 			}
 		case "promoted":
 			if in.IsNull() {
@@ -7242,7 +7441,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery62(out *jwriter.Writer, in favoriteCardJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(out *jwriter.Writer, in favoriteCardJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7250,6 +7449,11 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		const prefix string = ",\"status\":"
 		out.RawString(prefix[1:])
 		out.String(string(in.Status))
+	}
+	if in.MapPoint != nil {
+		const prefix string = ",\"map_point\":"
+		out.RawString(prefix)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery13(out, *in.MapPoint)
 	}
 	if in.Promoted {
 		const prefix string = ",\"promoted\":"
@@ -7311,7 +7515,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(in *jlexer.Lexer, out *createOrderRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(in *jlexer.Lexer, out *createOrderRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7353,9 +7557,9 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				in.Delim(']')
 			}
 		case "delivery":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(in, &out.Delivery)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(in, &out.Delivery)
 		case "recipient":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(in, &out.Recipient)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(in, &out.Recipient)
 		case "payment_method":
 			if in.IsNull() {
 				in.Skip()
@@ -7372,7 +7576,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(out *jwriter.Writer, in createOrderRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(out *jwriter.Writer, in createOrderRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7395,12 +7599,12 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	{
 		const prefix string = ",\"delivery\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(out, in.Delivery)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(out, in.Delivery)
 	}
 	{
 		const prefix string = ",\"recipient\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery25(out, in.Recipient)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery26(out, in.Recipient)
 	}
 	{
 		const prefix string = ",\"payment_method\":"
@@ -7413,27 +7617,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v createOrderRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v createOrderRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *createOrderRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *createOrderRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery63(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(in *jlexer.Lexer, out *orderDeliveryRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(in *jlexer.Lexer, out *orderDeliveryRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7464,7 +7668,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v91 sellerDeliveryJSON
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(in, &v91)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(in, &v91)
 					out.BySeller = append(out.BySeller, v91)
 					in.WantComma()
 				}
@@ -7492,7 +7696,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if out.Address == nil {
 					out.Address = new(newAddressJSON)
 				}
-				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(in, out.Address)
+				easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(in, out.Address)
 			}
 		case "date":
 			if in.IsNull() {
@@ -7538,7 +7742,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery64(out *jwriter.Writer, in orderDeliveryRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(out *jwriter.Writer, in orderDeliveryRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7553,7 +7757,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v92 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery38(out, v93)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(out, v93)
 			}
 			out.RawByte(']')
 		}
@@ -7573,7 +7777,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		if in.Address == nil {
 			out.RawString("null")
 		} else {
-			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery39(out, *in.Address)
+			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery40(out, *in.Address)
 		}
 	}
 	{
@@ -7601,7 +7805,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(in *jlexer.Lexer, out *closeListingRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(in *jlexer.Lexer, out *closeListingRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7631,7 +7835,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(out *jwriter.Writer, in closeListingRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(out *jwriter.Writer, in closeListingRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7646,27 +7850,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v closeListingRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v closeListingRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *closeListingRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *closeListingRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery65(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(in *jlexer.Lexer, out *cityListJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(in *jlexer.Lexer, out *cityListJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		in.Skip()
@@ -7684,7 +7888,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		}
 		for !in.IsDelim(']') {
 			var v94 cityResponse
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(in, &v94)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(in, &v94)
 			*out = append(*out, v94)
 			in.WantComma()
 		}
@@ -7694,7 +7898,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(out *jwriter.Writer, in cityListJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(out *jwriter.Writer, in cityListJSON) {
 	if in == nil && (out.Flags&jwriter.NilSliceAsEmpty) == 0 {
 		out.RawString("null")
 	} else {
@@ -7703,7 +7907,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 			if v95 > 0 {
 				out.RawByte(',')
 			}
-			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery32(out, v96)
+			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery33(out, v96)
 		}
 		out.RawByte(']')
 	}
@@ -7712,27 +7916,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v cityListJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v cityListJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *cityListJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *cityListJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery66(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(in *jlexer.Lexer, out *chatSentResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(in *jlexer.Lexer, out *chatSentResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7753,7 +7957,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				out.ChatID = int32(in.Int32())
 			}
 		case "message":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(in, &out.Message)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(in, &out.Message)
 		default:
 			in.SkipRecursive()
 		}
@@ -7764,7 +7968,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(out *jwriter.Writer, in chatSentResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(out *jwriter.Writer, in chatSentResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7776,7 +7980,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	{
 		const prefix string = ",\"message\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(out, in.Message)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(out, in.Message)
 	}
 	out.RawByte('}')
 }
@@ -7784,27 +7988,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v chatSentResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v chatSentResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *chatSentResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *chatSentResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery67(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(in *jlexer.Lexer, out *domain.ChatMessage) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(in *jlexer.Lexer, out *domain.ChatMessage) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7860,7 +8064,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(out *jwriter.Writer, in domain.ChatMessage) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(out *jwriter.Writer, in domain.ChatMessage) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7891,7 +8095,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(in *jlexer.Lexer, out *chatSendRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(in *jlexer.Lexer, out *chatSendRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7921,7 +8125,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(out *jwriter.Writer, in chatSendRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(out *jwriter.Writer, in chatSendRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -7936,27 +8140,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v chatSendRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v chatSendRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *chatSendRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *chatSendRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery68(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(in *jlexer.Lexer, out *chatResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(in *jlexer.Lexer, out *chatResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -7971,7 +8175,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.WantColon()
 		switch foldJSONField(key) {
 		case "listing":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(in, &out.Listing)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(in, &out.Listing)
 		case "id":
 			if in.IsNull() {
 				in.Skip()
@@ -7979,7 +8183,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				out.ID = int32(in.Int32())
 			}
 		case "peer":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(in, &out.Peer)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain7(in, &out.Peer)
 		case "can_send":
 			if in.IsNull() {
 				in.Skip()
@@ -8036,14 +8240,14 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(out *jwriter.Writer, in chatResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(out *jwriter.Writer, in chatResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
 	{
 		const prefix string = ",\"listing\":"
 		out.RawString(prefix[1:])
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(out, in.Listing)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(out, in.Listing)
 	}
 	{
 		const prefix string = ",\"id\":"
@@ -8053,7 +8257,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	{
 		const prefix string = ",\"peer\":"
 		out.RawString(prefix)
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(out, in.Peer)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain7(out, in.Peer)
 	}
 	{
 		const prefix string = ",\"can_send\":"
@@ -8095,27 +8299,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v chatResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v chatResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *chatResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *chatResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery69(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(in *jlexer.Lexer, out *domain.ChatUser) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain7(in *jlexer.Lexer, out *domain.ChatUser) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8157,7 +8361,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(out *jwriter.Writer, in domain.ChatUser) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain7(out *jwriter.Writer, in domain.ChatUser) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8178,7 +8382,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(in *jlexer.Lexer, out *chatListingResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(in *jlexer.Lexer, out *chatListingResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8254,7 +8458,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery70(out *jwriter.Writer, in chatListingResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(out *jwriter.Writer, in chatListingResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8298,7 +8502,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(in *jlexer.Lexer, out *chatReadRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(in *jlexer.Lexer, out *chatReadRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8328,7 +8532,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(out *jwriter.Writer, in chatReadRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(out *jwriter.Writer, in chatReadRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8343,27 +8547,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v chatReadRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v chatReadRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *chatReadRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *chatReadRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery71(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(in *jlexer.Lexer, out *chatPageResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(in *jlexer.Lexer, out *chatPageResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8420,7 +8624,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(out *jwriter.Writer, in chatPageResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(out *jwriter.Writer, in chatPageResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8451,27 +8655,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v chatPageResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v chatPageResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *chatPageResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *chatPageResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery72(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(in *jlexer.Lexer, out *chatHistoryResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(in *jlexer.Lexer, out *chatHistoryResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8508,7 +8712,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v100 domain.ChatMessage
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(in, &v100)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(in, &v100)
 					out.Items = append(out.Items, v100)
 					in.WantComma()
 				}
@@ -8530,7 +8734,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(out *jwriter.Writer, in chatHistoryResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(out *jwriter.Writer, in chatHistoryResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8550,7 +8754,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v101 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain5(out, v102)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDomain6(out, v102)
 			}
 			out.RawByte(']')
 		}
@@ -8566,27 +8770,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v chatHistoryResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v chatHistoryResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *chatHistoryResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *chatHistoryResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery73(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(in *jlexer.Lexer, out *changePasswordRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(in *jlexer.Lexer, out *changePasswordRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8622,7 +8826,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(out *jwriter.Writer, in changePasswordRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(out *jwriter.Writer, in changePasswordRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8642,27 +8846,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v changePasswordRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v changePasswordRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *changePasswordRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *changePasswordRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery74(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(in *jlexer.Lexer, out *categoryListJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(in *jlexer.Lexer, out *categoryListJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		in.Skip()
@@ -8680,7 +8884,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		}
 		for !in.IsDelim(']') {
 			var v103 categoryNodeResponse
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(in, &v103)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(in, &v103)
 			*out = append(*out, v103)
 			in.WantComma()
 		}
@@ -8690,7 +8894,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(out *jwriter.Writer, in categoryListJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(out *jwriter.Writer, in categoryListJSON) {
 	if in == nil && (out.Flags&jwriter.NilSliceAsEmpty) == 0 {
 		out.RawString("null")
 	} else {
@@ -8699,7 +8903,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 			if v104 > 0 {
 				out.RawByte(',')
 			}
-			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(out, v105)
+			easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(out, v105)
 		}
 		out.RawByte(']')
 	}
@@ -8708,27 +8912,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v categoryListJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v categoryListJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *categoryListJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *categoryListJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery75(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(in *jlexer.Lexer, out *categoryNodeResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(in *jlexer.Lexer, out *categoryNodeResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8783,7 +8987,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v106 categoryNodeResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(in, &v106)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(in, &v106)
 					out.Children = append(out.Children, v106)
 					in.WantComma()
 				}
@@ -8799,7 +9003,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(out *jwriter.Writer, in categoryNodeResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(out *jwriter.Writer, in categoryNodeResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8834,14 +9038,14 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v107 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery76(out, v108)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(out, v108)
 			}
 			out.RawByte(']')
 		}
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(in *jlexer.Lexer, out *cartResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(in *jlexer.Lexer, out *cartResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8878,7 +9082,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v109 cartGroupResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(in, &v109)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(in, &v109)
 					out.Groups = append(out.Groups, v109)
 					in.WantComma()
 				}
@@ -8894,7 +9098,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(out *jwriter.Writer, in cartResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(out *jwriter.Writer, in cartResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -8914,7 +9118,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v110 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(out, v111)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(out, v111)
 			}
 			out.RawByte(']')
 		}
@@ -8925,27 +9129,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v cartResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v cartResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *cartResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *cartResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery77(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(in *jlexer.Lexer, out *cartGroupResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(in *jlexer.Lexer, out *cartGroupResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -8960,7 +9164,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.WantColon()
 		switch foldJSONField(key) {
 		case "seller":
-			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(in, &out.Seller)
+			easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(in, &out.Seller)
 		case "items":
 			if in.IsNull() {
 				in.Skip()
@@ -8978,7 +9182,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				}
 				for !in.IsDelim(']') {
 					var v112 cartItemResponse
-					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(in, &v112)
+					easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(in, &v112)
 					out.Items = append(out.Items, v112)
 					in.WantComma()
 				}
@@ -8994,14 +9198,14 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery78(out *jwriter.Writer, in cartGroupResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(out *jwriter.Writer, in cartGroupResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
 	{
 		const prefix string = ",\"seller\":"
 		out.RawString(prefix[1:])
-		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(out, in.Seller)
+		easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(out, in.Seller)
 	}
 	{
 		const prefix string = ",\"items\":"
@@ -9014,14 +9218,14 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 				if v113 > 0 {
 					out.RawByte(',')
 				}
-				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(out, v114)
+				easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(out, v114)
 			}
 			out.RawByte(']')
 		}
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(in *jlexer.Lexer, out *cartItemResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(in *jlexer.Lexer, out *cartItemResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9141,7 +9345,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(out *jwriter.Writer, in cartItemResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(out *jwriter.Writer, in cartItemResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9211,7 +9415,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(in *jlexer.Lexer, out *cartSellerResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(in *jlexer.Lexer, out *cartSellerResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9267,7 +9471,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery79(out *jwriter.Writer, in cartSellerResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery80(out *jwriter.Writer, in cartSellerResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9297,7 +9501,7 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 	}
 	out.RawByte('}')
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(in *jlexer.Lexer, out *cartCountResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(in *jlexer.Lexer, out *cartCountResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9327,7 +9531,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(out *jwriter.Writer, in cartCountResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(out *jwriter.Writer, in cartCountResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9342,27 +9546,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v cartCountResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v cartCountResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *cartCountResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *cartCountResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery81(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(in *jlexer.Lexer, out *cartBulkAddResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(in *jlexer.Lexer, out *cartBulkAddResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9419,7 +9623,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(out *jwriter.Writer, in cartBulkAddResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(out *jwriter.Writer, in cartBulkAddResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9450,27 +9654,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v cartBulkAddResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v cartBulkAddResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *cartBulkAddResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *cartBulkAddResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery82(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(in *jlexer.Lexer, out *autoReplyResponse) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(in *jlexer.Lexer, out *autoReplyResponse) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9506,7 +9710,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(out *jwriter.Writer, in autoReplyResponse) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(out *jwriter.Writer, in autoReplyResponse) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9526,27 +9730,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v autoReplyResponse) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v autoReplyResponse) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *autoReplyResponse) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *autoReplyResponse) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery83(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(in *jlexer.Lexer, out *autoReplyRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(in *jlexer.Lexer, out *autoReplyRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9598,7 +9802,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(out *jwriter.Writer, in autoReplyRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(out *jwriter.Writer, in autoReplyRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9626,27 +9830,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v autoReplyRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v autoReplyRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *autoReplyRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *autoReplyRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery84(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(in *jlexer.Lexer, out *authUserJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(in *jlexer.Lexer, out *authUserJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9700,7 +9904,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(out *jwriter.Writer, in authUserJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(out *jwriter.Writer, in authUserJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9735,27 +9939,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v authUserJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v authUserJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *authUserJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *authUserJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery85(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(in *jlexer.Lexer, out *addressRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(in *jlexer.Lexer, out *addressRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -9863,7 +10067,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(out *jwriter.Writer, in addressRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(out *jwriter.Writer, in addressRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -9927,27 +10131,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v addressRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v addressRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *addressRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *addressRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery86(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(in *jlexer.Lexer, out *addressListJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(in *jlexer.Lexer, out *addressListJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		in.Skip()
@@ -9979,7 +10183,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(out *jwriter.Writer, in addressListJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(out *jwriter.Writer, in addressListJSON) {
 	if in == nil && (out.Flags&jwriter.NilSliceAsEmpty) == 0 {
 		out.RawString("null")
 	} else {
@@ -9997,27 +10201,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v addressListJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v addressListJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *addressListJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *addressListJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery87(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(in *jlexer.Lexer, out *addressJSON) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(in *jlexer.Lexer, out *addressJSON) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -10083,7 +10287,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(out *jwriter.Writer, in addressJSON) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(out *jwriter.Writer, in addressJSON) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -10128,27 +10332,27 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v addressJSON) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v addressJSON) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *addressJSON) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *addressJSON) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery88(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(l, v)
 }
-func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(in *jlexer.Lexer, out *addCartItemRequest) {
+func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery90(in *jlexer.Lexer, out *addCartItemRequest) {
 	isTopLevel := in.IsStart()
 	if in.IsNull() {
 		if isTopLevel {
@@ -10178,7 +10382,7 @@ func easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 		in.Consumed()
 	}
 }
-func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(out *jwriter.Writer, in addCartItemRequest) {
+func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery90(out *jwriter.Writer, in addCartItemRequest) {
 	out.RawByte('{')
 	first := true
 	_ = first
@@ -10193,23 +10397,23 @@ func easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery
 // MarshalJSON supports json.Marshaler interface
 func (v addCartItemRequest) MarshalJSON() ([]byte, error) {
 	w := jwriter.Writer{}
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(&w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery90(&w, v)
 	return w.Buffer.BuildBytes(), w.Error
 }
 
 // MarshalEasyJSON supports easyjson.Marshaler interface
 func (v addCartItemRequest) MarshalEasyJSON(w *jwriter.Writer) {
-	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(w, v)
+	easyjson7f5ba663EncodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery90(w, v)
 }
 
 // UnmarshalJSON supports json.Unmarshaler interface
 func (v *addCartItemRequest) UnmarshalJSON(data []byte) error {
 	r := jlexer.Lexer{Data: data}
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(&r, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery90(&r, v)
 	return r.Error()
 }
 
 // UnmarshalEasyJSON supports easyjson.Unmarshaler interface
 func (v *addCartItemRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
-	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery89(l, v)
+	easyjson7f5ba663DecodeGithubComGoParkMailRu20262GriGOryLepsInternalDelivery90(l, v)
 }

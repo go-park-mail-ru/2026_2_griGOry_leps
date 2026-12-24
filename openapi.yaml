@@ -963,6 +963,10 @@ paths:
       summary: Поиск опубликованных объявлений
       description: |
         Ищет подстроку в названии или описании без учёта регистра.
+        Список и карта используют одни и те же items с теми же фильтрами и пагинацией.
+        Для метки берите map_point. Если source равен city, это примерный центр города.
+        Если точки нет, карточка остаётся в списке и учитывается в total.
+        Мини-карточка использует title, image_url, price, is_free и id для перехода к объявлению.
         Пустой запрос или строка из пробелов возвращает все активные объявления.
         По умолчанию сначала идут свежие публикации. При одинаковой дате выше
         объявление с большим ID. Для сортировки newest вместо offset можно
@@ -1213,6 +1217,7 @@ paths:
         | `price` | да, кроме `is_free` = true | ≥ 0 |
         | `condition` | да | одно из значений `Condition` |
         | `address` | да | непустая строка |
+        | `location` | нет | публичная точка с широтой lat и долготой lon |
         | `description` | нет | до 3000 символов |
         | `is_negotiable`, `is_free`, `has_delivery` | нет | по умолчанию false |
       security:
@@ -1343,6 +1348,9 @@ paths:
 
         В любом статусе, кроме черновика, нельзя очистить обязательное поле.
         В других статусах поле `publish` не принимается.
+
+        Поле `location` со значением null удаляет точку. При изменении адреса
+        без новой точки сервер сбрасывает старую. Другие правки сохраняют её.
       security:
         - sessionCookie: []
           csrfToken: []
@@ -2661,6 +2669,7 @@ components:
             price: { value: { error: invalid price, field: price } }
             condition: { value: { error: invalid condition, field: condition } }
             address: { value: { error: address is required, field: address } }
+            location: { value: { error: invalid location, field: location } }
             delivery: { value: { error: delivery is not available in this category, field: has_delivery } }
     CartCount:
       description: Число позиций в корзине после операции
@@ -3055,12 +3064,35 @@ components:
           items: { $ref: '#/components/schemas/CategoryNode' }
 
     # ------------------------------------------------ Лента и карточки
+    ListingLocation:
+      type: object
+      nullable: true
+      description: Публичная точка, указанная продавцом. Координаты в градусах WGS 84.
+      required: [lat, lon]
+      properties:
+        lat: { type: number, format: double, minimum: -90, maximum: 90, example: 55.805 }
+        lon: { type: number, format: double, minimum: -180, maximum: 180, example: 37.515 }
+
+    SearchMapPoint:
+      type: object
+      description: Точка на карте в результатах поиска. Отсутствует, если нет координат и неизвестен центр города.
+      required: [lat, lon, source]
+      properties:
+        lat: { type: number, format: double, minimum: -90, maximum: 90, example: 55.7558 }
+        lon: { type: number, format: double, minimum: -180, maximum: 180, example: 37.6173 }
+        source:
+          type: string
+          enum: [listing, city]
+          description: listing — точка продавца, city — примерный центр города.
+          example: city
+
     AdCard:
       type: object
       description: Карточка объявления в ленте, на странице продавца и в «Моих объявлениях».
       required: [id, title, price, is_free, image_url, city, has_delivery, category_id, created_at]
       properties:
         promoted: { type: boolean, default: false, description: 'Отметка продвижения в ленте. Только для автора объявления.' }
+        map_point: { $ref: '#/components/schemas/SearchMapPoint' }
         id: { type: integer, example: 1024 }
         title: { type: string, example: 'Велосипед горный, состояние отличное' }
         price:
@@ -3290,6 +3322,7 @@ components:
           nullable: true
         city: { type: string, example: Москва, description: Из профиля автора на момент создания. }
         address: { type: string, nullable: true, example: 'Москва, м. Сокол' }
+        location: { $ref: '#/components/schemas/ListingLocation' }
         has_delivery:
           type: boolean
           description: «Готов отправить через доставку». Только в категориях с `delivery_allowed`, иначе 400.
@@ -3360,6 +3393,7 @@ components:
         is_negotiable: { type: boolean }
         condition: { $ref: '#/components/schemas/Condition' }
         address: { type: string, minLength: 1 }
+        location: { $ref: '#/components/schemas/ListingLocation' }
         has_delivery: { type: boolean }
 
     UpdateListingRequest:
@@ -3387,6 +3421,7 @@ components:
           enum: [new, used_good, used_repair]
           nullable: true
         address: { type: string, minLength: 1, nullable: true }
+        location: { $ref: '#/components/schemas/ListingLocation' }
         has_delivery: { type: boolean }
         publish:
           type: boolean
@@ -3415,6 +3450,7 @@ components:
         is_free: false
         condition: used_good
         address: 'Москва, м. Сокол'
+        location: { lat: 55.805, lon: 37.515 }
         has_delivery: true
         publish: true
 
