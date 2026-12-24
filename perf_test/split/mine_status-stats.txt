@@ -1,0 +1,13 @@
+index|scans|tuples_read
+ad_image_ad_id_position_key|1295840|1295840
+ad_image_pkey|0|0
+ad_moderation_fifo|0|0
+ad_pkey|0|0
+ad_user_updated_idx|51535|2398700
+bench_user_status_updated|13257|265140
+idx_ad_category_id|0|0
+idx_ad_image_ad_id|0|0
+idx_ad_image_unattached|1|0
+idx_ad_status_category_city|0|0
+idx_ad_user_id|0|0
+idx_ad_user_status|64792|64792000
