@@ -215,3 +215,10 @@ const recordGuestViewQuery = `
 const countListingViewsQuery = `
     SELECT COUNT(*) FROM views WHERE ad_id = $1 AND is_first
 `
+const updateListingStatusAndPriceQuery = `
+    UPDATE ad SET status = $2, price = $3 WHERE id = $1
+`
+
+const getListingPublishedAtQuery = `
+    SELECT changed_at FROM ad_status_event WHERE ad_id = $1 AND status = 'active'
+`
