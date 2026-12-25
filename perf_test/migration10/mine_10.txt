@@ -1,0 +1,69 @@
+GroupAggregate  (cost=0.29..30.59 rows=2 width=15) (actual time=0.141..0.151 rows=2.00 loops=1)
+  Group Key: status
+  Buffers: shared hit=4
+  ->  Index Only Scan using idx_ad_user_status on ad  (cost=0.29..25.62 rows=990 width=7) (actual time=0.047..0.096 rows=1000.00 loops=1)
+        Index Cond: (user_id = 42)
+        Heap Fetches: 0
+        Index Searches: 1
+        Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=214 read=1
+Planning Time: 0.523 ms
+Execution Time: 0.193 ms
+Limit  (cost=8.86..255.97 rows=20 width=255) (actual time=0.085..0.294 rows=20.00 loops=1)
+  Buffers: shared hit=102 read=4
+  ->  Nested Loop Left Join  (cost=8.86..12240.63 rows=990 width=255) (actual time=0.085..0.292 rows=20.00 loops=1)
+        Buffers: shared hit=102 read=4
+        ->  Index Scan using ad_user_updated_idx on ad a  (cost=0.42..3825.63 rows=990 width=909) (actual time=0.039..0.107 rows=20.00 loops=1)
+              Index Cond: (user_id = 42)
+              Index Searches: 1
+              Buffers: shared hit=19 read=4
+        ->  Limit  (cost=8.45..8.47 rows=1 width=35) (actual time=0.008..0.008 rows=1.00 loops=20)
+              Buffers: shared hit=83
+              ->  Incremental Sort  (cost=8.45..8.49 rows=2 width=35) (actual time=0.008..0.008 rows=1.00 loops=20)
+                    Sort Key: ad_image."position", ad_image.image_id
+                    Presorted Key: ad_image."position"
+                    Full-sort Groups: 20  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                    Buffers: shared hit=83
+                    ->  Index Scan using ad_image_ad_id_position_key on ad_image  (cost=0.42..8.44 rows=1 width=35) (actual time=0.006..0.006 rows=1.00 loops=20)
+                          Index Cond: (ad_id = a.id)
+                          Index Searches: 20
+                          Buffers: shared hit=80
+        SubPlan 1
+          ->  Aggregate  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=20)
+                ->  Seq Scan on views  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0.00 loops=20)
+                      Filter: (is_first AND (ad_id = a.id))
+Planning:
+  Buffers: shared hit=184
+Planning Time: 0.436 ms
+Execution Time: 0.349 ms
+Limit  (cost=8.86..950.43 rows=20 width=255) (actual time=2.142..2.262 rows=20.00 loops=1)
+  Buffers: shared hit=964 read=4
+  ->  Nested Loop Left Join  (cost=8.86..4669.61 rows=99 width=255) (actual time=2.141..2.259 rows=20.00 loops=1)
+        Buffers: shared hit=964 read=4
+        ->  Index Scan using ad_user_updated_idx on ad a  (cost=0.42..3828.11 rows=99 width=909) (actual time=2.108..2.146 rows=20.00 loops=1)
+              Index Cond: (user_id = 42)
+              Filter: ((status)::text = 'moderation'::text)
+              Rows Removed by Filter: 900
+              Index Searches: 1
+              Buffers: shared hit=884 read=4
+        ->  Limit  (cost=8.45..8.47 rows=1 width=35) (actual time=0.004..0.004 rows=1.00 loops=20)
+              Buffers: shared hit=80
+              ->  Incremental Sort  (cost=8.45..8.49 rows=2 width=35) (actual time=0.004..0.004 rows=1.00 loops=20)
+                    Sort Key: ad_image."position", ad_image.image_id
+                    Presorted Key: ad_image."position"
+                    Full-sort Groups: 20  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                    Buffers: shared hit=80
+                    ->  Index Scan using ad_image_ad_id_position_key on ad_image  (cost=0.42..8.44 rows=1 width=35) (actual time=0.003..0.003 rows=1.00 loops=20)
+                          Index Cond: (ad_id = a.id)
+                          Index Searches: 20
+                          Buffers: shared hit=80
+        SubPlan 1
+          ->  Aggregate  (cost=0.00..0.01 rows=1 width=8) (actual time=0.001..0.001 rows=1.00 loops=20)
+                ->  Seq Scan on views  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0.00 loops=20)
+                      Filter: (is_first AND (ad_id = a.id))
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.164 ms
+Execution Time: 2.290 ms
+ad_user_updated_idx|4087808

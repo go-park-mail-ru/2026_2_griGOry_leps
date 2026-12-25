@@ -1,0 +1,1 @@
+Separate SQL for status filter: a.status=$2

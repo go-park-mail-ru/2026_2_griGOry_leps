@@ -16,7 +16,7 @@ func TestListingPublicPriceHistory(t *testing.T) {
 	id := f.ad(t, f.bikes, "Bike", 100, domain.AdStatusDraft, 0)
 	save := func(status string, price int64) {
 		t.Helper()
-		_, err := f.pool.ExecContext(ctx, "UPDATE ad SET status = $2, price = $3 WHERE id = $1", id, status, price)
+		_, err := f.pool.ExecContext(ctx, updateListingStatusAndPriceQuery, id, status, price)
 		require.NoError(t, err)
 	}
 	history := func(viewer int32) []domain.ListingPricePoint {
@@ -30,8 +30,7 @@ func TestListingPublicPriceHistory(t *testing.T) {
 	save("moderation", 300)
 	save("active", 300)
 	var published time.Time
-	require.NoError(t, f.pool.QueryRowContext(ctx,
-		"SELECT changed_at FROM ad_status_event WHERE ad_id = $1 AND status = 'active'", id).Scan(&published))
+	require.NoError(t, f.pool.QueryRowContext(ctx, getListingPublishedAtQuery, id).Scan(&published))
 	first := history(0)
 	require.Len(t, first, 1)
 	require.Equal(t, int64(300), first[0].Price)

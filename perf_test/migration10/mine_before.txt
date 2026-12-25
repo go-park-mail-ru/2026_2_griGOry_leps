@@ -1,0 +1,82 @@
+GroupAggregate  (cost=0.29..30.59 rows=2 width=15) (actual time=0.129..0.138 rows=2.00 loops=1)
+  Group Key: status
+  Buffers: shared hit=4
+  ->  Index Only Scan using idx_ad_user_status on ad  (cost=0.29..25.62 rows=990 width=7) (actual time=0.039..0.086 rows=1000.00 loops=1)
+        Index Cond: (user_id = 42)
+        Heap Fetches: 0
+        Index Searches: 1
+        Buffers: shared hit=4
+Planning:
+  Buffers: shared hit=184
+Planning Time: 0.342 ms
+Execution Time: 0.177 ms
+Limit  (cost=11416.42..11416.47 rows=20 width=255) (actual time=15.774..15.778 rows=20.00 loops=1)
+  Buffers: shared hit=4277 read=674 written=674
+  ->  Sort  (cost=11416.42..11418.89 rows=990 width=255) (actual time=15.773..15.776 rows=20.00 loops=1)
+        Sort Key: a.updated_at DESC, a.id DESC
+        Sort Method: top-N heapsort  Memory: 45kB
+        Buffers: shared hit=4277 read=674 written=674
+        ->  Nested Loop Left Join  (cost=24.41..11390.07 rows=990 width=255) (actual time=0.283..15.132 rows=1000.00 loops=1)
+              Buffers: shared hit=4271 read=674 written=674
+              ->  Bitmap Heap Scan on ad a  (cost=15.97..2975.07 rows=990 width=909) (actual time=0.207..2.840 rows=1000.00 loops=1)
+                    Recheck Cond: (user_id = 42)
+                    Heap Blocks: exact=942
+                    Buffers: shared hit=945
+                    ->  Bitmap Index Scan on idx_ad_user_status  (cost=0.00..15.72 rows=990 width=0) (actual time=0.124..0.124 rows=1000.00 loops=1)
+                          Index Cond: (user_id = 42)
+                          Index Searches: 1
+                          Buffers: shared hit=3
+              ->  Limit  (cost=8.45..8.47 rows=1 width=35) (actual time=0.011..0.011 rows=1.00 loops=1000)
+                    Buffers: shared hit=3326 read=674 written=674
+                    ->  Incremental Sort  (cost=8.45..8.49 rows=2 width=35) (actual time=0.010..0.010 rows=1.00 loops=1000)
+                          Sort Key: ad_image."position", ad_image.image_id
+                          Presorted Key: ad_image."position"
+                          Full-sort Groups: 1000  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                          Buffers: shared hit=3326 read=674 written=674
+                          ->  Index Scan using ad_image_ad_id_position_key on ad_image  (cost=0.42..8.44 rows=1 width=35) (actual time=0.010..0.010 rows=1.00 loops=1000)
+                                Index Cond: (ad_id = a.id)
+                                Index Searches: 1000
+                                Buffers: shared hit=3326 read=674 written=674
+              SubPlan 1
+                ->  Aggregate  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.001 rows=1.00 loops=1000)
+                      ->  Seq Scan on views  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0.00 loops=1000)
+                            Filter: (is_first AND (ad_id = a.id))
+Planning:
+  Buffers: shared hit=192
+Planning Time: 0.448 ms
+Execution Time: 15.840 ms
+Limit  (cost=1218.49..1218.54 rows=20 width=255) (actual time=0.497..0.500 rows=20.00 loops=1)
+  Buffers: shared hit=495
+  ->  Sort  (cost=1218.49..1218.74 rows=99 width=255) (actual time=0.496..0.498 rows=20.00 loops=1)
+        Sort Key: a.updated_at DESC, a.id DESC
+        Sort Method: top-N heapsort  Memory: 45kB
+        Buffers: shared hit=495
+        ->  Nested Loop Left Join  (cost=13.75..1215.86 rows=99 width=255) (actual time=0.040..0.455 rows=100.00 loops=1)
+              Buffers: shared hit=495
+              ->  Bitmap Heap Scan on ad a  (cost=5.31..374.36 rows=99 width=909) (actual time=0.020..0.099 rows=100.00 loops=1)
+                    Recheck Cond: ((user_id = 42) AND ((status)::text = 'moderation'::text))
+                    Heap Blocks: exact=93
+                    Buffers: shared hit=95
+                    ->  Bitmap Index Scan on idx_ad_user_status  (cost=0.00..5.28 rows=99 width=0) (actual time=0.008..0.008 rows=100.00 loops=1)
+                          Index Cond: ((user_id = 42) AND ((status)::text = 'moderation'::text))
+                          Index Searches: 1
+                          Buffers: shared hit=2
+              ->  Limit  (cost=8.45..8.47 rows=1 width=35) (actual time=0.003..0.003 rows=1.00 loops=100)
+                    Buffers: shared hit=400
+                    ->  Incremental Sort  (cost=8.45..8.49 rows=2 width=35) (actual time=0.002..0.002 rows=1.00 loops=100)
+                          Sort Key: ad_image."position", ad_image.image_id
+                          Presorted Key: ad_image."position"
+                          Full-sort Groups: 100  Sort Method: quicksort  Average Memory: 25kB  Peak Memory: 25kB
+                          Buffers: shared hit=400
+                          ->  Index Scan using ad_image_ad_id_position_key on ad_image  (cost=0.42..8.44 rows=1 width=35) (actual time=0.002..0.002 rows=1.00 loops=100)
+                                Index Cond: (ad_id = a.id)
+                                Index Searches: 100
+                                Buffers: shared hit=400
+              SubPlan 1
+                ->  Aggregate  (cost=0.00..0.01 rows=1 width=8) (actual time=0.000..0.000 rows=1.00 loops=100)
+                      ->  Seq Scan on views  (cost=0.00..0.00 rows=1 width=0) (actual time=0.000..0.000 rows=0.00 loops=100)
+                            Filter: (is_first AND (ad_id = a.id))
+Planning:
+  Buffers: shared hit=6
+Planning Time: 0.375 ms
+Execution Time: 0.531 ms
