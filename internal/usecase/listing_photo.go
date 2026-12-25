@@ -28,20 +28,36 @@ type listingPhotoFiles struct {
 }
 
 func prepareListingPhoto(data []byte) (listingPhotoFiles, error) {
-	ext, err := uploadImageExtension(data)
+	files, img, err := prepareUpload(data, listingPhotoMaxSide)
 	if err != nil {
 		return listingPhotoFiles{}, err
 	}
+	if bounds := img.Bounds(); max(bounds.Dx(), bounds.Dy()) > listingThumbMaxSide {
+		preview, err := encodeListingPhoto(fitListingPhoto(img, listingThumbMaxSide), files.extension, listingThumbQuality)
+		if err != nil {
+			return listingPhotoFiles{}, fmt.Errorf("encode listing thumbnail: %w", err)
+		}
+		if len(preview) < len(files.full) {
+			files.thumbnail = preview
+		}
+	}
+	return files, nil
+}
+
+func SanitizeUpload(data []byte) (clean []byte, extension string, err error) {
+	files, _, err := prepareUpload(data, 0)
+	return files.full, files.extension, err
+}
+
+func prepareUpload(data []byte, maxSide int) (listingPhotoFiles, image.Image, error) {
+	ext, err := uploadImageExtension(data)
+	if err != nil {
+		return listingPhotoFiles{}, nil, err
+	}
 	img, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
-		return listingPhotoFiles{}, domain.ErrInvalidImage
+		return listingPhotoFiles{}, nil, domain.ErrInvalidImage
 	}
-	files := listingPhotoFiles{extension: ext, full: data}
-	colorMetadata, canReencode := readListingPhotoColor(data, ext, img)
-	if !canReencode {
-		return files, nil
-	}
-
 	format := imagemeta.JPEG
 	if ext == ".png" {
 		format = imagemeta.PNG
@@ -61,31 +77,30 @@ func prepareListingPhoto(data []byte) (listingPhotoFiles, error) {
 		},
 	})
 	bounds := img.Bounds()
-	transformed := max(bounds.Dx(), bounds.Dy()) > listingPhotoMaxSide || (orientation >= 2 && orientation <= 8)
-	img = orientListingPhoto(fitListingPhoto(img, listingPhotoMaxSide), orientation)
-	// Keep animated PNGs intact; the preview uses the decoded still image.
-	if meta.ImageConfig.FrameCount <= 1 {
-		full, err := encodeListingPhoto(img, ext, listingPhotoQuality)
-		if err != nil {
-			return listingPhotoFiles{}, fmt.Errorf("encode listing photo: %w", err)
+	resize := maxSide > 0 && max(bounds.Dx(), bounds.Dy()) > maxSide
+	rotate := orientation >= 2 && orientation <= 8
+	if resize {
+		img = fitListingPhoto(img, maxSide)
+	}
+	img = orientListingPhoto(img, orientation)
+	files := listingPhotoFiles{extension: ext}
+	if ext == ".png" && ((!resize && !rotate) || meta.ImageConfig.FrameCount > 1) {
+		files.full, err = stripPNGMetadata(data)
+	} else {
+		cleanOriginal := ext == ".jpg" && !resize && !rotate && cleanJPEG(data)
+		if cleanOriginal && maxSide == 0 {
+			files.full = data
+			return files, img, nil
 		}
-		full = colorMetadata.apply(full)
-		if transformed || len(full) < len(data) {
-			files.full = full
+		files.full, err = encodeListingPhoto(img, ext, listingPhotoQuality)
+		if cleanOriginal && len(data) <= len(files.full) {
+			files.full = data
 		}
 	}
-
-	if bounds := img.Bounds(); max(bounds.Dx(), bounds.Dy()) > listingThumbMaxSide {
-		preview, err := encodeListingPhoto(fitListingPhoto(img, listingThumbMaxSide), ext, listingThumbQuality)
-		if err != nil {
-			return listingPhotoFiles{}, fmt.Errorf("encode listing thumbnail: %w", err)
-		}
-		preview = colorMetadata.apply(preview)
-		if len(preview) < len(files.full) {
-			files.thumbnail = preview
-		}
+	if err != nil {
+		return listingPhotoFiles{}, nil, fmt.Errorf("sanitize upload: %w", err)
 	}
-	return files, nil
+	return files, img, nil
 }
 
 func fitListingPhoto(src image.Image, maxSide int) image.Image {

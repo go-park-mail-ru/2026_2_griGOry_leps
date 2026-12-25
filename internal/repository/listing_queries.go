@@ -16,7 +16,8 @@ const getListingQuery = `
            CASE WHEN a.user_id = $2 THEN (
                SELECT count(DISTINCT c.buyer_id) FROM conversation c
                WHERE c.ad_id = a.id AND c.buyer_id <> a.user_id
-                 AND EXISTS (SELECT 1 FROM message m WHERE m.room_id = c.room_id AND m.sender_id = c.buyer_id)
+                 AND EXISTS (SELECT 1 FROM message m WHERE m.room_id = c.room_id AND m.sender_id = c.buyer_id
+                             AND NOT m.is_purchase_notice)
            ) ELSE 0 END,
            CASE WHEN a.user_id = $2 THEN (
                SELECT count(*) FROM cart_item ci JOIN cart ct ON ct.id = ci.cart_id

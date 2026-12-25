@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log/slog"
 	"runtime"
-	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -32,30 +31,26 @@ func NewPool(ctx context.Context, url string) (*sql.DB, error) {
 	return pool, nil
 }
 
-// queryLogger пишет каждый запрос к базе в лог с request_id из контекста.
-// Аргументы запроса не логируются: среди них бывают хеши паролей.
 type queryLogger struct{}
 
 type queryStartKey struct{}
 
 type queryStart struct {
-	sql string
-	at  time.Time
+	at time.Time
 }
 
-func (queryLogger) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
-	return context.WithValue(ctx, queryStartKey{}, queryStart{sql: data.SQL, at: time.Now()})
+func (queryLogger) TraceQueryStart(ctx context.Context, _ *pgx.Conn, _ pgx.TraceQueryStartData) context.Context {
+	return context.WithValue(ctx, queryStartKey{}, queryStart{at: time.Now()})
 }
 
 func (queryLogger) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryEndData) {
 	start, _ := ctx.Value(queryStartKey{}).(queryStart)
 	attrs := []any{
-		"sql", strings.Join(strings.Fields(start.sql), " "),
 		"duration_ms", float64(time.Since(start.at).Microseconds()) / 1000,
 		"rows", data.CommandTag.RowsAffected(),
 	}
 	if data.Err != nil {
-		slog.WarnContext(ctx, "db query failed", append(attrs, "err", data.Err)...)
+		slog.WarnContext(ctx, "db query failed", append(attrs, "error_type", fmt.Sprintf("%T", data.Err))...)
 		return
 	}
 	slog.DebugContext(ctx, "db query", attrs...)

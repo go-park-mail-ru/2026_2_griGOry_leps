@@ -21,14 +21,15 @@ type orderTestEnv struct {
 	addresses *MockAddressRepository
 	users     *fakeDirectory
 	tx        *MockTransactor
+	notices   *MockPurchaseNotifier
 	now       time.Time
 }
 
 func newOrderTestEnv(t *testing.T) *orderTestEnv {
 	t.Helper()
 	c := gomock.NewController(t)
-	e := &orderTestEnv{carts: NewMockCartRepository(c), orders: NewMockOrderRepository(c), addresses: NewMockAddressRepository(c), users: newFakeDirectory(), tx: NewMockTransactor(c), now: time.Date(2026, 10, 26, 23, 30, 0, 0, moscow)}
-	e.uc = NewOrderUsecase(e.carts, e.orders, e.addresses, e.users, e.tx, testPrices)
+	e := &orderTestEnv{carts: NewMockCartRepository(c), orders: NewMockOrderRepository(c), addresses: NewMockAddressRepository(c), users: newFakeDirectory(), tx: NewMockTransactor(c), notices: NewMockPurchaseNotifier(c), now: time.Date(2026, 10, 26, 23, 30, 0, 0, moscow)}
+	e.uc = NewOrderUsecase(e.carts, e.orders, e.addresses, e.users, e.tx, testPrices, e.notices)
 	e.uc.now = func() time.Time { return e.now }
 	return e
 }
@@ -91,6 +92,25 @@ func expectPlace(e *orderTestEnv, o domain.Order) {
 		e.orders.EXPECT().MarkSold(gomock.Any(), o.ID).Return(nil),
 		e.carts.EXPECT().Remove(gomock.Any(), o.BuyerID, []int32{201, 101}).Return(nil),
 	)
+}
+
+func expectPaidNotice(e *orderTestEnv, o domain.Order) {
+	e.notices.EXPECT().NotifyPurchase(gomock.Any(), o.ID, o.BuyerID, []domain.PurchaseNotice{
+		{ListingID: 201, SellerID: sellerB, Text: "Оплатил(а) заказ № 10007. Получение: самовывоз"},
+		{ListingID: 101, SellerID: sellerA, Text: "Оплатил(а) заказ № 10007. Получение: курьером"},
+	}).Return(nil)
+}
+
+func confirmedOrder(e *orderTestEnv) (domain.Order, domain.Order) {
+	o := pendingOrder(e)
+	o.PaymentStatus = domain.PaymentProcessing
+	o.PaymentConfirmAt = ptr(e.now)
+	placed := o
+	placed.Status = domain.OrderPlaced
+	placed.PaymentStatus = domain.PaymentPaid
+	placed.PaymentToken = nil
+	placed.PaymentConfirmAt = nil
+	return o, placed
 }
 
 func expectReplay(e *orderTestEnv, key string, o domain.Order) {
@@ -318,6 +338,7 @@ func TestOrder_CardPaymentFlow(t *testing.T) {
 	placed.PaymentConfirmAt = nil
 	e.orders.EXPECT().UpdatePayment(gomock.Any(), placed).Return(nil)
 	expectPlace(e, placed)
+	expectPaidNotice(e, placed)
 	got, err = e.uc.Get(context.Background(), buyerID, o.ID)
 	require.NoError(t, err)
 	require.Equal(t, placed, got)
@@ -429,6 +450,7 @@ func TestOrder_ProcessingPaymentKeepsReservationAfterDeadline(t *testing.T) {
 	placed.PaymentConfirmAt = nil
 	e.orders.EXPECT().UpdatePayment(gomock.Any(), placed).Return(nil)
 	expectPlace(e, placed)
+	expectPaidNotice(e, placed)
 	got, err = e.uc.Get(context.Background(), buyerID, o.ID)
 	require.NoError(t, err)
 	require.Equal(t, domain.OrderPlaced, got.Status)
@@ -501,4 +523,45 @@ func TestAddressText(t *testing.T) {
 	require.Equal(t, "Москва, Тверская, 12, кв. 34, домофон 34", addressText(domain.Address{
 		City: "Москва", Street: "Тверская", House: "12", Apartment: "34", Comment: "домофон 34",
 	}))
+}
+
+func TestOrder_PaidNoticeSkipsDeletedListing(t *testing.T) {
+	e := newOrderTestEnv(t)
+	o, placed := confirmedOrder(e)
+	o.Items[1].ListingID, placed.Items[1].ListingID = nil, nil
+	expectOrderRead(e, o)
+	e.orders.EXPECT().UpdatePayment(gomock.Any(), placed).Return(nil)
+	e.orders.EXPECT().MarkSold(gomock.Any(), o.ID).Return(nil)
+	e.carts.EXPECT().Remove(gomock.Any(), o.BuyerID, []int32{201}).Return(nil)
+	e.notices.EXPECT().NotifyPurchase(gomock.Any(), o.ID, o.BuyerID, []domain.PurchaseNotice{
+		{ListingID: 201, SellerID: sellerB, Text: "Оплатил(а) заказ № 10007. Получение: самовывоз"},
+	}).Return(nil)
+	got, err := e.uc.Get(context.Background(), buyerID, o.ID)
+	require.NoError(t, err)
+	require.Equal(t, placed, got)
+}
+
+func TestOrder_PaidNoticeSkippedWithoutListings(t *testing.T) {
+	e := newOrderTestEnv(t)
+	o, placed := confirmedOrder(e)
+	for i := range o.Items {
+		o.Items[i].ListingID, placed.Items[i].ListingID = nil, nil
+	}
+	expectOrderRead(e, o)
+	e.orders.EXPECT().UpdatePayment(gomock.Any(), placed).Return(nil)
+	e.orders.EXPECT().MarkSold(gomock.Any(), o.ID).Return(nil)
+	got, err := e.uc.Get(context.Background(), buyerID, o.ID)
+	require.NoError(t, err)
+	require.Equal(t, placed, got)
+}
+
+func TestOrder_PaidNoticeErrorFailsConfirmation(t *testing.T) {
+	e := newOrderTestEnv(t)
+	o, placed := confirmedOrder(e)
+	expectOrderRead(e, o)
+	e.orders.EXPECT().UpdatePayment(gomock.Any(), placed).Return(nil)
+	expectPlace(e, placed)
+	e.notices.EXPECT().NotifyPurchase(gomock.Any(), o.ID, o.BuyerID, gomock.Any()).Return(errors.New("db down"))
+	_, err := e.uc.Get(context.Background(), buyerID, o.ID)
+	require.ErrorContains(t, err, "db down")
 }

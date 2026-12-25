@@ -92,7 +92,8 @@ func registerErrorField(err error) string {
 		errors.Is(err, domain.ErrEmailTaken):
 		return "email"
 	case errors.Is(err, domain.ErrMissingFirstName),
-		errors.Is(err, domain.ErrInvalidFirstName):
+		errors.Is(err, domain.ErrInvalidFirstName),
+		errors.Is(err, domain.ErrProfaneFirstName):
 		return "first_name"
 	case errors.Is(err, domain.ErrInvalidPhone),
 		errors.Is(err, domain.ErrPhoneTaken):

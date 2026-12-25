@@ -151,6 +151,48 @@ func reviewSummary(ctx context.Context, tx *sql.Tx, sellerID int32) (domain.Revi
 	return summary, nil
 }
 
+func (r *SellerRepository) ReviewedOrderListings(ctx context.Context, buyerID, orderID int32) ([]int32, error) {
+	rows, err := r.pool.QueryContext(ctx, reviewedOrderListingsQuery, orderID, buyerID)
+	if err != nil {
+		return nil, fmt.Errorf("get reviewed order listings: %w", err)
+	}
+	listings, err := collectRows(rows, func(row scanner) (sql.NullInt32, error) {
+		var id sql.NullInt32
+		err := row.Scan(&id)
+		return id, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("read reviewed order listings: %w", err)
+	}
+	if len(listings) == 0 {
+		return nil, domain.ErrOrderNotFound
+	}
+
+	ids := make([]int32, 0, len(listings))
+	for _, listing := range listings {
+		if listing.Valid {
+			ids = append(ids, listing.Int32)
+		}
+	}
+	return ids, nil
+}
+
+func (r *SellerRepository) CreateOrderReview(ctx context.Context, review domain.OrderReview) error {
+	var eligible, saved bool
+	err := r.pool.QueryRowContext(ctx, createOrderReviewQuery,
+		review.OrderID, review.BuyerID, review.ListingID, review.Rating, review.Text,
+	).Scan(&eligible, &saved)
+	switch {
+	case err != nil:
+		return fmt.Errorf("create order review: %w", err)
+	case !eligible:
+		return domain.ErrOrderNotFound
+	case !saved:
+		return domain.ErrReviewAlreadyExists
+	}
+	return nil
+}
+
 func (r *SellerRepository) CreateReport(ctx context.Context, report domain.SellerReport) error {
 	_, err := r.pool.ExecContext(ctx, createSellerReportQuery, report.SellerID, report.ReporterID, report.Reason, report.Comment)
 	if err != nil {

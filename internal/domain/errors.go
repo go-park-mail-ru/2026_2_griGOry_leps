@@ -9,6 +9,7 @@ var (
 	ErrInvalidCursor     = errors.New("invalid cursor")
 	ErrInvalidEmail      = errors.New("invalid email")
 	ErrMissingFirstName  = errors.New("first name is required")
+	ErrProfaneFirstName  = errors.New("first name contains profanity")                                                             //nolint:staticcheck
 	ErrInvalidFirstName  = errors.New("first name must be 2-50 characters: latin or cyrillic letters, digits, spaces, -, _ and .") //nolint:staticcheck
 	ErrInvalidPhone      = errors.New("invalid phone number")
 	ErrWeakPassword      = errors.New("password must be at least 8 characters and contain uppercase, lowercase letters and a digit")
@@ -41,6 +42,10 @@ var (
 	ErrInvalidReportReason   = errors.New("invalid report reason")
 	ErrReportCommentTooLong  = errors.New("comment must be at most 500 characters")
 	ErrSelfReport            = errors.New("cannot report yourself")
+	ErrInvalidReviewListing  = errors.New("invalid review listing")
+	ErrInvalidReviewRating   = errors.New("rating must be between 1 and 5")
+	ErrInvalidReviewText     = errors.New("review text must be 1-500 characters")
+	ErrReviewAlreadyExists   = errors.New("review already exists")
 	ErrAddressNotFound       = errors.New("address not found")
 	ErrMissingCity           = errors.New("city is required")
 	ErrCityTooLong           = errors.New("city must be at most 100 characters")

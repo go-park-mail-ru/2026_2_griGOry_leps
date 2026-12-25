@@ -49,6 +49,8 @@ type SellerUsecase interface {
 	Profile(ctx context.Context, id int32) (domain.SellerProfile, error)
 	Listings(ctx context.Context, f domain.SellerAdFilter) (domain.SellerAdPage, error)
 	Reviews(ctx context.Context, f domain.ReviewFilter) (domain.ReviewPage, error)
+	ReviewedOrderListings(ctx context.Context, buyerID, orderID int32) ([]int32, error)
+	CreateOrderReview(ctx context.Context, review domain.OrderReview) error
 	Report(ctx context.Context, report domain.SellerReport) error
 	Stats(ctx context.Context, id int32) (domain.SellerStats, error)
 }
@@ -83,6 +85,7 @@ type CartUsecase interface {
 }
 
 type OrderUsecase interface {
+	List(ctx context.Context, userID int32) ([]domain.OrderSummary, error)
 	Quote(ctx context.Context, userID int32, ids []int32) (domain.CheckoutQuote, error)
 	Create(ctx context.Context, userID int32, in domain.OrderInput) (domain.Order, error)
 	Get(ctx context.Context, userID, id int32) (domain.Order, error)

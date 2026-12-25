@@ -183,6 +183,15 @@ type OrderInput struct {
 	IdempotencyKey string
 }
 
+type OrderSummary struct {
+	ID            int32
+	Status        string
+	PaymentStatus string
+	Title         string
+	CreatedAt     time.Time
+	CanReview     bool
+}
+
 type Order struct {
 	ID               int32
 	BuyerID          int32

@@ -161,6 +161,8 @@ func TestRegister_ValidationErrors(t *testing.T) {
 		{"empty first name", "a@b.ru", "Secret123", "  ", "+79001234567", domain.ErrMissingFirstName},
 		{"bad phone", "a@b.ru", "Secret123", "ivan", "123", domain.ErrInvalidPhone},
 		{"weak password", "a@b.ru", "short", "ivan", "+79001234567", domain.ErrWeakPassword},
+		{"profane name", "a@b.ru", "Secret123", "ПИЗДА", "+79001234567", domain.ErrProfaneFirstName},
+		{"disguised profanity", "a@b.ru", "Secret123", "Иван x.у-й", "+79001234567", domain.ErrProfaneFirstName},
 		{"first name too short", "a@b.ru", "Secret123", "И", "+79001234567", domain.ErrInvalidFirstName},
 		{"first name too long", "a@b.ru", "Secret123", strings.Repeat("и", 51), "+79001234567", domain.ErrInvalidFirstName},
 	}

@@ -5,8 +5,6 @@ import (
 	"context"
 	"errors"
 	"image"
-	_ "image/jpeg"
-	_ "image/png"
 	"log/slog"
 	"regexp"
 	"strings"
@@ -142,7 +140,7 @@ func (uc *ProfileUsecase) checkEmailFree(ctx context.Context, userID int32, emai
 func normalizeProfileUpdate(upd *domain.ProfileUpdate) error {
 	if upd.FirstName != nil {
 		name := normalizeFirstName(*upd.FirstName)
-		if err := checkFirstName(name); err != nil {
+		if err := checkPublicFirstName(name); err != nil {
 			return err
 		}
 		upd.FirstName = &name
@@ -239,7 +237,7 @@ func (uc *ProfileUsecase) ChangePassword(ctx context.Context, userID int32, sess
 }
 
 func (uc *ProfileUsecase) UploadAvatar(ctx context.Context, userID int32, data []byte) (string, error) {
-	ext, err := imageExt(data)
+	clean, ext, err := SanitizeUpload(data)
 	if err != nil {
 		return "", err
 	}
@@ -250,7 +248,7 @@ func (uc *ProfileUsecase) UploadAvatar(ctx context.Context, userID int32, data [
 	}
 	name := token[:32] + ext
 
-	if err := uc.avatars.Save(ctx, name, data); err != nil {
+	if err := uc.avatars.Save(ctx, name, clean); err != nil {
 		return "", err
 	}
 
@@ -278,17 +276,6 @@ func (uc *ProfileUsecase) removeAvatar(ctx context.Context, name string) {
 	if err := uc.avatars.Delete(ctx, name); err != nil {
 		slog.WarnContext(ctx, "delete avatar", "file", name, "err", err)
 	}
-}
-
-func imageExt(data []byte) (string, error) {
-	ext, err := uploadImageExtension(data)
-	if err != nil {
-		return "", err
-	}
-	if _, _, err := image.Decode(bytes.NewReader(data)); err != nil {
-		return "", domain.ErrInvalidImage
-	}
-	return ext, nil
 }
 
 func uploadImageExtension(data []byte) (string, error) {

@@ -46,7 +46,7 @@ func readParts(t *testing.T, raw []byte) (*mail.Message, map[string]string) {
 func TestPasswordResetMessage(t *testing.T) {
 	from, err := mail.ParseAddress("Go&Get <noreply@goget.pw>")
 	require.NoError(t, err)
-	link := "http://goget.pw:8001/reset-password?token=abc&x=1"
+	link := "http://goget.pw:8001/reset-password#token=abc&x=1"
 
 	raw, err := passwordResetMessage(from, "anna@goget.pw", link)
 	require.NoError(t, err)
@@ -58,13 +58,13 @@ func TestPasswordResetMessage(t *testing.T) {
 	require.Equal(t, "anna@goget.pw", msg.Header.Get("To"))
 	require.Contains(t, msg.Header.Get("Message-ID"), "@goget.pw>")
 	require.Contains(t, parts["text/plain"], link)
-	require.Contains(t, parts["text/html"], `href="http://goget.pw:8001/reset-password?token=abc&amp;x=1"`)
+	require.Contains(t, parts["text/html"], `href="http://goget.pw:8001/reset-password#token=abc&amp;x=1"`)
 }
 
 func TestEmailVerificationMessage(t *testing.T) {
 	from, err := mail.ParseAddress("Go&Get <noreply@goget.pw>")
 	require.NoError(t, err)
-	link := "http://goget.pw:8001/verify-email?token=abc&x=1"
+	link := "http://goget.pw:8001/verify-email#token=abc&x=1"
 
 	raw, err := emailVerificationMessage(from, "anna@goget.pw", link)
 	require.NoError(t, err)
@@ -75,7 +75,7 @@ func TestEmailVerificationMessage(t *testing.T) {
 	require.Equal(t, verifySubject, subject)
 	require.Equal(t, "anna@goget.pw", msg.Header.Get("To"))
 	require.Contains(t, parts["text/plain"], link)
-	require.Contains(t, parts["text/html"], `href="http://goget.pw:8001/verify-email?token=abc&amp;x=1"`)
+	require.Contains(t, parts["text/html"], `href="http://goget.pw:8001/verify-email#token=abc&amp;x=1"`)
 }
 
 type fakeSMTP struct {
@@ -150,7 +150,7 @@ func TestSMTP_SendPasswordReset(t *testing.T) {
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	require.NoError(t, m.SendPasswordReset(ctx, "anna@goget.pw", "http://goget.pw:8001/reset-password?token=abc"))
+	require.NoError(t, m.SendPasswordReset(ctx, "anna@goget.pw", "http://goget.pw:8001/reset-password#token=abc"))
 
 	dialog := <-srv.received
 	require.Contains(t, dialog, "AUTH PLAIN")

@@ -71,3 +71,9 @@ type ChatSent struct {
 	ChatID  int32       `json:"chat_id"`
 	Message ChatMessage `json:"message"`
 }
+
+type PurchaseNotice struct {
+	ListingID int32
+	SellerID  int32
+	Text      string
+}

@@ -43,21 +43,24 @@ func trackMetricRoute(r *http.Request) (*http.Request, *atomic.Pointer[mux.Route
 	return r.WithContext(context.WithValue(r.Context(), metricRouteKey{}, route)), route
 }
 
-func observeHTTPRequest(method string, route *mux.Route, code int, duration time.Duration) {
+func observeHTTPRequest(method, template string, code int, duration time.Duration) {
 	switch method {
 	case http.MethodGet, http.MethodHead, http.MethodPost, http.MethodPut, http.MethodPatch,
 		http.MethodDelete, http.MethodOptions, http.MethodConnect, http.MethodTrace:
 	default:
 		method = "OTHER"
 	}
-	template := "unmatched"
-	if route != nil {
-		if path, err := route.GetPathTemplate(); err == nil {
-			template = path
-		}
-	} else if method == http.MethodOptions && code == http.StatusNoContent {
-		template = "cors_preflight"
-	}
 	requestCount.WithLabelValues(method, template, strconv.Itoa(code)).Inc()
 	requestDuration.WithLabelValues(method, template).Observe(duration.Seconds())
+}
+
+func routeLabel(method string, route *mux.Route, code int) string {
+	if route != nil {
+		if path, err := route.GetPathTemplate(); err == nil {
+			return path
+		}
+	} else if method == http.MethodOptions && code == http.StatusNoContent {
+		return "cors_preflight"
+	}
+	return "unmatched"
 }

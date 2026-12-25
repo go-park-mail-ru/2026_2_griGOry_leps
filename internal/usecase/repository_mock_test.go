@@ -970,6 +970,20 @@ func (m *MockSellerRepository) EXPECT() *MockSellerRepositoryMockRecorder {
 	return m.recorder
 }
 
+// CreateOrderReview mocks base method.
+func (m *MockSellerRepository) CreateOrderReview(ctx context.Context, review domain.OrderReview) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateOrderReview", ctx, review)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// CreateOrderReview indicates an expected call of CreateOrderReview.
+func (mr *MockSellerRepositoryMockRecorder) CreateOrderReview(ctx, review any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrderReview", reflect.TypeOf((*MockSellerRepository)(nil).CreateOrderReview), ctx, review)
+}
+
 // CreateReport mocks base method.
 func (m *MockSellerRepository) CreateReport(ctx context.Context, report domain.SellerReport) error {
 	m.ctrl.T.Helper()
@@ -1027,6 +1041,21 @@ func (m *MockSellerRepository) ListReviews(ctx context.Context, f domain.ReviewF
 func (mr *MockSellerRepositoryMockRecorder) ListReviews(ctx, f any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListReviews", reflect.TypeOf((*MockSellerRepository)(nil).ListReviews), ctx, f)
+}
+
+// ReviewedOrderListings mocks base method.
+func (m *MockSellerRepository) ReviewedOrderListings(ctx context.Context, buyerID, orderID int32) ([]int32, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ReviewedOrderListings", ctx, buyerID, orderID)
+	ret0, _ := ret[0].([]int32)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ReviewedOrderListings indicates an expected call of ReviewedOrderListings.
+func (mr *MockSellerRepositoryMockRecorder) ReviewedOrderListings(ctx, buyerID, orderID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReviewedOrderListings", reflect.TypeOf((*MockSellerRepository)(nil).ReviewedOrderListings), ctx, buyerID, orderID)
 }
 
 // Stats mocks base method.
@@ -1765,6 +1794,21 @@ func (mr *MockOrderRepositoryMockRecorder) IDByToken(ctx, token any) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IDByToken", reflect.TypeOf((*MockOrderRepository)(nil).IDByToken), ctx, token)
 }
 
+// List mocks base method.
+func (m *MockOrderRepository) List(ctx context.Context, buyerID int32) ([]domain.OrderSummary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "List", ctx, buyerID)
+	ret0, _ := ret[0].([]domain.OrderSummary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// List indicates an expected call of List.
+func (mr *MockOrderRepositoryMockRecorder) List(ctx, buyerID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockOrderRepository)(nil).List), ctx, buyerID)
+}
+
 // LockBuyer mocks base method.
 func (m *MockOrderRepository) LockBuyer(ctx context.Context, buyerID int32) error {
 	m.ctrl.T.Helper()
@@ -1805,6 +1849,44 @@ func (m *MockOrderRepository) UpdatePayment(ctx context.Context, o domain.Order)
 func (mr *MockOrderRepositoryMockRecorder) UpdatePayment(ctx, o any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpdatePayment", reflect.TypeOf((*MockOrderRepository)(nil).UpdatePayment), ctx, o)
+}
+
+// MockPurchaseNotifier is a mock of PurchaseNotifier interface.
+type MockPurchaseNotifier struct {
+	ctrl     *gomock.Controller
+	recorder *MockPurchaseNotifierMockRecorder
+	isgomock struct{}
+}
+
+// MockPurchaseNotifierMockRecorder is the mock recorder for MockPurchaseNotifier.
+type MockPurchaseNotifierMockRecorder struct {
+	mock *MockPurchaseNotifier
+}
+
+// NewMockPurchaseNotifier creates a new mock instance.
+func NewMockPurchaseNotifier(ctrl *gomock.Controller) *MockPurchaseNotifier {
+	mock := &MockPurchaseNotifier{ctrl: ctrl}
+	mock.recorder = &MockPurchaseNotifierMockRecorder{mock}
+	return mock
+}
+
+// EXPECT returns an object that allows the caller to indicate expected use.
+func (m *MockPurchaseNotifier) EXPECT() *MockPurchaseNotifierMockRecorder {
+	return m.recorder
+}
+
+// NotifyPurchase mocks base method.
+func (m *MockPurchaseNotifier) NotifyPurchase(ctx context.Context, orderID, buyerID int32, notices []domain.PurchaseNotice) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "NotifyPurchase", ctx, orderID, buyerID, notices)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// NotifyPurchase indicates an expected call of NotifyPurchase.
+func (mr *MockPurchaseNotifierMockRecorder) NotifyPurchase(ctx, orderID, buyerID, notices any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "NotifyPurchase", reflect.TypeOf((*MockPurchaseNotifier)(nil).NotifyPurchase), ctx, orderID, buyerID, notices)
 }
 
 // MockOnlineconfRepository is a mock of OnlineconfRepository interface.

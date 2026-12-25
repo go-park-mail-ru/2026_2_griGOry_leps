@@ -93,6 +93,8 @@ type SellerRepository interface {
 	Get(ctx context.Context, id int32) (domain.SellerProfile, error)
 	ListAds(ctx context.Context, f domain.SellerAdFilter) (domain.SellerAdPage, error)
 	ListReviews(ctx context.Context, f domain.ReviewFilter) (domain.ReviewPage, error)
+	ReviewedOrderListings(ctx context.Context, buyerID, orderID int32) ([]int32, error)
+	CreateOrderReview(ctx context.Context, review domain.OrderReview) error
 	CreateReport(ctx context.Context, report domain.SellerReport) error
 	Stats(ctx context.Context, id int32) (domain.SellerStats, error)
 }
@@ -146,6 +148,7 @@ type CartRepository interface {
 }
 
 type OrderRepository interface {
+	List(ctx context.Context, buyerID int32) ([]domain.OrderSummary, error)
 	LockBuyer(ctx context.Context, buyerID int32) error
 	FindByKey(ctx context.Context, buyerID int32, key string) (int32, bool, error)
 	CancelOwnOverlapping(ctx context.Context, buyerID int32, listingIDs []int32) error
@@ -156,6 +159,10 @@ type OrderRepository interface {
 	UpdatePayment(ctx context.Context, o domain.Order) error
 	MarkSold(ctx context.Context, orderID int32) error
 	Due(ctx context.Context, now time.Time) ([]int32, error)
+}
+
+type PurchaseNotifier interface {
+	NotifyPurchase(ctx context.Context, orderID, buyerID int32, notices []domain.PurchaseNotice) error
 }
 
 type OnlineconfRepository interface {

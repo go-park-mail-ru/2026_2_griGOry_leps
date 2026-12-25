@@ -75,7 +75,8 @@ func run(cfg *config.Config) error {
 	cartRepo := repository.NewCartRepository(pool)
 	prices := domain.DeliveryPrices{Courier: cfg.CourierPrice, PickupPoint: cfg.PickupPointPrice}
 	cartUsecase := usecase.NewCartUsecase(cartRepo, checker, tx, prices)
-	orderUsecase := usecase.NewOrderUsecase(cartRepo, repository.NewOrderRepository(pool), addressRepo, checker, tx, prices)
+	chatRepo := repository.NewChatRepository(pool)
+	orderUsecase := usecase.NewOrderUsecase(cartRepo, repository.NewOrderRepository(pool), addressRepo, checker, tx, prices, chatRepo)
 	adHandler := delivery.NewAdHandler(adUsecase)
 	listingHandler := delivery.NewListingHandler(listingUsecase, cfg.CookieSecure)
 	addressHandler := delivery.NewAddressHandler(addressUsecase)
@@ -84,7 +85,7 @@ func run(cfg *config.Config) error {
 	favoritesRepo := repository.NewFavoritesRepository(pool)
 	favoritesUsecase := usecase.NewFavoritesUsecase(favoritesRepo)
 	favoritesHandler := delivery.NewFavoritesHandler(favoritesUsecase)
-	chatHandler := delivery.NewChatHandler(usecase.NewChatUsecase(repository.NewChatRepository(pool), checker, tx))
+	chatHandler := delivery.NewChatHandler(usecase.NewChatUsecase(chatRepo, checker, tx))
 	orderHandler := delivery.NewOrderHandler(orderUsecase, cfg.PublicURL, cfg.FrontendOrigin)
 	csrfHandler := delivery.NewCSRFHandler(csrf.New([]byte(cfg.CSRFSecret), 24*time.Hour), cfg.CookieSecure)
 	cardEventUsecase := usecase.NewCardEventUsecase(repository.NewCardEventRepository(pool))
@@ -126,7 +127,7 @@ func run(cfg *config.Config) error {
 	}()
 
 	go func() {
-		slog.Info("ads gRPC starting", "addr", listener.Addr().String())
+		slog.Info("ads gRPC starting")
 		grpcDone <- grpcServer.Serve(listener)
 		stop()
 	}()

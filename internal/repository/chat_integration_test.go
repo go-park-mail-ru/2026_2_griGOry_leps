@@ -297,3 +297,92 @@ func TestSellerAutoReplyAcrossChats(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []domain.ChatMessage{disabled.Message}, history.Items)
 }
+
+func TestPurchaseNoticeInChat(t *testing.T) {
+	db := newSchemaPool(t, "ads")
+	ctx := t.Context()
+	const buyer, seller int32 = 1, 2
+	const key = "1b81d3e2-90fb-4cac-a927-37d763408b27"
+	repo := NewChatRepository(db)
+	tx := NewTransactor(db)
+	uc := usecase.NewChatUsecase(repo, emptyDirectory{}, tx)
+	_, err := uc.SaveAutoReply(ctx, seller, domain.SellerAutoReply{Enabled: true, Text: "Отвечу вечером"})
+	require.NoError(t, err)
+	fresh := insertChatListing(t, db, seller)
+	talked := insertChatListing(t, db, seller)
+	legacy := insertChatListing(t, db, seller)
+	existing, err := uc.Send(ctx, buyer, talked, true, key, "Ещё в продаже?")
+	require.NoError(t, err)
+	var legacyRoom int32
+	require.NoError(t, db.QueryRow(`INSERT INTO conversation(ad_id, buyer_id, seller_id) VALUES ($1, $2, $3) RETURNING room_id`,
+		legacy, buyer, seller).Scan(&legacyRoom))
+	_, err = db.Exec(`UPDATE ad SET status = 'sold' WHERE id = ANY($1)`, []int32{fresh, talked, legacy})
+	require.NoError(t, err)
+
+	notices := []domain.PurchaseNotice{
+		{ListingID: fresh, SellerID: seller, Text: "Оплатил(а) заказ № 10007. Получение: курьером"},
+		{ListingID: talked, SellerID: seller, Text: "Оплатил(а) заказ № 10007. Получение: самовывоз"},
+		{ListingID: legacy, SellerID: seller, Text: "Оплатил(а) заказ № 10007. Получение: в пункт выдачи"},
+	}
+	for range 2 {
+		require.NoError(t, tx.WithinTx(ctx, func(ctx context.Context) error {
+			return repo.NotifyPurchase(ctx, 7, buyer, notices)
+		}))
+	}
+
+	var rooms int
+	require.NoError(t, db.QueryRow(`SELECT count(*) FROM conversation WHERE buyer_id = $1`, buyer).Scan(&rooms))
+	require.Equal(t, 3, rooms)
+	freshChat, err := uc.ByListing(ctx, buyer, fresh)
+	require.NoError(t, err)
+	require.Positive(t, freshChat.ID)
+	sellerPage, err := uc.List(ctx, seller, 0)
+	require.NoError(t, err)
+	require.Len(t, sellerPage.Items, 3)
+	found := false
+	for _, chat := range sellerPage.Items {
+		if chat.ID == freshChat.ID {
+			found = true
+			require.Equal(t, notices[0].Text, chat.LastMessage)
+			require.Equal(t, buyer, chat.LastSenderID)
+			require.Equal(t, 1, chat.UnreadCount)
+		}
+	}
+	require.True(t, found)
+	listings := NewListingRepository(db)
+	contacts := func(id int32) int64 {
+		listing, err := listings.Get(ctx, id, seller)
+		require.NoError(t, err)
+		return listing.Activity.Contacts
+	}
+	require.Zero(t, contacts(fresh))
+	require.EqualValues(t, 1, contacts(talked))
+
+	history, err := uc.History(ctx, buyer, existing.ChatID, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, history.Items, 3)
+	require.Equal(t, "Ещё в продаже?", history.Items[0].Text)
+	require.True(t, history.Items[1].IsAutoReply)
+	require.Equal(t, notices[1].Text, history.Items[2].Text)
+	require.Equal(t, buyer, history.Items[2].SenderID)
+
+	history, err = uc.History(ctx, buyer, legacyRoom, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, history.Items, 1)
+	require.Equal(t, notices[2].Text, history.Items[0].Text)
+
+	history, err = uc.History(ctx, buyer, freshChat.ID, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, history.Items, 1)
+	require.False(t, history.Items[0].IsAutoReply)
+
+	_, err = uc.Send(ctx, buyer, freshChat.ID, false, key, "Когда можно забрать?")
+	require.NoError(t, err)
+	history, err = uc.History(ctx, buyer, freshChat.ID, 0, 0)
+	require.NoError(t, err)
+	require.Len(t, history.Items, 3)
+	require.False(t, history.Items[1].IsAutoReply)
+	require.True(t, history.Items[2].IsAutoReply)
+	require.Equal(t, "Отвечу вечером", history.Items[2].Text)
+	require.EqualValues(t, 1, contacts(fresh))
+}

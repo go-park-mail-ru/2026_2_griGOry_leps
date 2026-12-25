@@ -87,6 +87,33 @@ const sellerRatingDistributionQuery = `
  GROUP BY stars
 `
 
+const reviewedOrderListingsQuery = `
+    SELECT r.ad_id
+    FROM orders o
+    LEFT JOIN order_item i ON i.order_id = o.id
+    LEFT JOIN review r ON r.ad_id = i.ad_id AND r.user_id = o.buyer_id
+    WHERE o.id = $1 AND o.buyer_id = $2
+    ORDER BY r.ad_id
+`
+
+const createOrderReviewQuery = `
+    WITH eligible AS (
+        SELECT o.buyer_id, i.ad_id, i.seller_id, i.title
+        FROM orders o
+        JOIN order_item i ON i.order_id = o.id
+        JOIN ad a ON a.id = i.ad_id AND a.user_id = i.seller_id
+        WHERE o.id = $1 AND o.buyer_id = $2 AND i.ad_id = $3
+          AND o.status = 'placed' AND o.payment_status = 'paid'
+          AND o.buyer_id <> i.seller_id
+    ), created AS (
+        INSERT INTO review (user_id, ad_id, seller_id, listing_title, rating, text)
+        SELECT buyer_id, ad_id, seller_id, title, $4, $5 FROM eligible
+        ON CONFLICT (user_id, ad_id) DO NOTHING
+        RETURNING rew_id
+    )
+    SELECT EXISTS (SELECT 1 FROM eligible), EXISTS (SELECT 1 FROM created)
+`
+
 const createSellerReportQuery = `
  INSERT INTO seller_report (seller_id, reporter_id, reason, comment)
  VALUES ($1, $2, $3, $4)

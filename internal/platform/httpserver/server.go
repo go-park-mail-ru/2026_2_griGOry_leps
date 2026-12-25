@@ -43,7 +43,7 @@ func RunContext(ctx context.Context, name, host, port string, handler http.Handl
 		ReadTimeout: 30 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 60 * time.Second}
 	result := make(chan error, 1)
 	go func() {
-		slog.Info("service starting", "service", name, "address", server.Addr)
+		slog.Info("service starting", "service", name)
 		result <- server.ListenAndServe()
 	}()
 	select {

@@ -21,6 +21,7 @@ import (
 type testRouter struct {
 	http.Handler
 	auth   *MockAuthUsecase
+	resets *MockPasswordResetUsecase
 	ads    *MockAdUsecase
 	seller *MockSellerUsecase
 	city   *MockCityUsecase
@@ -33,10 +34,16 @@ func newTestRouter(t *testing.T) *testRouter { return newTestRouterWithUploads(t
 func newTestRouterWithUploads(t *testing.T, dir string) *testRouter {
 	t.Helper()
 	ctrl := gomock.NewController(t)
-	r := &testRouter{auth: NewMockAuthUsecase(ctrl), ads: NewMockAdUsecase(ctrl), seller: NewMockSellerUsecase(ctrl), city: NewMockCityUsecase(ctrl),
-		cardEvents: NewMockCardEventUsecase(ctrl)}
+	r := &testRouter{
+		auth:       NewMockAuthUsecase(ctrl),
+		resets:     NewMockPasswordResetUsecase(ctrl),
+		ads:        NewMockAdUsecase(ctrl),
+		seller:     NewMockSellerUsecase(ctrl),
+		city:       NewMockCityUsecase(ctrl),
+		cardEvents: NewMockCardEventUsecase(ctrl),
+	}
 	authRouter := NewAuthRouter("http://front.test", dir, NewAuthHandler(r.auth, false), newCSRFHandler(),
-		NewProfileHandler(NewMockProfileUsecase(ctrl)), NewPasswordResetHandler(NewMockPasswordResetUsecase(ctrl)),
+		NewProfileHandler(NewMockProfileUsecase(ctrl)), NewPasswordResetHandler(r.resets),
 		NewEmailVerificationHandler(NewMockEmailVerificationUsecase(ctrl)), NewCityHandler(r.city))
 	adsRouter := NewAdsRouter(
 		"http://front.test", dir, NewSessionMiddleware(r.auth), NewAdHandler(r.ads),
@@ -114,7 +121,8 @@ func TestRouter_PanicLoggedWith500(t *testing.T) {
 		if record["msg"] == "panic recovered" {
 			panicLogged = true
 			require.Equal(t, "panic-req", record["request_id"])
-			require.Equal(t, "boom", record["panic"])
+			require.Equal(t, "string", record["panic_type"])
+			require.NotContains(t, buf.String(), "boom")
 		}
 	}
 	require.True(t, panicLogged, buf.String())
@@ -277,4 +285,38 @@ func TestFavoritesListRequiresAuth(t *testing.T) {
 	router.ServeHTTP(rec, req)
 
 	require.Equal(t, http.StatusUnauthorized, rec.Code)
+}
+
+func TestRouterResetTokenOnlyInPOSTBody(t *testing.T) {
+	logs := captureLogs(t)
+	router := newTestRouter(t)
+	const path = "/api/password/reset/check"
+	const body = `{"token":"private-reset"}`
+	for _, tc := range []struct {
+		method, target string
+		status         int
+	}{
+		{http.MethodGet, "/api/password/reset?token=private-reset", http.StatusMethodNotAllowed},
+		{http.MethodGet, path + "?token=private-reset", http.StatusMethodNotAllowed},
+		{http.MethodPost, path, http.StatusForbidden},
+	} {
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, httptest.NewRequest(tc.method, tc.target, strings.NewReader(body)))
+		require.Equal(t, tc.status, rec.Code)
+	}
+	csrf := httptest.NewRecorder()
+	router.ServeHTTP(csrf, httptest.NewRequest(http.MethodGet, "/api/csrf", nil))
+	var tokens map[string]string
+	require.NoError(t, json.Unmarshal(csrf.Body.Bytes(), &tokens))
+	req := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
+	req.Header.Set(csrfHeader, tokens["csrf_token"])
+	for _, cookie := range csrf.Result().Cookies() {
+		req.AddCookie(cookie)
+	}
+	router.resets.EXPECT().CheckToken(gomock.Any(), "private-reset").Return("private-user@example.test", nil)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	require.Equal(t, http.StatusOK, rec.Code)
+	require.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+	require.NotContains(t, logs.String(), "private-")
 }

@@ -114,7 +114,9 @@ func TestCardEventHandler_Record_LogsInternalError(t *testing.T) {
 
 	require.Equal(t, http.StatusInternalServerError, rec.Code)
 	require.JSONEq(t, `{"error":"internal error"}`, rec.Body.String())
-	require.Contains(t, buf.String(), "db down")
+	require.Contains(t, buf.String(), "record card events")
+	require.Contains(t, buf.String(), `"err_type"`)
+	require.NotContains(t, buf.String(), "db down")
 }
 
 func TestCardEventHandler_Record_SkipsLogOnCanceled(t *testing.T) {

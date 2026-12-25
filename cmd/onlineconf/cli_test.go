@@ -47,7 +47,7 @@ func TestRunCLI_GrantError(t *testing.T) {
 	code := runCLI(context.Background(), []string{"grant-admin", "--user-id", "7"}, grant, &stdout, &stderr)
 	require.Equal(t, 1, code)
 	require.Empty(t, stdout.String())
-	require.Contains(t, stderr.String(), "db down\n")
+	require.Equal(t, "grant-admin failed\n", stderr.String())
 }
 
 func TestRunCLI_InvalidUserID(t *testing.T) {

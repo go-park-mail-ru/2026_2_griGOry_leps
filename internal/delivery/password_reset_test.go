@@ -66,12 +66,16 @@ func TestCheckResetToken(t *testing.T) {
 	h := NewPasswordResetHandler(mock)
 
 	rec := httptest.NewRecorder()
-	h.Check(rec, httptest.NewRequest(http.MethodGet, "/api/password/reset?token=good", nil))
+	h.Check(rec, httptest.NewRequest(http.MethodPost, "/api/password/reset/check", strings.NewReader(`{"token":"good"}`)))
 	require.Equal(t, http.StatusOK, rec.Code)
 	require.JSONEq(t, `{"email":"anna@goget.pw"}`, rec.Body.String())
+	require.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
+	invalid := httptest.NewRecorder()
+	h.Check(invalid, httptest.NewRequest(http.MethodPost, "/api/password/reset/check?token=forbidden", strings.NewReader(`{}`)))
+	require.Equal(t, http.StatusBadRequest, invalid.Code)
 
 	rec = httptest.NewRecorder()
-	h.Check(rec, httptest.NewRequest(http.MethodGet, "/api/password/reset?token=bad", nil))
+	h.Check(rec, httptest.NewRequest(http.MethodPost, "/api/password/reset/check", strings.NewReader(`{"token":"bad"}`)))
 	require.Equal(t, http.StatusBadRequest, rec.Code)
 	require.JSONEq(t, `{"error":"invalid or expired token","field":"token"}`, rec.Body.String())
 }

@@ -94,6 +94,25 @@ func (uc *SellerUsecase) Reviews(ctx context.Context, f domain.ReviewFilter) (do
 	return page, nil
 }
 
+func (uc *SellerUsecase) ReviewedOrderListings(ctx context.Context, buyerID, orderID int32) ([]int32, error) {
+	return uc.sellers.ReviewedOrderListings(ctx, buyerID, orderID)
+}
+
+func (uc *SellerUsecase) CreateOrderReview(ctx context.Context, review domain.OrderReview) error {
+	switch {
+	case review.ListingID <= 0:
+		return domain.ErrInvalidReviewListing
+	case review.Rating < 1 || review.Rating > 5:
+		return domain.ErrInvalidReviewRating
+	}
+
+	review.Text = strings.TrimSpace(review.Text)
+	if review.Text == "" || utf8.RuneCountInString(review.Text) > 500 {
+		return domain.ErrInvalidReviewText
+	}
+	return uc.sellers.CreateOrderReview(ctx, review)
+}
+
 func (uc *SellerUsecase) Report(ctx context.Context, report domain.SellerReport) error {
 	if !slices.Contains(reportReasons, report.Reason) {
 		return domain.ErrInvalidReportReason

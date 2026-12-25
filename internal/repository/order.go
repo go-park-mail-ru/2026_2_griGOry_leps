@@ -81,6 +81,22 @@ func (r *OrderRepository) Create(ctx context.Context, o domain.Order, key string
 	return id, nil
 }
 
+func (r *OrderRepository) List(ctx context.Context, buyerID int32) ([]domain.OrderSummary, error) {
+	rows, err := conn(ctx, r.db).QueryContext(ctx, listOrdersQuery, buyerID)
+	if err != nil {
+		return nil, fmt.Errorf("list orders: %w", err)
+	}
+	orders, err := collectRows(rows, func(row scanner) (domain.OrderSummary, error) {
+		var order domain.OrderSummary
+		err := row.Scan(&order.ID, &order.Status, &order.PaymentStatus, &order.CreatedAt, &order.Title, &order.CanReview)
+		return order, err
+	})
+	if err != nil {
+		return nil, fmt.Errorf("scan orders: %w", err)
+	}
+	return orders, nil
+}
+
 func (r *OrderRepository) Get(ctx context.Context, id int32) (domain.Order, error) {
 	return r.get(ctx, getOrderQuery, id)
 }

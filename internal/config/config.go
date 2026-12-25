@@ -31,6 +31,8 @@ type Config struct {
 	PickupPointPrice int64
 }
 
+func (Config) LogValue() slog.Value { return slog.StringValue("[redacted]") }
+
 func Load() *Config {
 	databaseURL := getEnv("DATABASE_URL", "postgres://postgres:12345@127.0.0.1:5432/goget?sslmode=disable")
 	return &Config{
@@ -64,7 +66,7 @@ func getPrice(key string, fallback int64) int64 {
 	}
 	m := priceFormat.FindStringSubmatch(value)
 	if m == nil {
-		slog.Warn("invalid price in env, using default", "key", key, "value", value)
+		slog.Warn("invalid price in env, using default")
 		return fallback
 	}
 	rubles, _ := strconv.ParseInt(m[1], 10, 64)

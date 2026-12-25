@@ -48,7 +48,7 @@ func (uc *AuthUsecase) Register(ctx context.Context, email, password, firstName,
 	if !isValidEmail(email) {
 		return domain.User{}, domain.Session{}, domain.ErrInvalidEmail
 	}
-	if err := checkFirstName(firstName); err != nil {
+	if err := checkPublicFirstName(firstName); err != nil {
 		return domain.User{}, domain.Session{}, err
 	}
 	if !isValidPhone(phone) {
@@ -203,6 +203,35 @@ func checkFirstName(name string) error {
 	}
 	if !firstNameFormat.MatchString(name) {
 		return domain.ErrInvalidFirstName
+	}
+	return nil
+}
+
+var profaneNameWord = regexp.MustCompile(`^(бля($|[дт])|пизд|ху[йеёияю]|нахуй|похуй|[её]ба|[её]бл|[её]бн|за[её]б|на[её]б|пид[ао]р|сука$|мудак|гандон|залуп|fuck|shit$|blyat|pizd|khuy|nahui|eblan|suka$)`)
+
+var nameLookalikes = strings.NewReplacer(
+	"a", "а", "b", "в", "c", "с", "e", "е", "h", "н", "k", "к",
+	"m", "м", "o", "о", "p", "р", "t", "т", "x", "х", "y", "у",
+)
+
+func checkPublicFirstName(name string) error {
+	if err := checkFirstName(name); err != nil {
+		return err
+	}
+
+	for _, word := range strings.Fields(strings.ToLower(name)) {
+		word = strings.Map(func(r rune) rune {
+			if unicode.IsLetter(r) {
+				return r
+			}
+			return -1
+		}, word)
+		if strings.ContainsFunc(word, func(r rune) bool { return unicode.Is(unicode.Cyrillic, r) }) {
+			word = nameLookalikes.Replace(word)
+		}
+		if profaneNameWord.MatchString(word) {
+			return domain.ErrProfaneFirstName
+		}
 	}
 	return nil
 }

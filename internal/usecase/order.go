@@ -27,6 +27,11 @@ var (
 	paymentMethods = []string{domain.PaymentCard, domain.PaymentSBP, domain.PaymentCOD}
 	idempotencyKey = regexp.MustCompile(`^[0-9a-fA-F]{8}-([0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$`)
 	moscow         = time.FixedZone("MSK", 3*60*60)
+	deliveryLabels = map[string]string{
+		domain.DeliveryCourier:     "курьером",
+		domain.DeliveryPickupPoint: "в пункт выдачи",
+		domain.DeliverySelfPickup:  "самовывоз",
+	}
 )
 
 type OrderUsecase struct {
@@ -36,12 +41,14 @@ type OrderUsecase struct {
 	users     UserDirectory
 	tx        Transactor
 	prices    domain.DeliveryPrices
+	notifier  PurchaseNotifier
 	now       func() time.Time
 }
 
 func NewOrderUsecase(carts CartRepository, orders OrderRepository, addresses AddressRepository, users UserDirectory,
-	tx Transactor, prices domain.DeliveryPrices) *OrderUsecase {
-	return &OrderUsecase{carts: carts, orders: orders, addresses: addresses, users: users, tx: tx, prices: prices, now: time.Now}
+	tx Transactor, prices domain.DeliveryPrices, notifier PurchaseNotifier) *OrderUsecase {
+	return &OrderUsecase{carts: carts, orders: orders, addresses: addresses, users: users, tx: tx, prices: prices,
+		notifier: notifier, now: time.Now}
 }
 
 func (uc *OrderUsecase) Quote(ctx context.Context, userID int32, ids []int32) (domain.CheckoutQuote, error) {
@@ -388,6 +395,10 @@ func (uc *OrderUsecase) place(ctx context.Context, order domain.Order) error {
 	return uc.carts.Remove(ctx, order.BuyerID, ids)
 }
 
+func (uc *OrderUsecase) List(ctx context.Context, userID int32) ([]domain.OrderSummary, error) {
+	return uc.orders.List(ctx, userID)
+}
+
 func (uc *OrderUsecase) Get(ctx context.Context, userID, id int32) (domain.Order, error) {
 	var order domain.Order
 	err := uc.tx.WithinTx(ctx, func(ctx context.Context) error {
@@ -471,12 +482,38 @@ func (uc *OrderUsecase) settle(ctx context.Context, order *domain.Order) error {
 		if err := uc.orders.UpdatePayment(ctx, *order); err != nil {
 			return err
 		}
-		return uc.place(ctx, *order)
+		if err := uc.place(ctx, *order); err != nil {
+			return err
+		}
+		notices := purchaseNotices(*order)
+		if len(notices) == 0 {
+			return nil
+		}
+		return uc.notifier.NotifyPurchase(ctx, order.ID, order.BuyerID, notices)
 	case order.PaymentStatus != domain.PaymentProcessing && order.PayUntil != nil && !now.Before(*order.PayUntil):
 		order.Status, order.PaymentToken = domain.OrderCancelled, nil
 		return uc.orders.UpdatePayment(ctx, *order)
 	}
 	return nil
+}
+
+func purchaseNotices(order domain.Order) []domain.PurchaseNotice {
+	methods := make(map[int32]string, len(order.BySeller))
+	for _, s := range order.BySeller {
+		methods[s.SellerID] = s.Method
+	}
+	notices := make([]domain.PurchaseNotice, 0, len(order.Items))
+	for _, it := range order.Items {
+		if it.ListingID == nil {
+			continue
+		}
+		notices = append(notices, domain.PurchaseNotice{
+			ListingID: *it.ListingID,
+			SellerID:  it.SellerID,
+			Text:      fmt.Sprintf("Оплатил(а) заказ № %d. Получение: %s", order.Number(), deliveryLabels[methods[it.SellerID]]),
+		})
+	}
+	return notices
 }
 
 func (uc *OrderUsecase) TestPayment(ctx context.Context, token string, success bool) (int32, error) {
