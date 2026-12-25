@@ -388,6 +388,10 @@ func (uc *OrderUsecase) place(ctx context.Context, order domain.Order) error {
 	return uc.carts.Remove(ctx, order.BuyerID, ids)
 }
 
+func (uc *OrderUsecase) List(ctx context.Context, userID int32) ([]domain.OrderSummary, error) {
+	return uc.orders.List(ctx, userID)
+}
+
 func (uc *OrderUsecase) Get(ctx context.Context, userID, id int32) (domain.Order, error) {
 	var order domain.Order
 	err := uc.tx.WithinTx(ctx, func(ctx context.Context) error {

@@ -280,6 +280,41 @@ func orderID(r *http.Request) (int32, bool) {
 	return int32(id), err == nil && id > 0
 }
 
+//easyjson:json
+type orderListResponse struct {
+	Items []orderSummaryResponse `json:"items"`
+}
+
+type orderSummaryResponse struct {
+	ID            int32     `json:"id"`
+	Number        int32     `json:"number"`
+	Status        string    `json:"status"`
+	PaymentStatus string    `json:"payment_status"`
+	Title         string    `json:"title"`
+	CreatedAt     time.Time `json:"created_at"`
+	CanReview     bool      `json:"can_review"`
+}
+
+func (h *OrderHandler) List(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
+	w.Header().Set("Cache-Control", "no-store")
+	orders, err := h.orders.List(ctx, userIDFromContext(ctx))
+	if err != nil {
+		writeOrderError(w, r, "list orders", err)
+		return
+	}
+
+	items := make([]orderSummaryResponse, 0, len(orders))
+	for _, order := range orders {
+		items = append(items, orderSummaryResponse{
+			ID: order.ID, Number: (domain.Order{ID: order.ID}).Number(),
+			Status: order.Status, PaymentStatus: order.PaymentStatus,
+			Title: order.Title, CreatedAt: order.CreatedAt, CanReview: order.CanReview,
+		})
+	}
+	writeJSON(ctx, w, http.StatusOK, orderListResponse{Items: items})
+}
+
 func (h *OrderHandler) Get(w http.ResponseWriter, r *http.Request) {
 	id, ok := orderID(r)
 	if !ok {

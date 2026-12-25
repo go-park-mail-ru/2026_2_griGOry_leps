@@ -1794,6 +1794,21 @@ func (mr *MockOrderRepositoryMockRecorder) IDByToken(ctx, token any) *gomock.Cal
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "IDByToken", reflect.TypeOf((*MockOrderRepository)(nil).IDByToken), ctx, token)
 }
 
+// List mocks base method.
+func (m *MockOrderRepository) List(ctx context.Context, buyerID int32) ([]domain.OrderSummary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "List", ctx, buyerID)
+	ret0, _ := ret[0].([]domain.OrderSummary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// List indicates an expected call of List.
+func (mr *MockOrderRepositoryMockRecorder) List(ctx, buyerID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockOrderRepository)(nil).List), ctx, buyerID)
+}
+
 // LockBuyer mocks base method.
 func (m *MockOrderRepository) LockBuyer(ctx context.Context, buyerID int32) error {
 	m.ctrl.T.Helper()

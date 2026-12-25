@@ -39,6 +39,21 @@ const createOrderItemsQuery = `
     ORDER BY i.ord
 `
 
+const listOrdersQuery = `
+    SELECT o.id, o.status, o.payment_status, o.created_at,
+           COALESCE((SELECT string_agg(i.title, ', ' ORDER BY i.id) FROM order_item i WHERE i.order_id = o.id), ''),
+           o.status = 'placed' AND o.payment_status = 'paid' AND EXISTS (
+               SELECT 1 FROM order_item i
+               JOIN ad a ON a.id = i.ad_id AND a.user_id = i.seller_id
+               WHERE i.order_id = o.id AND i.seller_id <> o.buyer_id
+                 AND NOT EXISTS (SELECT 1 FROM review r WHERE r.ad_id = i.ad_id AND r.user_id = o.buyer_id)
+           )
+    FROM orders o
+    WHERE o.buyer_id = $1
+    ORDER BY o.created_at DESC, o.id DESC
+    LIMIT 50
+`
+
 const getOrderQuery = `
     SELECT id, buyer_id, status, payment_method, payment_status, payment_token, payment_confirm_at, pay_until,
            recipient_name, recipient_phone, address_id, address_text, to_char(delivery_date, 'YYYY-MM-DD'),

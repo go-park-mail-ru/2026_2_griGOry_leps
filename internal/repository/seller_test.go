@@ -162,8 +162,25 @@ func TestSellerRepo_OrderReviewRequiresPaidPurchase(t *testing.T) {
 	review := domain.OrderReview{OrderID: orderID, BuyerID: f.buyer, ListingID: bike, Rating: 5, Text: "Всё отлично"}
 	require.ErrorIs(t, repo.CreateOrderReview(ctx, review), domain.ErrOrderNotFound)
 
+	orders := NewOrderRepository(f.pool)
+	purchases, err := orders.List(ctx, f.buyer)
+	require.NoError(t, err)
+	require.Len(t, purchases, 1)
+	require.Equal(t, orderID, purchases[0].ID)
+	require.Equal(t, "Велосипед", purchases[0].Title)
+	require.False(t, purchases[0].CanReview)
+
 	_, err = f.pool.ExecContext(ctx, "UPDATE orders SET status='placed', payment_status='paid' WHERE id=$1", orderID)
 	require.NoError(t, err)
+
+	purchases, err = orders.List(ctx, f.buyer)
+	require.NoError(t, err)
+	require.Len(t, purchases, 1)
+	require.True(t, purchases[0].CanReview)
+
+	otherPurchases, err := orders.List(ctx, f.seller)
+	require.NoError(t, err)
+	require.Empty(t, otherPurchases)
 
 	wrongBuyer := review
 	wrongBuyer.BuyerID = f.seller
@@ -180,6 +197,10 @@ func TestSellerRepo_OrderReviewRequiresPaidPurchase(t *testing.T) {
 	require.Empty(t, reviewed)
 	require.NoError(t, repo.CreateOrderReview(ctx, review))
 	require.ErrorIs(t, repo.CreateOrderReview(ctx, review), domain.ErrReviewAlreadyExists)
+	purchases, err = orders.List(ctx, f.buyer)
+	require.NoError(t, err)
+	require.Len(t, purchases, 1)
+	require.False(t, purchases[0].CanReview)
 	reviewed, err = repo.ReviewedOrderListings(ctx, f.buyer, orderID)
 	require.NoError(t, err)
 	require.Equal(t, []int32{bike}, reviewed)

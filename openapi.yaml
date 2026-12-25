@@ -2038,6 +2038,37 @@ paths:
         '500': { $ref: '#/components/responses/InternalError' }
 
   /orders:
+    get:
+      tags: [Заказы]
+      operationId: listOrders
+      summary: Последние 50 заказов текущего покупателя
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Заказы от новых к старым
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, number, status, payment_status, title, created_at, can_review]
+                      properties:
+                        id: { type: integer, format: int32 }
+                        number: { type: integer, format: int32 }
+                        status: { type: string, enum: [awaiting_payment, placed, cancelled] }
+                        payment_status: { type: string, enum: [pending, processing, paid, failed, on_delivery] }
+                        title: { type: string }
+                        created_at: { type: string, format: date-time }
+                        can_review: { type: boolean }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
     post:
       tags: [Заказы]
       operationId: createOrder

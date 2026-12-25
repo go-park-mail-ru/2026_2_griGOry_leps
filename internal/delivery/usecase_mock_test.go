@@ -961,6 +961,21 @@ func (mr *MockOrderUsecaseMockRecorder) Get(ctx, userID, id any) *gomock.Call {
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Get", reflect.TypeOf((*MockOrderUsecase)(nil).Get), ctx, userID, id)
 }
 
+// List mocks base method.
+func (m *MockOrderUsecase) List(ctx context.Context, userID int32) ([]domain.OrderSummary, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "List", ctx, userID)
+	ret0, _ := ret[0].([]domain.OrderSummary)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// List indicates an expected call of List.
+func (mr *MockOrderUsecaseMockRecorder) List(ctx, userID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "List", reflect.TypeOf((*MockOrderUsecase)(nil).List), ctx, userID)
+}
+
 // Pay mocks base method.
 func (m *MockOrderUsecase) Pay(ctx context.Context, userID, id int32, method string) (domain.Order, error) {
 	m.ctrl.T.Helper()
