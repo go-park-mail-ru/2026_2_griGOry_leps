@@ -60,7 +60,7 @@ func expectIssueMail(e *verifyTestEnv, email string) <-chan string {
 		e.repo.EXPECT().Create(gomock.Any(), gomock.Any(), int32(7), email, gomock.Cond(func(exp time.Time) bool { return exp.After(time.Now()) })).DoAndReturn(func(_ context.Context, hash string, _ int32, _ string, _ time.Time) error { stored = hash; return nil }),
 	)
 	e.mailer.EXPECT().SendEmailVerification(gomock.Any(), email, gomock.Cond(func(link string) bool {
-		const prefix = "http://front.test/verify-email?token="
+		const prefix = "http://front.test/verify-email#token="
 		return len(link) == len(prefix)+64 && link[:len(prefix)] == prefix && hashToken(link[len(prefix):]) == stored
 	})).DoAndReturn(func(_ context.Context, _ string, link string) error { sent <- link; return nil })
 	return sent

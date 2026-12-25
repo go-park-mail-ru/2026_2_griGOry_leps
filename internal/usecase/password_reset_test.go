@@ -18,7 +18,10 @@ func tokenFromLink(t *testing.T, link string) string {
 	t.Helper()
 	u, err := url.Parse(link)
 	require.NoError(t, err)
-	return u.Query().Get("token")
+	require.Empty(t, u.RawQuery)
+	params, err := url.ParseQuery(u.Fragment)
+	require.NoError(t, err)
+	return params.Get("token")
 }
 
 type resetTestEnv struct {
@@ -75,7 +78,7 @@ func TestRequestReset_SendsLinkWithToken(t *testing.T) {
 	require.NoError(t, e.uc.RequestReset(context.Background(), "  Anna@GoGet.pw "))
 	select {
 	case link := <-sent:
-		require.True(t, strings.HasPrefix(link, "http://front.test/reset-password?token="))
+		require.True(t, strings.HasPrefix(link, "http://front.test/reset-password#token="))
 		token := tokenFromLink(t, link)
 		require.Len(t, token, 64)
 		require.Equal(t, hashToken(token), stored)

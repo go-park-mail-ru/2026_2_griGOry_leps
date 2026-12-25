@@ -41,7 +41,7 @@ func TestListingPhotoKeepsSmallerJPEGWithoutTransforms(t *testing.T) {
 	require.Empty(t, files.thumbnail)
 }
 
-func TestListingPhotoPreservesSplitJPEGProfile(t *testing.T) {
+func TestListingPhotoStripsSplitJPEGProfile(t *testing.T) {
 	const profileID = "ICC_PROFILE\x00"
 
 	input := listingPhotoJPEG(t)
@@ -69,12 +69,12 @@ func TestListingPhotoPreservesSplitJPEGProfile(t *testing.T) {
 		decoded, err := jpeg.Decode(bytes.NewReader(file.data))
 		require.NoError(t, err)
 		require.Equal(t, file.size, decoded.Bounds())
-		require.True(t, bytes.Contains(file.data, first))
-		require.True(t, bytes.Contains(file.data, second))
+		require.False(t, bytes.Contains(file.data, first))
+		require.False(t, bytes.Contains(file.data, second))
 	}
 }
 
-func TestListingPhotoPreservesPNGProfile(t *testing.T) {
+func TestListingPhotoStripsPNGProfile(t *testing.T) {
 	source := image.NewNRGBA(image.Rect(0, 0, 2000, 800))
 	draw.Draw(source, source.Bounds(), image.NewUniform(color.NRGBA{G: 200, A: 180}), image.Point{}, draw.Src)
 	input, err := encodeListingPhoto(source, ".png", listingPhotoQuality)
@@ -99,7 +99,7 @@ func TestListingPhotoPreservesPNGProfile(t *testing.T) {
 		decoded, format, err := image.Decode(bytes.NewReader(file))
 		require.NoError(t, err)
 		require.Equal(t, "png", format)
-		require.True(t, bytes.Contains(file, chunk))
+		require.False(t, bytes.Contains(file, chunk))
 		require.Equal(t, color.NRGBA{G: 200, A: 180}, color.NRGBAModel.Convert(decoded.At(1, 1)))
 	}
 }

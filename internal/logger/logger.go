@@ -2,6 +2,7 @@ package logger
 
 import (
 	"context"
+	"fmt"
 	"io"
 	"log/slog"
 	"strings"
@@ -21,7 +22,7 @@ func RequestID(ctx context.Context) string {
 // New возвращает JSON-логгер, который добавляет request_id из контекста
 // в каждую запись, вызванную через *Context-методы.
 func New(w io.Writer, level slog.Level) *slog.Logger {
-	return slog.New(contextHandler{slog.NewJSONHandler(w, &slog.HandlerOptions{Level: level})})
+	return slog.New(contextHandler{slog.NewJSONHandler(w, &slog.HandlerOptions{Level: level, ReplaceAttr: safeAttribute})})
 }
 
 func ParseLevel(s string) slog.Level {
@@ -53,4 +54,33 @@ func (h contextHandler) WithAttrs(attrs []slog.Attr) slog.Handler {
 
 func (h contextHandler) WithGroup(name string) slog.Handler {
 	return contextHandler{h.Handler.WithGroup(name)}
+}
+
+func safeAttribute(groups []string, a slog.Attr) slog.Attr {
+	for _, group := range groups {
+		if sensitiveKey(group) {
+			return slog.String(a.Key, "[redacted]")
+		}
+	}
+	if sensitiveKey(a.Key) {
+		return slog.Attr{}
+	}
+	switch strings.ToLower(a.Key) {
+	case "err", "error", "panic":
+		return slog.String(a.Key+"_type", fmt.Sprintf("%T", a.Value.Any()))
+	}
+	if err, ok := a.Value.Any().(error); ok {
+		return slog.String(a.Key+"_type", fmt.Sprintf("%T", err))
+	}
+	return a
+}
+
+func sensitiveKey(key string) bool {
+	key = strings.ToLower(key)
+	switch key {
+	case "cfg", "config", "configuration", "authorization", "cookie", "set-cookie", "headers", "body", "sql", "dsn", "link", "referer", "address":
+		return true
+	}
+	return strings.HasPrefix(key, "smtp") || strings.HasSuffix(key, "password") ||
+		strings.HasSuffix(key, "secret") || strings.HasSuffix(key, "token") || strings.HasSuffix(key, "url")
 }

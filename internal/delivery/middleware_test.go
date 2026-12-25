@@ -99,12 +99,14 @@ func TestRequestID_RejectsInvalidIncoming(t *testing.T) {
 
 func TestAccessLog_RecordsRequest(t *testing.T) {
 	buf := captureLogs(t)
-	h := requestIDMiddleware(accessLogMiddleware(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+	router := newAPIRouter()
+	router.HandleFunc("/api/settings/{key}", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusCreated)
 		_, _ = w.Write([]byte("hello"))
-	})))
-
-	req := httptest.NewRequest(http.MethodPost, "/api/register?x=1", nil)
+	})
+	h := requestIDMiddleware(accessLogMiddleware(router))
+	req := httptest.NewRequest(http.MethodPost, "/api/settings/private-value?token=private-token", nil)
+	req.Header.Set("Referer", "https://example.test/reset-password?token=private-referrer")
 	req.Header.Set(requestIDHeader, "req-1")
 	req.Header.Set("User-Agent", "test-agent")
 	h.ServeHTTP(httptest.NewRecorder(), req)
@@ -113,12 +115,13 @@ func TestAccessLog_RecordsRequest(t *testing.T) {
 	require.Equal(t, "INFO", record["level"])
 	require.Equal(t, "req-1", record["request_id"])
 	require.Equal(t, http.MethodPost, record["method"])
-	require.Equal(t, "/api/register", record["path"])
+	require.Equal(t, "/api/settings/{key}", record["path"])
 	require.EqualValues(t, http.StatusCreated, record["status"])
 	require.EqualValues(t, 5, record["bytes"])
-	require.Equal(t, "test-agent", record["user_agent"])
+	require.NotContains(t, buf.String(), "private-")
+	require.NotContains(t, record, "user_agent")
 	require.Contains(t, record, "duration_ms")
-	require.Contains(t, record, "remote_addr")
+	require.NotContains(t, record, "remote_addr")
 }
 
 func TestAccessLog_DefaultStatus200(t *testing.T) {

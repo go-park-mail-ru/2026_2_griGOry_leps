@@ -126,7 +126,7 @@ func run(cfg *config.Config) error {
 	}()
 
 	go func() {
-		slog.Info("ads gRPC starting", "addr", listener.Addr().String())
+		slog.Info("ads gRPC starting")
 		grpcDone <- grpcServer.Serve(listener)
 		stop()
 	}()

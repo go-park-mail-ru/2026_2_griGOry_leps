@@ -28,6 +28,7 @@ type resetPasswordRequest struct {
 }
 
 func (h *PasswordResetHandler) Forgot(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req forgotPasswordRequest
@@ -49,7 +50,11 @@ func (h *PasswordResetHandler) Forgot(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *PasswordResetHandler) Check(w http.ResponseWriter, r *http.Request) {
-	email, err := h.resets.CheckToken(r.Context(), r.URL.Query().Get("token"))
+	token, ok := decodeToken(w, r)
+	if !ok {
+		return
+	}
+	email, err := h.resets.CheckToken(r.Context(), token)
 	switch {
 	case err == nil:
 		writeJSON(r.Context(), w, http.StatusOK, stringResponse{"email": email})
@@ -62,6 +67,7 @@ func (h *PasswordResetHandler) Check(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *PasswordResetHandler) Reset(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req resetPasswordRequest

@@ -1,18 +1,9 @@
 package mail
 
-import (
-	"context"
-	"log/slog"
-)
+import "context"
 
-type Log struct{}
+type Disabled struct{}
 
-func (Log) SendPasswordReset(ctx context.Context, to, link string) error {
-	slog.InfoContext(ctx, "password reset link", "to", to, "link", link)
-	return nil
-}
+func (Disabled) SendPasswordReset(context.Context, string, string) error { return nil }
 
-func (Log) SendEmailVerification(ctx context.Context, to, link string) error {
-	slog.InfoContext(ctx, "email verification link", "to", to, "link", link)
-	return nil
-}
+func (Disabled) SendEmailVerification(context.Context, string, string) error { return nil }

@@ -1,6 +1,7 @@
 package config
 
 import (
+	"bytes"
 	"log/slog"
 	"testing"
 
@@ -115,4 +116,12 @@ func TestLoad_ServiceDatabaseURLs(t *testing.T) {
 	require.Equal(t, "postgres://auth", cfg.AuthDatabaseURL)
 	require.Equal(t, "postgres://ads", cfg.AdsDatabaseURL)
 	require.Equal(t, "postgres://shared", cfg.DatabaseURL)
+}
+
+func TestConfigDoesNotExposeValuesToSlog(t *testing.T) {
+	var out bytes.Buffer
+	cfg := &Config{AuthDatabaseURL: "private-db", SMTPPassword: "private-password", CSRFSecret: "private-secret"}
+	slog.New(slog.NewJSONHandler(&out, nil)).Info("service", "settings", cfg)
+	require.NotContains(t, out.String(), "private-")
+	require.Contains(t, out.String(), "[redacted]")
 }

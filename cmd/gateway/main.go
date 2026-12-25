@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"errors"
-	"log"
 	"log/slog"
 	"net"
 	"net/http"
@@ -32,10 +31,12 @@ func main() {
 		httpserver.Env("FRONTEND_ORIGIN", "http://localhost:5173"),
 	)
 	if err != nil {
-		log.Fatal(err)
+		slog.Error("gateway startup failed", "err", err)
+		os.Exit(1)
 	}
 	if err := run(delivery.WithGatewayMetrics(handler)); err != nil {
-		log.Fatal(err)
+		slog.Error("gateway startup failed", "err", err)
+		os.Exit(1)
 	}
 }
 
@@ -59,7 +60,7 @@ func run(handler http.Handler) error {
 
 	metricsDone := make(chan error, 1)
 	go func() {
-		slog.Info("gateway metrics listening", "address", listener.Addr().String())
+		slog.Info("gateway metrics listening")
 		err := metricsServer.Serve(listener)
 		if errors.Is(err, http.ErrServerClosed) {
 			err = nil

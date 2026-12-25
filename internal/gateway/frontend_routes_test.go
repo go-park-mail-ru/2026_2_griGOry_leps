@@ -20,7 +20,7 @@ var frontendCalls = []struct{ method, path, service string }{
 	{http.MethodPost, "/api/register", "auth"},
 	{http.MethodPost, "/api/logout", "auth"},
 	{http.MethodPost, "/api/password/forgot", "auth"},
-	{http.MethodGet, "/api/password/reset?token=t", "auth"},
+	{http.MethodPost, "/api/password/reset/check", "auth"},
 	{http.MethodPost, "/api/password/reset", "auth"},
 	{http.MethodPost, "/api/email/verify", "auth"},
 	{http.MethodPost, "/api/email/verify/resend", "auth"},

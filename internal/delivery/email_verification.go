@@ -23,10 +23,11 @@ type verifyEmailRequest struct {
 }
 
 func decodeToken(w http.ResponseWriter, r *http.Request) (string, bool) {
+	w.Header().Set("Cache-Control", "no-store")
 	r.Body = http.MaxBytesReader(w, r.Body, maxRequestBodyBytes)
 
 	var req verifyEmailRequest
-	if err := readJSON(r.Body, &req); err != nil {
+	if err := readSingleJSON(r.Body, &req); err != nil || req.Token == "" {
 		writeError(r.Context(), w, http.StatusBadRequest, "invalid request body")
 		return "", false
 	}

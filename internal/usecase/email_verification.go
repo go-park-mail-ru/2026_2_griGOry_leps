@@ -53,7 +53,7 @@ func (uc *EmailVerificationUsecase) IssueLink(ctx context.Context, userID int32,
 		return nil, err
 	}
 
-	link := uc.verifyURL + "?token=" + token
+	link := uc.verifyURL + "#token=" + token
 	return func() { go uc.sendMail(context.WithoutCancel(ctx), email, link) }, nil
 }
 

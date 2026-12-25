@@ -84,7 +84,7 @@ func (uc *PasswordResetUsecase) RequestReset(ctx context.Context, login string) 
 		return nil
 	}
 
-	go uc.sendResetMail(context.WithoutCancel(ctx), user.Email, uc.resetURL+"?token="+token)
+	go uc.sendResetMail(context.WithoutCancel(ctx), user.Email, uc.resetURL+"#token="+token)
 	return nil
 }
 

@@ -95,7 +95,7 @@ func run(cfg *config.Config) error {
 		stop()
 	}()
 	go func() {
-		slog.Info("auth gRPC starting", "addr", listener.Addr().String())
+		slog.Info("auth gRPC starting")
 		grpcDone <- grpcServer.Serve(listener)
 		stop()
 	}()
@@ -113,8 +113,8 @@ func run(cfg *config.Config) error {
 
 func newMailer(cfg *config.Config) (usecase.Mailer, error) {
 	if cfg.SMTPHost == "" {
-		slog.Warn("SMTP_HOST is not set, password reset links are written to the log")
-		return mail.Log{}, nil
+		slog.Warn("account email delivery unavailable")
+		return mail.Disabled{}, nil
 	}
 	return mail.NewSMTP(mail.SMTPConfig{
 		Host:     cfg.SMTPHost,

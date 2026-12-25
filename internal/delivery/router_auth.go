@@ -30,7 +30,7 @@ func NewAuthRouter(frontendOrigin, uploadDir string, authHandler *AuthHandler, c
 	r.HandleFunc("/api/login", rateLimit(loginLimit, authHandler.Login)).Methods(http.MethodPost)
 	r.HandleFunc("/api/logout", authHandler.Logout).Methods(http.MethodPost)
 	r.HandleFunc("/api/password/forgot", rateLimit(forgotLimit, resetHandler.Forgot)).Methods(http.MethodPost)
-	r.HandleFunc("/api/password/reset", resetHandler.Check).Methods(http.MethodGet)
+	r.HandleFunc("/api/password/reset/check", rateLimit(ratelimit.New(20, 10*time.Minute), resetHandler.Check)).Methods(http.MethodPost)
 	r.HandleFunc("/api/password/reset", rateLimit(passwordLimit, resetHandler.Reset)).Methods(http.MethodPost)
 
 	auth := func(h http.HandlerFunc) http.Handler { return session.RequireAuth(h) }

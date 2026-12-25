@@ -44,7 +44,8 @@ func accessLogMiddleware(next http.Handler) http.Handler {
 		}
 
 		duration := time.Since(start)
-		observeHTTPRequest(r.Method, route.Load(), rec.status, duration)
+		template := routeLabel(r.Method, route.Load(), rec.status)
+		observeHTTPRequest(r.Method, template, rec.status, duration)
 		level := slog.LevelInfo
 		if rec.status >= http.StatusInternalServerError && !errors.Is(r.Context().Err(), context.Canceled) {
 			level = slog.LevelError
@@ -52,12 +53,10 @@ func accessLogMiddleware(next http.Handler) http.Handler {
 
 		slog.Log(r.Context(), level, "http request",
 			"method", r.Method,
-			"path", r.URL.Path,
+			"path", template,
 			"status", rec.status,
 			"bytes", rec.bytes,
 			"duration_ms", float64(duration.Microseconds())/1000,
-			"remote_addr", r.RemoteAddr,
-			"user_agent", r.UserAgent(),
 		)
 	})
 }

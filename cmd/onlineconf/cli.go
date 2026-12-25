@@ -33,7 +33,7 @@ func runCLI(ctx context.Context, args []string, grant func(context.Context, int3
 		return 1
 	}
 	if err != nil {
-		_, _ = fmt.Fprintln(stderr, err)
+		_, _ = fmt.Fprintln(stderr, "grant-admin failed")
 		return 1
 	}
 	if created {

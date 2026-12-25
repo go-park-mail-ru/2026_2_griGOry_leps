@@ -17,7 +17,7 @@ func rateLimit(l *ratelimit.Limiter, next http.HandlerFunc) http.HandlerFunc {
 		ok, retryAfter := l.Allow(ip, time.Now())
 		if !ok {
 			setRetryAfter(w, retryAfter)
-			slog.WarnContext(r.Context(), "rate limit exceeded", "path", r.URL.Path, "ip", ip)
+			slog.WarnContext(r.Context(), "rate limit exceeded")
 			writeError(r.Context(), w, http.StatusTooManyRequests, "too many requests")
 			return
 		}
