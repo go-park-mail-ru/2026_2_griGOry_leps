@@ -536,3 +536,26 @@ func TestListing_Create_UserMissingFromDirectory(t *testing.T) {
 
 	require.ErrorIs(t, err, domain.ErrUserMissing)
 }
+
+func TestListingLocationPatch(t *testing.T) {
+	uc := &ListingUsecase{}
+	address := "Старый адрес"
+	state := domain.ListingState{Address: &address}
+	apply := func(point domain.Coordinates) error {
+		return uc.apply(t.Context(), &state, domain.ListingFields{Location: domain.Optional[domain.Coordinates]{Set: true, Value: point}})
+	}
+	zero, lat, lon, badLat, badLon := 0.0, -90.0, 180.0, 90.01, -181.0
+	for _, invalid := range []domain.Coordinates{{}, {Lat: &zero}, {Lon: &zero}, {Lat: &badLat, Lon: &zero}, {Lat: &zero, Lon: &badLon}} {
+		require.ErrorIs(t, apply(invalid), domain.ErrInvalidLocation)
+	}
+	point := domain.Coordinates{Lat: &lat, Lon: &lon}
+	require.NoError(t, apply(point))
+	require.NoError(t, uc.apply(t.Context(), &state, domain.ListingFields{}))
+	require.NoError(t, uc.apply(t.Context(), &state, domain.ListingFields{Address: domain.Optional[string]{Set: true, Value: address}}))
+	require.Equal(t, point, state.Location)
+	require.NoError(t, uc.apply(t.Context(), &state, domain.ListingFields{Location: domain.Optional[domain.Coordinates]{Set: true, Null: true}}))
+	require.Equal(t, domain.Coordinates{}, state.Location)
+	require.NoError(t, apply(point))
+	require.NoError(t, uc.apply(t.Context(), &state, domain.ListingFields{Address: domain.Optional[string]{Set: true, Value: "Новый адрес"}}))
+	require.Equal(t, domain.Coordinates{}, state.Location)
+}

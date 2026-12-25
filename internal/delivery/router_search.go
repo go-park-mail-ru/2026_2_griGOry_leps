@@ -179,7 +179,8 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	page := domain.AdPage{
+	page := publicAdsJSON{
+		Items:      make([]adCardJSON, 0, len(result.Items)),
 		Total:      int(result.Total),
 		Limit:      int(result.Limit),
 		Offset:     int(result.Offset),
@@ -187,7 +188,7 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 	}
 
 	for _, card := range result.Items {
-		page.Items = append(page.Items, domain.Ad{
+		item := adResponse(domain.Ad{
 			ID:          card.Id,
 			Title:       card.Title,
 			Price:       card.PriceKopecks,
@@ -198,9 +199,11 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 			CategoryID:  card.CategoryId,
 			CreatedAt:   time.UnixMicro(card.PublishedUnixMicros).UTC(),
 		})
+		item.MapPoint = searchMapPoint(domain.Coordinates{Lat: card.Latitude, Lon: card.Longitude}, card.City)
+		page.Items = append(page.Items, item)
 	}
 
-	writeJSON(ctx, w, http.StatusOK, publicAdPageResponse(page))
+	writeJSON(ctx, w, http.StatusOK, page)
 }
 
 func suggestTitles(titles TitleSuggester) http.HandlerFunc {

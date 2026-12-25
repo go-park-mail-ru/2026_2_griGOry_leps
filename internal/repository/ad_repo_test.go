@@ -244,7 +244,7 @@ func mockCards(withViews, feed bool, ads ...domain.Ad) *sqlmock.Rows {
 		columns = append(columns, "views_count")
 	}
 	if feed {
-		columns = append(columns, "feed_at", "promoted")
+		columns = append(columns, "feed_at", "promoted", "latitude", "longitude")
 	}
 	rows := sqlmock.NewRows(columns)
 	for _, ad := range ads {
@@ -253,7 +253,7 @@ func mockCards(withViews, feed bool, ads ...domain.Ad) *sqlmock.Rows {
 			values = append(values, ad.ViewsCount)
 		}
 		if feed {
-			values = append(values, ad.FeedAt, ad.Promoted)
+			values = append(values, ad.FeedAt, ad.Promoted, ad.Location.Lat, ad.Location.Lon)
 		}
 		rows.AddRow(values...)
 	}

@@ -379,6 +379,7 @@ func (uc *ListingUsecase) apply(ctx context.Context, state *domain.ListingState,
 		}
 	}
 
+	previousAddress := state.Address
 	if f.Address.Set {
 		if f.Address.Null {
 			state.Address = nil
@@ -392,6 +393,19 @@ func (uc *ListingUsecase) apply(ctx context.Context, state *domain.ListingState,
 			}
 			state.Address = &address
 		}
+	}
+
+	if f.Location.Set {
+		switch {
+		case f.Location.Null:
+			state.Location = domain.Coordinates{}
+		case !f.Location.Value.Valid():
+			return domain.ErrInvalidLocation
+		default:
+			state.Location = f.Location.Value
+		}
+	} else if f.Address.Set && !reflect.DeepEqual(previousAddress, state.Address) {
+		state.Location = domain.Coordinates{}
 	}
 
 	if f.IsFree != nil {

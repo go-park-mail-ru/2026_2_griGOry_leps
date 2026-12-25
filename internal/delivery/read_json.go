@@ -120,6 +120,21 @@ func (r *listingRequest) UnmarshalEasyJSON(l *jlexer.Lexer) {
 			r.Condition = optionalField(l, l.String)
 		case "address":
 			r.Address = optionalField(l, l.String)
+		case "location":
+			r.Location = optionalField(l, func() domain.Coordinates {
+				var point domain.Coordinates
+				readFields(l, func(key string) {
+					switch key {
+					case "lat":
+						point.Lat = nullableField(l, l.Float64)
+					case "lon":
+						point.Lon = nullableField(l, l.Float64)
+					default:
+						l.SkipRecursive()
+					}
+				})
+				return point
+			})
 		case "has_delivery":
 			r.HasDelivery = nullableField(l, l.Bool)
 		case "publish":
