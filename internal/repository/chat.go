@@ -279,6 +279,7 @@ func insertChatMessage(ctx context.Context, db DB, chatID, userID int32, key, te
 		    WHERE NOT EXISTS (
 		        SELECT 1 FROM message previous
 		        WHERE previous.room_id = c.room_id AND previous.sender_id = c.buyer_id
+		          AND NOT previous.is_purchase_notice
 		    )
 		)
 		SELECT message_id, sender_id, text, sent_at FROM sent
@@ -287,6 +288,38 @@ func insertChatMessage(ctx context.Context, db DB, chatID, userID int32, key, te
 		return domain.ChatSent{}, fmt.Errorf("save chat message: %w", err)
 	}
 	return result, nil
+}
+
+func (r *ChatRepository) NotifyPurchase(ctx context.Context, orderID, buyerID int32, notices []domain.PurchaseNotice) error {
+	db := conn(ctx, r.db)
+	for _, notice := range notices {
+		id, err := r.chatIDByListing(ctx, buyerID, notice.ListingID)
+		if err != nil {
+			return fmt.Errorf("notify purchase: %w", err)
+		}
+		if id == 0 {
+			err := db.QueryRowContext(ctx, `
+				INSERT INTO conversation(ad_id, original_ad_id, buyer_id, seller_id, listing_title)
+				SELECT id, id, $2, $3, title FROM ad WHERE id = $1
+				RETURNING room_id
+			`, notice.ListingID, buyerID, notice.SellerID).Scan(&id)
+			if errors.Is(err, sql.ErrNoRows) {
+				continue
+			}
+			if err != nil {
+				return fmt.Errorf("notify purchase: create chat: %w", err)
+			}
+		}
+		_, err = db.ExecContext(ctx, `
+			INSERT INTO message(room_id, sender_id, request_key, text, is_purchase_notice, sent_at)
+			VALUES ($1, $2, $3, $4, true, clock_timestamp())
+			ON CONFLICT (room_id, sender_id, request_key) WHERE request_key IS NOT NULL DO NOTHING
+		`, id, buyerID, fmt.Sprintf("order-%d-%d", orderID, notice.ListingID), notice.Text)
+		if err != nil {
+			return fmt.Errorf("notify purchase: save message: %w", err)
+		}
+	}
+	return nil
 }
 
 func (r *ChatRepository) MarkRead(ctx context.Context, userID, chatID, through int32) error {

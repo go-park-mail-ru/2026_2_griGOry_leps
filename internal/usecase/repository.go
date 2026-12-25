@@ -161,6 +161,10 @@ type OrderRepository interface {
 	Due(ctx context.Context, now time.Time) ([]int32, error)
 }
 
+type PurchaseNotifier interface {
+	NotifyPurchase(ctx context.Context, orderID, buyerID int32, notices []domain.PurchaseNotice) error
+}
+
 type OnlineconfRepository interface {
 	Get(context.Context, int) (domain.OnlineconfEntry, error)
 	History(context.Context, int) ([]domain.OnlineconfChange, error)
