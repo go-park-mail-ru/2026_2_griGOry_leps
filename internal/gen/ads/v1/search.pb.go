@@ -36,6 +36,7 @@ type SearchRequest struct {
 	CategoryIds   []int32                `protobuf:"varint,11,rep,packed,name=category_ids,json=categoryIds,proto3" json:"category_ids,omitempty"`
 	UserId        int32                  `protobuf:"varint,12,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	VisitorId     string                 `protobuf:"bytes,13,opt,name=visitor_id,json=visitorId,proto3" json:"visitor_id,omitempty"`
+	Bounds        *MapBounds             `protobuf:"bytes,14,opt,name=bounds,proto3" json:"bounds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -161,6 +162,81 @@ func (x *SearchRequest) GetVisitorId() string {
 	return ""
 }
 
+func (x *SearchRequest) GetBounds() *MapBounds {
+	if x != nil {
+		return x.Bounds
+	}
+	return nil
+}
+
+type MapBounds struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	MinLat        float64                `protobuf:"fixed64,1,opt,name=min_lat,json=minLat,proto3" json:"min_lat,omitempty"`
+	MaxLat        float64                `protobuf:"fixed64,2,opt,name=max_lat,json=maxLat,proto3" json:"max_lat,omitempty"`
+	MinLon        float64                `protobuf:"fixed64,3,opt,name=min_lon,json=minLon,proto3" json:"min_lon,omitempty"`
+	MaxLon        float64                `protobuf:"fixed64,4,opt,name=max_lon,json=maxLon,proto3" json:"max_lon,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MapBounds) Reset() {
+	*x = MapBounds{}
+	mi := &file_ads_v1_search_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MapBounds) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MapBounds) ProtoMessage() {}
+
+func (x *MapBounds) ProtoReflect() protoreflect.Message {
+	mi := &file_ads_v1_search_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MapBounds.ProtoReflect.Descriptor instead.
+func (*MapBounds) Descriptor() ([]byte, []int) {
+	return file_ads_v1_search_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *MapBounds) GetMinLat() float64 {
+	if x != nil {
+		return x.MinLat
+	}
+	return 0
+}
+
+func (x *MapBounds) GetMaxLat() float64 {
+	if x != nil {
+		return x.MaxLat
+	}
+	return 0
+}
+
+func (x *MapBounds) GetMinLon() float64 {
+	if x != nil {
+		return x.MinLon
+	}
+	return 0
+}
+
+func (x *MapBounds) GetMaxLon() float64 {
+	if x != nil {
+		return x.MaxLon
+	}
+	return 0
+}
+
 type SearchPage struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Items         []*SearchCard          `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
@@ -174,7 +250,7 @@ type SearchPage struct {
 
 func (x *SearchPage) Reset() {
 	*x = SearchPage{}
-	mi := &file_ads_v1_search_proto_msgTypes[1]
+	mi := &file_ads_v1_search_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -186,7 +262,7 @@ func (x *SearchPage) String() string {
 func (*SearchPage) ProtoMessage() {}
 
 func (x *SearchPage) ProtoReflect() protoreflect.Message {
-	mi := &file_ads_v1_search_proto_msgTypes[1]
+	mi := &file_ads_v1_search_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -199,7 +275,7 @@ func (x *SearchPage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchPage.ProtoReflect.Descriptor instead.
 func (*SearchPage) Descriptor() ([]byte, []int) {
-	return file_ads_v1_search_proto_rawDescGZIP(), []int{1}
+	return file_ads_v1_search_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *SearchPage) GetItems() []*SearchCard {
@@ -256,7 +332,7 @@ type SearchCard struct {
 
 func (x *SearchCard) Reset() {
 	*x = SearchCard{}
-	mi := &file_ads_v1_search_proto_msgTypes[2]
+	mi := &file_ads_v1_search_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -268,7 +344,7 @@ func (x *SearchCard) String() string {
 func (*SearchCard) ProtoMessage() {}
 
 func (x *SearchCard) ProtoReflect() protoreflect.Message {
-	mi := &file_ads_v1_search_proto_msgTypes[2]
+	mi := &file_ads_v1_search_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -281,7 +357,7 @@ func (x *SearchCard) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchCard.ProtoReflect.Descriptor instead.
 func (*SearchCard) Descriptor() ([]byte, []int) {
-	return file_ads_v1_search_proto_rawDescGZIP(), []int{2}
+	return file_ads_v1_search_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SearchCard) GetId() int32 {
@@ -365,7 +441,7 @@ var File_ads_v1_search_proto protoreflect.FileDescriptor
 
 const file_ads_v1_search_proto_rawDesc = "" +
 	"\n" +
-	"\x13ads/v1/search.proto\x12\x06ads.v1\x1a\x13ads/v1/seller.proto\"\x82\x03\n" +
+	"\x13ads/v1/search.proto\x12\x06ads.v1\x1a\x13ads/v1/seller.proto\"\xad\x03\n" +
 	"\rSearchRequest\x12\x14\n" +
 	"\x05query\x18\x01 \x01(\tR\x05query\x12\x14\n" +
 	"\x05limit\x18\x02 \x01(\x03R\x05limit\x12\x16\n" +
@@ -382,8 +458,14 @@ const file_ads_v1_search_proto_rawDesc = "" +
 	"\fcategory_ids\x18\v \x03(\x05R\vcategoryIds\x12\x17\n" +
 	"\auser_id\x18\f \x01(\x05R\x06userId\x12\x1d\n" +
 	"\n" +
-	"visitor_id\x18\r \x01(\tR\tvisitorIdB\x0f\n" +
-	"\r_has_delivery\"\x9b\x01\n" +
+	"visitor_id\x18\r \x01(\tR\tvisitorId\x12)\n" +
+	"\x06bounds\x18\x0e \x01(\v2\x11.ads.v1.MapBoundsR\x06boundsB\x0f\n" +
+	"\r_has_delivery\"o\n" +
+	"\tMapBounds\x12\x17\n" +
+	"\amin_lat\x18\x01 \x01(\x01R\x06minLat\x12\x17\n" +
+	"\amax_lat\x18\x02 \x01(\x01R\x06maxLat\x12\x17\n" +
+	"\amin_lon\x18\x03 \x01(\x01R\x06minLon\x12\x17\n" +
+	"\amax_lon\x18\x04 \x01(\x01R\x06maxLon\"\x9b\x01\n" +
 	"\n" +
 	"SearchPage\x12(\n" +
 	"\x05items\x18\x01 \x03(\v2\x12.ads.v1.SearchCardR\x05items\x12\x14\n" +
@@ -428,25 +510,27 @@ func file_ads_v1_search_proto_rawDescGZIP() []byte {
 	return file_ads_v1_search_proto_rawDescData
 }
 
-var file_ads_v1_search_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_ads_v1_search_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_ads_v1_search_proto_goTypes = []any{
 	(*SearchRequest)(nil),      // 0: ads.v1.SearchRequest
-	(*SearchPage)(nil),         // 1: ads.v1.SearchPage
-	(*SearchCard)(nil),         // 2: ads.v1.SearchCard
-	(*SellerStatsRequest)(nil), // 3: ads.v1.SellerStatsRequest
-	(*SellerStats)(nil),        // 4: ads.v1.SellerStats
+	(*MapBounds)(nil),          // 1: ads.v1.MapBounds
+	(*SearchPage)(nil),         // 2: ads.v1.SearchPage
+	(*SearchCard)(nil),         // 3: ads.v1.SearchCard
+	(*SellerStatsRequest)(nil), // 4: ads.v1.SellerStatsRequest
+	(*SellerStats)(nil),        // 5: ads.v1.SellerStats
 }
 var file_ads_v1_search_proto_depIdxs = []int32{
-	2, // 0: ads.v1.SearchPage.items:type_name -> ads.v1.SearchCard
-	0, // 1: ads.v1.AdsService.SearchPublished:input_type -> ads.v1.SearchRequest
-	3, // 2: ads.v1.AdsService.GetSellerStats:input_type -> ads.v1.SellerStatsRequest
-	1, // 3: ads.v1.AdsService.SearchPublished:output_type -> ads.v1.SearchPage
-	4, // 4: ads.v1.AdsService.GetSellerStats:output_type -> ads.v1.SellerStats
-	3, // [3:5] is the sub-list for method output_type
-	1, // [1:3] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	1, // 0: ads.v1.SearchRequest.bounds:type_name -> ads.v1.MapBounds
+	3, // 1: ads.v1.SearchPage.items:type_name -> ads.v1.SearchCard
+	0, // 2: ads.v1.AdsService.SearchPublished:input_type -> ads.v1.SearchRequest
+	4, // 3: ads.v1.AdsService.GetSellerStats:input_type -> ads.v1.SellerStatsRequest
+	2, // 4: ads.v1.AdsService.SearchPublished:output_type -> ads.v1.SearchPage
+	5, // 5: ads.v1.AdsService.GetSellerStats:output_type -> ads.v1.SellerStats
+	4, // [4:6] is the sub-list for method output_type
+	2, // [2:4] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_ads_v1_search_proto_init() }
@@ -456,14 +540,14 @@ func file_ads_v1_search_proto_init() {
 	}
 	file_ads_v1_seller_proto_init()
 	file_ads_v1_search_proto_msgTypes[0].OneofWrappers = []any{}
-	file_ads_v1_search_proto_msgTypes[2].OneofWrappers = []any{}
+	file_ads_v1_search_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_ads_v1_search_proto_rawDesc), len(file_ads_v1_search_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

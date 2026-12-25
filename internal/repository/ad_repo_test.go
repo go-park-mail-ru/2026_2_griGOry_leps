@@ -265,7 +265,7 @@ func expectAdList(mock sqlmock.Sqlmock, f domain.AdFilter, total int, ads ...dom
 	if sort == "" {
 		sort = domain.AdSortNewest
 	}
-	args := []driver.Value{f.Query, f.CategoryID, f.City, f.PriceMin, f.PriceMax, f.HasDelivery, f.CategoryIDs}
+	args := []driver.Value{f.Query, f.CategoryID, f.City, f.PriceMin, f.PriceMax, f.HasDelivery, f.CategoryIDs, nil, nil, nil, nil}
 	mock.ExpectBegin()
 	mock.ExpectQuery(countAdsQuery).WithArgs(args...).WillReturnRows(sqlmock.NewRows([]string{"count"}).AddRow(total))
 	mock.ExpectQuery(listAdsQuery).WithArgs(append(args, f.CursorTime, f.CursorID, sort, f.Limit, f.Offset, f.FeedAt, f.CursorPromoted)...).WillReturnRows(mockCards(false, true, ads...)).RowsWillBeClosed()

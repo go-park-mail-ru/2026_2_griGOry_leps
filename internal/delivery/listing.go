@@ -129,6 +129,8 @@ type listingResponse struct {
 	CreatedAt       time.Time                   `json:"created_at"`
 	UpdatedAt       time.Time                   `json:"updated_at"`
 	PriceHistory    []listingPricePointResponse `json:"price_history"`
+
+	LocationApproximate bool `json:"location_approximate,omitempty"`
 }
 
 type listingPricePointResponse struct {
@@ -166,6 +168,11 @@ func newListingResponse(l domain.Listing) listingResponse {
 	}
 
 	if l.Location.Valid() {
+		if !l.IsOwner {
+			l.Location = l.Location.Approximate()
+			resp.Address = nil
+			resp.LocationApproximate = true
+		}
 		resp.Location = &l.Location
 	}
 	if l.IsOwner {

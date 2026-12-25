@@ -34,3 +34,11 @@ func TestAdsGRPC_GetSellerStats_InvalidUser(t *testing.T) {
 
 	require.Equal(t, codes.InvalidArgument, status.Code(err))
 }
+
+func TestSearchPublishedRejectsInvalidBounds(t *testing.T) {
+	server := NewAdsGRPCServer(NewMockAdUsecase(gomock.NewController(t)), nil)
+	_, err := server.SearchPublished(t.Context(), &adsv1.SearchRequest{
+		Bounds: &adsv1.MapBounds{MinLat: 56, MaxLat: 55, MinLon: 36, MaxLon: 38},
+	})
+	require.Equal(t, codes.InvalidArgument, status.Code(err))
+}

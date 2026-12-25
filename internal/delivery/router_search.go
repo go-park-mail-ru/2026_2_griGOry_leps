@@ -59,6 +59,7 @@ func NewSearchRouterWithSuggestions(
 		guestSearches: ratelimit.New(60, time.Minute),
 	}
 	r.HandleFunc("/api/search", search.published).Methods(http.MethodGet)
+	r.HandleFunc("/api/search/map", search.onMap).Methods(http.MethodGet)
 	r.HandleFunc("/api/search/settings", search.options).Methods(http.MethodGet)
 	r.HandleFunc("/api/search/suggestions", suggestTitles(titles)).Methods(http.MethodGet)
 
@@ -93,6 +94,19 @@ func (h searchHandler) priceSortEnabled(r *http.Request, snapshot onlineconf.Sea
 }
 
 func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
+	h.search(w, r, nil)
+}
+
+func (h searchHandler) onMap(w http.ResponseWriter, r *http.Request) {
+	bounds, err := parseMapBounds(r.URL.Query())
+	if err != nil {
+		writeError(r.Context(), w, http.StatusBadRequest, err.Error())
+		return
+	}
+	h.search(w, r, bounds)
+}
+
+func (h searchHandler) search(w http.ResponseWriter, r *http.Request, bounds *adsv1.MapBounds) {
 	params, err := parseAdListParams(r.URL.RawQuery)
 	if err != nil {
 		writeError(r.Context(), w, http.StatusBadRequest, err.Error())
@@ -109,7 +123,7 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 	priceSort := params.Sort == domain.AdSortPriceAsc ||
 		params.Sort == domain.AdSortPriceDesc
 
-	track := query != "" && params.Offset == 0 && params.Cursor == ""
+	track := bounds == nil && query != "" && params.Offset == 0 && params.Cursor == ""
 
 	if priceSort || track {
 		w.Header().Set("Cache-Control", "no-store")
@@ -151,6 +165,7 @@ func (h searchHandler) published(w http.ResponseWriter, r *http.Request) {
 
 	ctx = metadata.AppendToOutgoingContext(ctx, "x-request-id", logger.RequestID(ctx))
 	result, err := h.ads.SearchPublished(ctx, &adsv1.SearchRequest{
+		Bounds:      bounds,
 		UserId:      viewer.UserID,
 		VisitorId:   viewer.VisitorID,
 		Query:       query,

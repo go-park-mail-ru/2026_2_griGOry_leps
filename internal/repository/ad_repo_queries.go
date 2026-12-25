@@ -32,6 +32,10 @@ const adFilter = `
  AND ($5::bigint IS NULL OR a.price <= $5)
  AND ($6::boolean IS NULL OR a.has_delivery=$6)
  AND (COALESCE(cardinality($7::integer[]), 0) = 0 OR a.category_id = ANY($7::integer[]))
+ AND ($8::float8 IS NULL OR (
+      round(a.latitude * 100) / 100 BETWEEN $8 AND $9::float8
+      AND round(a.longitude * 100) / 100 BETWEEN $10::float8 AND $11::float8
+ ))
 `
 
 const countAdsQuery = categoryBranch + `SELECT count(*) FROM ad a` + adFilter
@@ -39,22 +43,22 @@ const countAdsQuery = categoryBranch + `SELECT count(*) FROM ad a` + adFilter
 const listAdsQuery = categoryBranch + `
 , promoted AS (
  SELECT DISTINCT ad_id FROM listing_promotion
- WHERE $10::text='newest'
- AND paid_at <= COALESCE($13::timestamptz,now())
- AND expires_at > COALESCE($13::timestamptz,now())
- AND (cancelled_at IS NULL OR cancelled_at > COALESCE($13::timestamptz,now()))
+ WHERE $14::text='newest'
+ AND paid_at <= COALESCE($17::timestamptz,now())
+ AND expires_at > COALESCE($17::timestamptz,now())
+ AND (cancelled_at IS NULL OR cancelled_at > COALESCE($17::timestamptz,now()))
  )
- SELECT ` + adCardColumns + `, COALESCE($13::timestamptz,now()), p.ad_id IS NOT NULL, a.latitude, a.longitude
+ SELECT ` + adCardColumns + `, COALESCE($17::timestamptz,now()), p.ad_id IS NOT NULL, a.latitude, a.longitude
  FROM ad a LEFT JOIN promoted p ON p.ad_id=a.id
 ` + adMainImageJoin + adFilter + `
- AND ($8::timestamptz IS NULL OR (p.ad_id IS NOT NULL,COALESCE(a.published_at,a.created_at),a.id)
-      < ($14::boolean,$8::timestamptz,$9::integer))
+ AND ($12::timestamptz IS NULL OR (p.ad_id IS NOT NULL,COALESCE(a.published_at,a.created_at),a.id)
+      < ($18::boolean,$12::timestamptz,$13::integer))
  ORDER BY (p.ad_id IS NOT NULL) DESC,
- CASE WHEN $10::text='price_asc' THEN a.price END ASC,
- CASE WHEN $10::text='price_desc' THEN a.price END DESC,
- CASE WHEN $10::text='newest' THEN COALESCE(a.published_at,a.created_at) END DESC,
+ CASE WHEN $14::text='price_asc' THEN a.price END ASC,
+ CASE WHEN $14::text='price_desc' THEN a.price END DESC,
+ CASE WHEN $14::text='newest' THEN COALESCE(a.published_at,a.created_at) END DESC,
  a.id DESC
- LIMIT $11 OFFSET $12
+ LIMIT $15 OFFSET $16
 `
 
 const countMyAdsQuery = `

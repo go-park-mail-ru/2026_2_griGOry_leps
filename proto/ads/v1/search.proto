@@ -25,6 +25,14 @@ message SearchRequest {
   repeated int32 category_ids = 11;
   int32 user_id = 12;
   string visitor_id = 13;
+  MapBounds bounds = 14;
+}
+
+message MapBounds {
+  double min_lat = 1;
+  double max_lat = 2;
+  double min_lon = 3;
+  double max_lon = 4;
 }
 
 message SearchPage {
