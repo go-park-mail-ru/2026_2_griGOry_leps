@@ -104,6 +104,8 @@ func NewAdsRouter(
 	const orderPath = "/api/orders/{order_id:[0-9]+}"
 	r.Handle(orderPath, auth(orderHandler.Get)).Methods(http.MethodGet)
 	r.Handle(orderPath+"/payment", verified(orderHandler.Pay)).Methods(http.MethodPost)
+	r.Handle(orderPath+"/reviews", auth(sellerHandler.OrderReviews)).Methods(http.MethodGet)
+	r.Handle(orderPath+"/reviews", auth(sellerHandler.CreateReview)).Methods(http.MethodPost)
 
 	const paymentPath = testPaymentPath + "{token:[0-9a-f]{64}}"
 	r.HandleFunc(paymentPath, orderHandler.TestPaymentPage).Methods(http.MethodGet)

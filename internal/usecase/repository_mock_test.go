@@ -970,6 +970,20 @@ func (m *MockSellerRepository) EXPECT() *MockSellerRepositoryMockRecorder {
 	return m.recorder
 }
 
+// CreateOrderReview mocks base method.
+func (m *MockSellerRepository) CreateOrderReview(ctx context.Context, review domain.OrderReview) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "CreateOrderReview", ctx, review)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// CreateOrderReview indicates an expected call of CreateOrderReview.
+func (mr *MockSellerRepositoryMockRecorder) CreateOrderReview(ctx, review any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "CreateOrderReview", reflect.TypeOf((*MockSellerRepository)(nil).CreateOrderReview), ctx, review)
+}
+
 // CreateReport mocks base method.
 func (m *MockSellerRepository) CreateReport(ctx context.Context, report domain.SellerReport) error {
 	m.ctrl.T.Helper()
@@ -1027,6 +1041,21 @@ func (m *MockSellerRepository) ListReviews(ctx context.Context, f domain.ReviewF
 func (mr *MockSellerRepositoryMockRecorder) ListReviews(ctx, f any) *gomock.Call {
 	mr.mock.ctrl.T.Helper()
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ListReviews", reflect.TypeOf((*MockSellerRepository)(nil).ListReviews), ctx, f)
+}
+
+// ReviewedOrderListings mocks base method.
+func (m *MockSellerRepository) ReviewedOrderListings(ctx context.Context, buyerID, orderID int32) ([]int32, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ReviewedOrderListings", ctx, buyerID, orderID)
+	ret0, _ := ret[0].([]int32)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ReviewedOrderListings indicates an expected call of ReviewedOrderListings.
+func (mr *MockSellerRepositoryMockRecorder) ReviewedOrderListings(ctx, buyerID, orderID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ReviewedOrderListings", reflect.TypeOf((*MockSellerRepository)(nil).ReviewedOrderListings), ctx, buyerID, orderID)
 }
 
 // Stats mocks base method.

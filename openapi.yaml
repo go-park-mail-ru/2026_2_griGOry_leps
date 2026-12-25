@@ -2128,6 +2128,51 @@ paths:
         '404': { $ref: '#/components/responses/OrderNotFound' }
         '500': { $ref: '#/components/responses/InternalError' }
 
+  /orders/{order_id}/reviews:
+    parameters:
+      - name: order_id
+        in: path
+        required: true
+        schema: { type: integer, format: int32, minimum: 1 }
+    get:
+      summary: Товары из заказа, на которые уже оставлен отзыв
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: ID объявлений с отзывом текущего покупателя
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [listing_ids]
+                properties:
+                  listing_ids:
+                    type: array
+                    items: { type: integer, format: int32 }
+        '401': { description: Требуется вход }
+        '404': { description: Заказ недоступен }
+    post:
+      summary: Оставить отзыв продавцу о товаре из оплаченного заказа
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [listing_id, rating, text]
+              properties:
+                listing_id: { type: integer, format: int32, minimum: 1 }
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                text: { type: string, minLength: 1, maxLength: 500 }
+      responses:
+        '204': { description: Отзыв опубликован }
+        '400': { description: Некорректные данные }
+        '401': { description: Требуется вход }
+        '403': { description: Неверный CSRF-токен }
+        '404': { description: Товар из оплаченного заказа недоступен }
+        '409': { description: Отзыв на этот товар уже оставлен }
+
   /orders/{order_id}/payment:
     parameters:
       - $ref: '#/components/parameters/OrderId'

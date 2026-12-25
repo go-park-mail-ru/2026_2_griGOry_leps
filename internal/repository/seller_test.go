@@ -140,6 +140,58 @@ func TestSellerRepo_CreateReport(t *testing.T) {
 	require.NoError(t, repo.CreateReport(context.Background(), report))
 }
 
+func TestSellerRepo_OrderReviewRequiresPaidPurchase(t *testing.T) {
+	f := newSellerFixture(t)
+	ctx := context.Background()
+	repo := NewSellerRepository(f.pool)
+	bike := f.ad(t, f.bikes, "Велосипед", 100, domain.AdStatusActive, 0)
+	book := f.ad(t, f.books, "Книга", 100, domain.AdStatusActive, 0)
+
+	var orderID int32
+	err := f.pool.QueryRowContext(ctx, `
+        INSERT INTO orders (buyer_id, idempotency_key, status, payment_method, payment_status,
+            recipient_name, recipient_phone, items_total, delivery_total)
+        VALUES ($1, gen_random_uuid(), 'awaiting_payment', 'card', 'pending', 'Анна', '+79990000002', 100, 0)
+        RETURNING id`, f.buyer).Scan(&orderID)
+	require.NoError(t, err)
+	_, err = f.pool.ExecContext(ctx, `
+        INSERT INTO order_item (order_id, ad_id, seller_id, title, price)
+        VALUES ($1, $2, $3, 'Велосипед', 100)`, orderID, bike, f.seller)
+	require.NoError(t, err)
+
+	review := domain.OrderReview{OrderID: orderID, BuyerID: f.buyer, ListingID: bike, Rating: 5, Text: "Всё отлично"}
+	require.ErrorIs(t, repo.CreateOrderReview(ctx, review), domain.ErrOrderNotFound)
+
+	_, err = f.pool.ExecContext(ctx, "UPDATE orders SET status='placed', payment_status='paid' WHERE id=$1", orderID)
+	require.NoError(t, err)
+
+	wrongBuyer := review
+	wrongBuyer.BuyerID = f.seller
+	require.ErrorIs(t, repo.CreateOrderReview(ctx, wrongBuyer), domain.ErrOrderNotFound)
+	_, err = repo.ReviewedOrderListings(ctx, f.seller, orderID)
+	require.ErrorIs(t, err, domain.ErrOrderNotFound)
+
+	wrongItem := review
+	wrongItem.ListingID = book
+	require.ErrorIs(t, repo.CreateOrderReview(ctx, wrongItem), domain.ErrOrderNotFound)
+
+	reviewed, err := repo.ReviewedOrderListings(ctx, f.buyer, orderID)
+	require.NoError(t, err)
+	require.Empty(t, reviewed)
+	require.NoError(t, repo.CreateOrderReview(ctx, review))
+	require.ErrorIs(t, repo.CreateOrderReview(ctx, review), domain.ErrReviewAlreadyExists)
+	reviewed, err = repo.ReviewedOrderListings(ctx, f.buyer, orderID)
+	require.NoError(t, err)
+	require.Equal(t, []int32{bike}, reviewed)
+
+	page, err := repo.ListReviews(ctx, domain.ReviewFilter{SellerID: f.seller, Sort: domain.ReviewSortNewest, Limit: 10})
+	require.NoError(t, err)
+	require.Len(t, page.Items, 1)
+	require.Equal(t, f.buyer, page.Items[0].Author.ID)
+	require.Equal(t, "Велосипед", page.Items[0].ListingTitle)
+	require.Equal(t, review.Text, page.Items[0].Text)
+}
+
 func TestSellerRepo_ReviewsSurviveListingDeletion(t *testing.T) {
 	f := newSellerFixture(t)
 	ctx := context.Background()

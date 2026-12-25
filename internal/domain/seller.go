@@ -62,6 +62,14 @@ type Review struct {
 	CreatedAt    time.Time
 }
 
+type OrderReview struct {
+	OrderID   int32
+	BuyerID   int32
+	ListingID int32
+	Rating    int
+	Text      string
+}
+
 type ReviewFilter struct {
 	SellerID   int32
 	Sort       string
