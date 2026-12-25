@@ -188,6 +188,7 @@ func TestUpdateProfile_ValidationErrors(t *testing.T) {
 	}{
 		{"empty name", domain.ProfileUpdate{FirstName: ptr("   ")}, domain.ErrMissingFirstName},
 		{"bad name", domain.ProfileUpdate{FirstName: ptr("<script>")}, domain.ErrInvalidFirstName},
+		{"profane name in update", domain.ProfileUpdate{FirstName: ptr("Иван х_у-й")}, domain.ErrProfaneFirstName},
 		{"bad phone", domain.ProfileUpdate{Phone: ptr("123")}, domain.ErrInvalidPhone},
 		{"bad email", domain.ProfileUpdate{Email: ptr("not-an-email")}, domain.ErrInvalidEmail},
 		{"zero city", domain.ProfileUpdate{CityID: ptr(int32(0))}, domain.ErrInvalidCity},
